@@ -3,9 +3,18 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { apiFetch } from '../../../../../lib/api';
-import { getAccessToken } from '../../../../../lib/auth';
-import { MarkdownRenderer } from '../../../../components/markdown-renderer';
+import { ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen, Rows3 } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { getAccessToken } from '@/lib/auth';
+import { AppShell, SectionHeading } from '@/app/components/app-shell';
+import { MarkdownRenderer } from '@/app/components/markdown-renderer';
+import { StatusBadge } from '@/app/components/status-badge';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 type Chapter = {
   id: string;
@@ -34,6 +43,27 @@ type ChapterDetail = {
   pages: ChapterPage[];
 };
 
+function ChapterLink({ bookId, chapter, active }: { bookId: string; chapter: Chapter; active: boolean }) {
+  return (
+    <Link href={`/books/${bookId}/chapters/${chapter.chapterOrder}`}>
+      <div
+        className={cn(
+          'flex items-start gap-3 rounded-2xl border border-white/8 px-3 py-3 transition-colors',
+          active ? 'bg-white/10 text-foreground' : 'bg-white/4 text-muted-foreground hover:bg-white/7 hover:text-foreground'
+        )}
+      >
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/8 text-xs font-medium text-foreground">
+          {String(chapter.chapterOrder).padStart(2, '0')}
+        </div>
+        <div className="min-w-0 space-y-1">
+          <p className="truncate text-sm font-medium text-inherit">{chapter.title}</p>
+          {chapter.hasContent === false ? <p className="text-xs text-amber-200">OCR 누락</p> : null}
+        </div>
+      </div>
+    </Link>
+  );
+}
+
 export default function ChapterReaderPage() {
   const { id, chapterOrder } = useParams<{ id: string; chapterOrder: string }>();
   const router = useRouter();
@@ -53,155 +83,138 @@ export default function ChapterReaderPage() {
       .catch((err) => setError(err instanceof Error ? err.message : '챕터 조회 실패'));
   }, [id, chapterOrder, router]);
 
-  const chapters = detail?.chapters ?? [];
+  if (!detail) {
+    return (
+      <AppShell>
+        {error ? (
+          <Card className="border-destructive/30 bg-destructive/10">
+            <CardContent className="p-5 text-sm text-destructive">{error}</CardContent>
+          </Card>
+        ) : null}
+      </AppShell>
+    );
+  }
+
+  const chapters = detail.chapters ?? [];
   const frontMatterChapters = chapters.filter((chapter) => chapter.chapterType === 'FRONT_MATTER');
   const bodyChapters = chapters.filter((chapter) => chapter.chapterType !== 'FRONT_MATTER');
-  const currentChapter = detail?.currentChapter ?? null;
+  const currentChapter = detail.currentChapter;
   const currentIndex = chapters.findIndex((chapter) => chapter.chapterOrder === currentChapter?.chapterOrder);
   const nextChapter = currentIndex >= 0 ? chapters[currentIndex + 1] ?? null : null;
   const prevChapter = currentIndex > 0 ? chapters[currentIndex - 1] ?? null : null;
 
-  if (!detail) {
-    return (
-      <main className="container">
-        {error ? <section className="card muted">{error}</section> : null}
-      </main>
-    );
-  }
-
-  if (!currentChapter) {
-    return (
-      <main className="container chapter-shell">
-        <section className="card">
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <div>
-              <p className="eyebrow">Chapter Reader</p>
-              <h1>{detail.title}</h1>
-            </div>
-            <Link href={`/books/${detail.id}`}>
-              <button className="secondary" type="button">
-                책으로 돌아가기
-              </button>
-            </Link>
-          </div>
-          <p className="muted">해당 챕터를 찾지 못했습니다.</p>
-        </section>
-      </main>
-    );
-  }
-
   return (
-    <main className={`container chapter-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
-      <section className={`chapter-sidebar card${sidebarCollapsed ? ' collapsed' : ''}`}>
-        <div className="sidebar-header">
-          <div>
-            <p className="eyebrow">Book Navigator</p>
-            {!sidebarCollapsed ? <h1 style={{ marginTop: 0 }}>{detail.title}</h1> : null}
-          </div>
-          <button className="secondary" type="button" onClick={() => setSidebarCollapsed((prev) => !prev)}>
-            {sidebarCollapsed ? '펼치기' : '접기'}
-          </button>
-        </div>
-        {!sidebarCollapsed && frontMatterChapters.length > 0 ? (
-          <>
-            <p className="eyebrow" style={{ marginTop: 18 }}>
-              Front Matter
-            </p>
-            <div className="chapter-list">
-              {frontMatterChapters.map((chapter) => (
-                <Link
-                  key={chapter.id}
-                  href={`/books/${detail.id}/chapters/${chapter.chapterOrder}`}
-                  className={`chapter-link ${chapter.chapterOrder === currentChapter.chapterOrder ? 'active' : ''}`}
-                >
-                  <span className="chapter-index">{String(chapter.chapterOrder).padStart(2, '0')}</span>
-                  <span>
-                    {chapter.title}
-                    {chapter.hasContent === false ? ' · OCR 누락' : ''}
-                  </span>
-                </Link>
-              ))}
+    <AppShell>
+      <div className={cn('grid gap-6', sidebarCollapsed ? 'lg:grid-cols-[88px_minmax(0,1fr)]' : 'lg:grid-cols-[320px_minmax(0,1fr)]')}>
+        <Card className="sticky top-6 h-fit border-white/10 bg-white/6 shadow-xl shadow-black/20 backdrop-blur-xl">
+          <CardHeader className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              {!sidebarCollapsed ? (
+                <div className="space-y-2">
+                  <p className="text-xs font-medium uppercase tracking-[0.22em] text-muted-foreground">Book Navigator</p>
+                  <CardTitle className="text-2xl tracking-tight">{detail.title}</CardTitle>
+                </div>
+              ) : <Rows3 className="size-5 text-muted-foreground" />}
+              <Button variant="secondary" size="sm" onClick={() => setSidebarCollapsed((prev) => !prev)}>
+                {sidebarCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
+              </Button>
             </div>
-          </>
-        ) : null}
-        {!sidebarCollapsed && bodyChapters.length > 0 ? (
-          <>
-            <p className="eyebrow" style={{ marginTop: 18 }}>
-              Body
-            </p>
-            <div className="chapter-list">
-              {bodyChapters.map((chapter) => (
-                <Link
-                  key={chapter.id}
-                  href={`/books/${detail.id}/chapters/${chapter.chapterOrder}`}
-                  className={`chapter-link ${chapter.chapterOrder === currentChapter.chapterOrder ? 'active' : ''}`}
-                >
-                  <span className="chapter-index">{String(chapter.chapterOrder).padStart(2, '0')}</span>
-                  <span>
-                    {chapter.title}
-                    {chapter.hasContent === false ? ' · OCR 누락' : ''}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </>
-        ) : null}
-      </section>
+          </CardHeader>
+          {!sidebarCollapsed ? (
+            <CardContent>
+              <ScrollArea className="h-[calc(100vh-14rem)] pr-3">
+                <div className="space-y-6">
+                  {frontMatterChapters.length > 0 ? (
+                    <div className="space-y-3">
+                      <p className="text-xs font-medium uppercase tracking-[0.22em] text-muted-foreground">Front Matter</p>
+                      <div className="space-y-2">
+                        {frontMatterChapters.map((chapter) => (
+                          <ChapterLink key={chapter.id} bookId={detail.id} chapter={chapter} active={chapter.chapterOrder === currentChapter.chapterOrder} />
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                  {bodyChapters.length > 0 ? (
+                    <div className="space-y-3">
+                      <p className="text-xs font-medium uppercase tracking-[0.22em] text-muted-foreground">Body</p>
+                      <div className="space-y-2">
+                        {bodyChapters.map((chapter) => (
+                          <ChapterLink key={chapter.id} bookId={detail.id} chapter={chapter} active={chapter.chapterOrder === currentChapter.chapterOrder} />
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              </ScrollArea>
+            </CardContent>
+          ) : null}
+        </Card>
 
-      <section className="chapter-view card">
-        <div className="reader-topbar">
-          <div>
-            <p className="eyebrow">
-              {currentChapter.chapterType === 'FRONT_MATTER' ? 'Front Matter' : 'Chapter'} {currentChapter.chapterOrder}
-            </p>
-            <h2 style={{ marginBottom: 6 }}>{currentChapter.title}</h2>
-            {currentChapter.hasContent === false ? (
-              <p className="muted">목차에서만 감지된 챕터입니다. 본문 OCR은 아직 없습니다.</p>
+        <Card className="min-w-0 border-white/10 bg-card/92 shadow-2xl shadow-black/20">
+          <CardHeader className="space-y-5">
+            <SectionHeading
+              eyebrow={currentChapter.chapterType === 'FRONT_MATTER' ? 'Front Matter' : `Chapter ${currentChapter.chapterOrder}`}
+              title={currentChapter.title}
+              description={
+                currentChapter.hasContent === false
+                  ? '목차에서만 감지된 챕터입니다. 본문 OCR은 아직 없습니다.'
+                  : '페이지 단위로 렌더링된 OCR 결과를 표시합니다.'
+              }
+              actions={
+                <>
+                  <StatusBadge status={currentChapter.hasContent === false ? 'OCR_MISSING' : 'READY'} />
+                  <Button asChild variant="secondary">
+                    <Link href={`/books/${detail.id}`}>목차로</Link>
+                  </Button>
+                  {prevChapter ? (
+                    <Button asChild variant="secondary">
+                      <Link href={`/books/${detail.id}/chapters/${prevChapter.chapterOrder}`}>
+                        <ChevronLeft className="mr-2 size-4" />
+                        이전 챕터
+                      </Link>
+                    </Button>
+                  ) : null}
+                  {nextChapter ? (
+                    <Button asChild>
+                      <Link href={`/books/${detail.id}/chapters/${nextChapter.chapterOrder}`}>
+                        다음 챕터
+                        <ChevronRight className="ml-2 size-4" />
+                      </Link>
+                    </Button>
+                  ) : null}
+                </>
+              }
+            />
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="secondary">{currentChapter.markdownKey}</Badge>
+              <Badge variant="secondary">페이지 {detail.pages.length}</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {detail.pages.length > 0 ? (
+              detail.pages.map((page) => (
+                <Card key={page.id} className="border-white/8 bg-white/4 shadow-none">
+                  <CardHeader className="space-y-3">
+                    <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                      <CardTitle className="text-lg tracking-tight">Page {page.pageOrder}</CardTitle>
+                      <Badge variant="secondary">{page.sourcePath}</Badge>
+                    </div>
+                    {page.markdownKey ? <p className="text-xs text-muted-foreground">{page.markdownKey}</p> : null}
+                  </CardHeader>
+                  <CardContent>
+                    <MarkdownRenderer markdown={page.markdown || 'OCR 결과가 비어 있습니다.'} />
+                  </CardContent>
+                </Card>
+              ))
             ) : (
-              <p className="muted">페이지 단위로 렌더링된 OCR 결과를 표시합니다.</p>
+              <>
+                <Separator className="bg-white/8" />
+                <MarkdownRenderer markdown={currentChapter.markdown} />
+              </>
             )}
-            <p className="muted">{currentChapter.markdownKey}</p>
-          </div>
-          <div className="row">
-            <Link href={`/books/${detail.id}`}>
-              <button className="secondary" type="button">
-                목차로
-              </button>
-            </Link>
-            {prevChapter ? (
-              <Link href={`/books/${detail.id}/chapters/${prevChapter.chapterOrder}`}>
-                <button className="secondary" type="button">
-                  이전 챕터
-                </button>
-              </Link>
-            ) : null}
-            {nextChapter ? (
-              <Link href={`/books/${detail.id}/chapters/${nextChapter.chapterOrder}`}>
-                <button type="button">다음 챕터</button>
-              </Link>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="reader-body">
-          {detail.pages.length > 0 ? (
-            <div className="page-stack">
-              {detail.pages.map((page) => (
-                <article key={page.id} className="page-card">
-                  <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-                    <strong>Page {page.pageOrder}</strong>
-                    <span className="muted">{page.sourcePath}</span>
-                  </div>
-                  {page.markdownKey ? <p className="muted">{page.markdownKey}</p> : null}
-                  <MarkdownRenderer markdown={page.markdown || 'OCR 결과가 비어 있습니다.'} />
-                </article>
-              ))}
-            </div>
-          ) : (
-            <MarkdownRenderer markdown={currentChapter.markdown} />
-          )}
-        </div>
-      </section>
-    </main>
+          </CardContent>
+        </Card>
+      </div>
+    </AppShell>
   );
 }

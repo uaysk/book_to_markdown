@@ -1,10 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch } from '../../../lib/api';
-import { getAccessToken, getUser } from '../../../lib/auth';
+import { Cpu, SearchCheck, Settings2 } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { getAccessToken, getUser } from '@/lib/auth';
+import { AppShell, SectionHeading } from '@/app/components/app-shell';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
 
 type User = { role: 'USER' | 'ADMIN' };
 type Settings = { ocrDefaultModel: string | null; embeddingModel: string };
@@ -55,7 +62,8 @@ export default function AdminSettingsPage() {
       method: 'PUT',
       body: JSON.stringify({ modelId: selectedModel })
     });
-    setMessage('저장 완료');
+    setMessage('OCR 기본 모델 저장 완료');
+    setSettings((prev) => (prev ? { ...prev, ocrDefaultModel: selectedModel } : prev));
   }
 
   async function saveEmbeddingModel() {
@@ -89,64 +97,101 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <main className="container">
-      <section className="card">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <h1 style={{ marginBottom: 0 }}>Admin 시스템 설정</h1>
-          <Link href="/books">
-            <button className="secondary" type="button">
-              목록으로
-            </button>
-          </Link>
-        </div>
+    <AppShell>
+      <Card className="border-white/10 bg-white/6 shadow-2xl shadow-black/20 backdrop-blur-xl">
+        <CardHeader>
+          <SectionHeading
+            eyebrow="Admin"
+            title="시스템 모델 설정"
+            description="OCR 기본 모델과 임베딩 모델을 분리해서 관리합니다. VLM 라벨은 수동 검증 후에만 표시됩니다."
+            actions={
+              <Button asChild variant="secondary">
+                <Link href="/books">목록으로</Link>
+              </Button>
+            }
+          />
+        </CardHeader>
+      </Card>
+
+      <section className="grid gap-4 xl:grid-cols-2">
+        <Card className="border-white/10 bg-card/90 shadow-xl shadow-black/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl tracking-tight">
+              <Settings2 className="size-5" />
+              OCR 기본 모델
+            </CardTitle>
+            <CardDescription>검증 전에는 전체 모델 목록만 보이고, 검증 후 VLM 라벨이 붙습니다.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" onClick={probeVlmModels} disabled={loading || probing}>
+                <SearchCheck className="mr-2 size-4" />
+                {probing ? 'VLM 검증 중...' : 'VLM 검증 실행'}
+              </Button>
+              {settings?.ocrDefaultModel ? <Badge variant="secondary">현재: {settings.ocrDefaultModel}</Badge> : null}
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">OCR 모델</p>
+              <Select value={selectedModel} onValueChange={setSelectedModel} disabled={loading || models.length === 0}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={loading ? '모델 불러오는 중...' : '모델 선택'} />
+                </SelectTrigger>
+                <SelectContent>
+                  {models.map((model) => (
+                    <SelectItem key={model.id} value={model.id}>
+                      {model.id}
+                      {model.isVlm ? ' (VLM 모델)' : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button onClick={save} disabled={!selectedModel}>저장</Button>
+          </CardContent>
+        </Card>
+
+        <Card className="border-white/10 bg-card/90 shadow-xl shadow-black/20">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl tracking-tight">
+              <Cpu className="size-5" />
+              임베딩 모델
+            </CardTitle>
+            <CardDescription>검색 인덱싱과 의미검색에 사용할 임베딩 모델입니다.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {settings?.embeddingModel ? <Badge variant="secondary">현재: {settings.embeddingModel}</Badge> : null}
+            </div>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">임베딩 모델</p>
+              <Select value={selectedEmbeddingModel} onValueChange={setSelectedEmbeddingModel} disabled={loading || models.length === 0}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={loading ? '모델 불러오는 중...' : '임베딩 모델 선택'} />
+                </SelectTrigger>
+                <SelectContent>
+                  {models.map((model) => (
+                    <SelectItem key={model.id} value={model.id}>
+                      {model.id}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button onClick={saveEmbeddingModel} disabled={!selectedEmbeddingModel}>임베딩 저장</Button>
+          </CardContent>
+        </Card>
       </section>
 
-      <section className="card">
-        <h2>OCR 기본 모델</h2>
-        <div className="row" style={{ marginBottom: 12 }}>
-          <button className="secondary" type="button" onClick={probeVlmModels} disabled={loading || probing}>
-            {probing ? 'VLM 검증 중...' : 'VLM 검증 실행'}
-          </button>
-          <p className="muted">기본 목록은 전체 모델만 표시하고, 검증 후에만 VLM 라벨이 붙습니다.</p>
-        </div>
-        <select value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} disabled={loading}>
-          {loading && <option value="">모델 불러오는 중...</option>}
-          {!loading && models.length === 0 && <option value="">사용 가능한 모델 없음</option>}
-          {models.map((model) => (
-            <option key={model.id} value={model.id}>
-              {model.id}
-              {model.isVlm ? ' (VLM 모델)' : ''}
-            </option>
-          ))}
-        </select>
-        <button style={{ marginTop: 10 }} onClick={save} type="button" disabled={!selectedModel}>
-          저장
-        </button>
-        {loadError && <p className="muted">{loadError}</p>}
-        <p className="muted">현재 기본 모델: {settings?.ocrDefaultModel ?? '(미설정)'}</p>
-        {message && <p className="muted">{message}</p>}
-      </section>
-
-      <section className="card">
-        <h2>임베딩 모델</h2>
-        <select
-          value={selectedEmbeddingModel}
-          onChange={(e) => setSelectedEmbeddingModel(e.target.value)}
-          disabled={loading}
-        >
-          {loading && <option value="">모델 불러오는 중...</option>}
-          {!loading && models.length === 0 && <option value="">사용 가능한 모델 없음</option>}
-          {models.map((model) => (
-            <option key={model.id} value={model.id}>
-              {model.id}
-            </option>
-          ))}
-        </select>
-        <button style={{ marginTop: 10 }} onClick={saveEmbeddingModel} type="button" disabled={!selectedEmbeddingModel}>
-          임베딩 저장
-        </button>
-        <p className="muted">현재 임베딩 모델: {settings?.embeddingModel ?? '-'}</p>
-      </section>
-    </main>
+      {loadError ? (
+        <Card className="border-destructive/30 bg-destructive/10">
+          <CardContent className="p-5 text-sm text-destructive">{loadError}</CardContent>
+        </Card>
+      ) : null}
+      {message ? (
+        <Card className="border-white/10 bg-white/6">
+          <CardContent className="p-5 text-sm text-muted-foreground">{message}</CardContent>
+        </Card>
+      ) : null}
+    </AppShell>
   );
 }

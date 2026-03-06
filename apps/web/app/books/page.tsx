@@ -3,8 +3,17 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { apiFetch } from '../../lib/api';
-import { clearSession, getAccessToken, getUser } from '../../lib/auth';
+import { LogOut, Plus, Settings2, Trash2 } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { clearSession, getAccessToken, getUser } from '@/lib/auth';
+import { AppShell, SectionHeading } from '@/app/components/app-shell';
+import { ProgressRow } from '@/app/components/progress-row';
+import { StatusBadge } from '@/app/components/status-badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+
 
 type Book = {
   id: string;
@@ -60,13 +69,10 @@ export default function BooksPage() {
   async function deleteBook(id: string, title: string) {
     const token = getAccessToken();
     if (!token) return;
-    const ok = window.confirm(`'${title}' 책을 삭제할까요? 이 작업은 되돌릴 수 없습니다.`);
-    if (!ok) return;
+    if (!window.confirm(`'${title}' 책을 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return;
 
     try {
-      await apiFetch<{ deleted: boolean; id: string }>(`/books/${id}`, token, {
-        method: 'DELETE'
-      });
+      await apiFetch<{ deleted: boolean; id: string }>(`/books/${id}`, token, { method: 'DELETE' });
       setBooks((prev) => prev.filter((book) => book.id !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : '책 삭제 실패');
@@ -76,74 +82,95 @@ export default function BooksPage() {
   if (!user) return null;
 
   return (
-    <main className="container">
-      <section className="card">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <div>
-            <h1 style={{ marginBottom: 4 }}>책 목록</h1>
-            <p className="muted">{user.email} ({user.role})</p>
-          </div>
-          <div className="row">
-            {user.role === 'ADMIN' && (
-              <Link href="/admin/settings">
-                <button className="secondary" type="button">
-                  Admin 설정
-                </button>
-              </Link>
-            )}
-            <button
-              className="secondary"
-              type="button"
-              onClick={() => {
-                clearSession();
-                router.push('/login');
-              }}
-            >
-              로그아웃
-            </button>
-          </div>
-        </div>
-      </section>
+    <AppShell>
+      <Card className="border-white/10 bg-white/6 shadow-2xl shadow-black/20 backdrop-blur-xl">
+        <CardHeader>
+          <SectionHeading
+            eyebrow="Library"
+            title="책 작업 공간"
+            description={`${user.email} · ${user.role}`}
+            actions={
+              <>
+                {user.role === 'ADMIN' ? (
+                  <Button asChild variant="secondary">
+                    <Link href="/admin/settings">
+                      <Settings2 className="mr-2 size-4" />
+                      Admin 설정
+                    </Link>
+                  </Button>
+                ) : null}
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    clearSession();
+                    router.push('/login');
+                  }}
+                >
+                  <LogOut className="mr-2 size-4" />
+                  로그아웃
+                </Button>
+              </>
+            }
+          />
+        </CardHeader>
+      </Card>
 
-      <section className="card">
-        <h2>새 책 생성</h2>
-        <div className="row">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="책 제목" />
-          <button onClick={createBook} type="button">
+      <Card className="border-white/10 bg-card/90 shadow-xl shadow-black/20">
+        <CardHeader>
+          <CardTitle>새 책 생성</CardTitle>
+          <CardDescription>책을 생성한 뒤 상세 화면에서 ZIP 또는 이미지 업로드를 시작합니다.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 sm:flex-row">
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 공학수학 1" />
+          <Button onClick={createBook} type="button" className="sm:w-auto">
+            <Plus className="mr-2 size-4" />
             생성
-          </button>
-        </div>
-      </section>
+          </Button>
+        </CardContent>
+      </Card>
 
-      {error && <section className="card muted">{error}</section>}
+      {error ? (
+        <Card className="border-destructive/30 bg-destructive/10">
+          <CardContent className="p-5 text-sm text-destructive">{error}</CardContent>
+        </Card>
+      ) : null}
 
-      <section className="grid two">
+      <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         {books.map((book) => {
           const latestJob = book.uploadJobs?.[0];
+          const percent = latestJob && latestJob.totalPages > 0 ? Math.round((latestJob.processedPages / latestJob.totalPages) * 100) : 0;
+
           return (
-            <article key={book.id} className="card">
-              <h3 style={{ marginTop: 0 }}>{book.title}</h3>
-              <p className="muted">{new Date(book.createdAt).toLocaleString()}</p>
-              <Link href={`/books/${book.id}`}>
-                <button type="button">상세 보기</button>
-              </Link>
-              <button
-                className="secondary"
-                type="button"
-                onClick={() => deleteBook(book.id, book.title)}
-                style={{ marginLeft: 8, borderColor: '#8a1f1f', color: '#8a1f1f' }}
-              >
-                삭제
-              </button>
-              {latestJob && (
-                <p className="muted" style={{ marginTop: 10 }}>
-                  최근 작업: {latestJob.status} ({latestJob.processedPages}/{latestJob.totalPages})
-                </p>
-              )}
-            </article>
+            <Card key={book.id} className="border-white/10 bg-white/6 shadow-xl shadow-black/15 backdrop-blur-xl">
+              <CardHeader className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-2">
+                    <CardTitle className="text-2xl tracking-tight">{book.title}</CardTitle>
+                    <CardDescription>{new Date(book.createdAt).toLocaleString()}</CardDescription>
+                  </div>
+                  {latestJob ? <StatusBadge status={latestJob.status} /> : <Badge variant="secondary">대기</Badge>}
+                </div>
+                {latestJob ? (
+                  <ProgressRow
+                    label="최근 작업"
+                    value={percent}
+                    meta={`${latestJob.processedPages}/${latestJob.totalPages} 페이지, 실패 ${latestJob.failedPages}`}
+                  />
+                ) : null}
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-2">
+                <Button asChild>
+                  <Link href={`/books/${book.id}`}>상세 보기</Link>
+                </Button>
+                <Button variant="secondary" onClick={() => deleteBook(book.id, book.title)}>
+                  <Trash2 className="mr-2 size-4" />
+                  삭제
+                </Button>
+              </CardContent>
+            </Card>
           );
         })}
       </section>
-    </main>
+    </AppShell>
   );
 }
