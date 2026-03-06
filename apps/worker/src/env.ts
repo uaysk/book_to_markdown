@@ -29,5 +29,6 @@ export const env = {
   ocrApiKey: process.env.OCR_API_KEY,
   embedBaseUrl: process.env.EMBED_BASE_URL!,
   embedApiKey: process.env.EMBED_API_KEY,
-  embeddingModel: process.env.EMBEDDING_MODEL!
+  embeddingModel: process.env.EMBEDDING_MODEL!,
+  modelRequestConcurrency: Number(process.env.MODEL_REQUEST_CONCURRENCY ?? 1)
 };

@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut, Plus, Settings2, Trash2 } from 'lucide-react';
@@ -9,6 +8,7 @@ import { apiFetch } from '@/lib/api';
 import { clearSession, getAccessToken, getUser } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
 import { ConfirmDialog } from '@/app/components/confirm-dialog';
+import { NavButton } from '@/app/components/nav-button';
 import { ProgressRow } from '@/app/components/progress-row';
 import { StatusBadge } from '@/app/components/status-badge';
 
@@ -105,12 +105,10 @@ export default function BooksPage() {
             actions={
               <>
                 {user.role === 'ADMIN' ? (
-                  <Button asChild variant="secondary">
-                    <Link href="/admin/settings">
+                  <NavButton href="/admin/settings" variant="secondary">
                       <Settings2 className="mr-2 size-4" />
                       Admin 설정
-                    </Link>
-                  </Button>
+                  </NavButton>
                 ) : null}
                 <Button
                   variant="secondary"
@@ -172,9 +170,7 @@ export default function BooksPage() {
                 ) : null}
               </CardHeader>
               <CardContent className="flex flex-wrap gap-2">
-                <Button asChild>
-                  <Link href={`/books/${book.id}`}>상세 보기</Link>
-                </Button>
+                <NavButton href={`/books/${book.id}`}>상세 보기</NavButton>
                 <Button variant="secondary" onClick={() => setDeleteTarget(book)} disabled={deletingBookId === book.id}>
                   <Trash2 className="mr-2 size-4" />
                   {deletingBookId === book.id ? '삭제 중...' : '삭제'}

@@ -23,4 +23,9 @@ export class SystemController {
   async getSettings() {
     return this.systemService.getSystemSettings();
   }
+
+  @Get('health')
+  async getHealth() {
+    return this.systemService.getSystemHealth();
+  }
 }

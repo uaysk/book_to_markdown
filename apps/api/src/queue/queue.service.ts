@@ -11,6 +11,9 @@ export class QueueService implements OnModuleDestroy {
   private readonly queue = new Queue('book-upload-jobs', {
     connection: { url: env.redisUrl }
   });
+  private readonly cleanupQueue = new Queue('s3-cleanup-jobs', {
+    connection: { url: env.redisUrl }
+  });
 
   async enqueueUpload(payload: Record<string, unknown>) {
     const job = await this.queue.add('process-upload-job', payload, {
@@ -37,7 +40,34 @@ export class QueueService implements OnModuleDestroy {
     }
   }
 
+  async getHealthSnapshot() {
+    const counts = await this.queue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused');
+    return counts;
+  }
+
+  async enqueueS3Cleanup(keys: string[]) {
+    const unique = [...new Set(keys.filter((key) => key && key.trim().length > 0))];
+    if (unique.length === 0) {
+      return null;
+    }
+    const job = await this.cleanupQueue.add(
+      'cleanup-s3-keys',
+      { keys: unique },
+      {
+        attempts: 10,
+        backoff: {
+          type: 'exponential',
+          delay: 5_000
+        },
+        removeOnComplete: 200,
+        removeOnFail: 200
+      }
+    );
+    return job.id?.toString() ?? null;
+  }
+
   async onModuleDestroy() {
     await this.queue.close();
+    await this.cleanupQueue.close();
   }
 }

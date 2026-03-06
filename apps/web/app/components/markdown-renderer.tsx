@@ -64,6 +64,8 @@ function normalizeMathMarkdown(markdown: string) {
   let normalized = markdown.replace(/\r\n/g, '\n');
 
   normalized = stripMarkdownCodeFence(normalized);
+  normalized = promoteTaggedInlineMath(normalized);
+  normalized = wrapBareAlignedRows(normalized);
   normalized = wrapBareLatexEnvironmentBlocks(normalized);
   normalized = wrapBareDisplayMath(normalized);
 
@@ -165,4 +167,59 @@ function wrapBareDisplayMath(markdown: string) {
   }
 
   return nextLines.join('\n');
+}
+
+function promoteTaggedInlineMath(markdown: string) {
+  return markdown.replace(/\$([^$\n]*\\tag\{[^}]+\}[^$\n]*)\$/g, (_match, body: string) => `\n$$\n${body.trim()}\n$$\n`);
+}
+
+function wrapBareAlignedRows(markdown: string) {
+  const lines = markdown.split('\n');
+  const output: string[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const trimmed = lines[index].trim();
+    if (looksLikeAlignedRow(trimmed)) {
+      const block: string[] = [trimmed];
+      index += 1;
+      while (index < lines.length) {
+        const next = lines[index].trim();
+        if (!next) {
+          block.push(next);
+          index += 1;
+          continue;
+        }
+        if (!looksLikeAlignedRow(next)) {
+          break;
+        }
+        block.push(next);
+        index += 1;
+      }
+
+      output.push('$$');
+      output.push('\\begin{aligned}');
+      output.push(...block.filter(Boolean));
+      output.push('\\end{aligned}');
+      output.push('$$');
+      continue;
+    }
+
+    output.push(lines[index]);
+    index += 1;
+  }
+
+  return output.join('\n');
+}
+
+function looksLikeAlignedRow(line: string) {
+  if (!line || line.includes('$$') || /^\\begin\{/.test(line) || /^\\end\{/.test(line)) {
+    return false;
+  }
+
+  if (!/^(?:&|=\s*&)/.test(line)) {
+    return false;
+  }
+
+  return /\\[A-Za-z]+|[=(){}_^]/.test(line);
 }

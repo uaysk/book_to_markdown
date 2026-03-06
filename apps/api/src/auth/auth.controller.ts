@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto } from './dto';
@@ -7,6 +7,11 @@ import { LoginDto, RegisterDto } from './dto';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @Get('bootstrap-status')
+  bootstrapStatus() {
+    return this.authService.getBootstrapStatus();
+  }
 
   @Post('register')
   register(@Body() dto: RegisterDto) {

@@ -34,9 +34,10 @@ export const env = {
   embedBaseUrl: process.env.EMBED_BASE_URL!,
   embedApiKey: process.env.EMBED_API_KEY,
   embeddingModel: process.env.EMBEDDING_MODEL!,
+  modelRequestConcurrency: Number(process.env.MODEL_REQUEST_CONCURRENCY ?? 1),
   jwtAccessSecret: process.env.JWT_ACCESS_SECRET!,
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET!,
-  maxZipSizeBytes: Number(process.env.MAX_ZIP_SIZE_BYTES ?? 1024 * 1024 * 1024),
+  maxZipSizeBytes: Number(process.env.MAX_ZIP_SIZE_BYTES ?? 10 * 1024 * 1024 * 1024),
   maxImageSizeBytes: Number(process.env.MAX_IMAGE_SIZE_BYTES ?? 20 * 1024 * 1024),
   allowedImageMime: (process.env.ALLOWED_IMAGE_MIME ?? 'image/png,image/jpeg,image/webp')
     .split(',')

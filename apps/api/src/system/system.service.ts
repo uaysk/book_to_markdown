@@ -3,6 +3,7 @@ import { ModelCapabilitiesCache, Prisma } from '@prisma/client';
 import { SystemSettingsResponse, VlmModel } from '@book2md/shared';
 import { env } from '../env';
 import { PrismaService } from '../prisma.service';
+import { QueueService } from '../queue/queue.service';
 import { LlamaCppOpenAIProvider } from './llama-cpp.provider';
 import { ListedModel } from './ocr-model.provider';
 
@@ -17,6 +18,7 @@ export class SystemService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly queueService: QueueService,
     private readonly modelProvider: LlamaCppOpenAIProvider
   ) {}
 
@@ -101,10 +103,29 @@ export class SystemService {
 
   async getSystemSettings(): Promise<SystemSettingsResponse> {
     const resolved = await this.resolveDefaultOcrModel();
+    const llmDefaultModel = await this.resolveDefaultLlmModel();
     const embeddingModel = await this.resolveEmbeddingModel();
+    const modelRequestConcurrency = await this.resolveModelRequestConcurrency();
     return {
       ocrDefaultModel: resolved,
-      embeddingModel
+      llmDefaultModel,
+      embeddingModel,
+      modelRequestConcurrency
+    };
+  }
+
+  async getSystemHealth() {
+    const db = await this.readDatabaseHealth();
+    const queue = await this.readQueueHealth();
+    const worker = await this.readWorkerHealth();
+    const status = db.ok && queue.ok && worker.ok ? 'ok' : 'degraded';
+
+    return {
+      status,
+      checkedAt: new Date().toISOString(),
+      database: db,
+      queue,
+      worker
     };
   }
 
@@ -154,6 +175,46 @@ export class SystemService {
     return { embeddingModel: modelId };
   }
 
+  async setDefaultLlmModel(modelId: string, updatedBy: string) {
+    const models = await this.getOpenAiModels(true);
+    const exists = models.some((model) => model.id === modelId);
+    if (!exists) {
+      throw new BadRequestException('Requested LLM model is not available from OpenAI-compatible endpoint');
+    }
+
+    await this.prisma.systemSetting.upsert({
+      where: { key: 'llm_default_model' },
+      create: {
+        key: 'llm_default_model',
+        valueJson: { modelId } as Prisma.JsonObject,
+        updatedBy
+      },
+      update: {
+        valueJson: { modelId } as Prisma.JsonObject,
+        updatedBy
+      }
+    });
+
+    return { llmDefaultModel: modelId };
+  }
+
+  async setModelRequestConcurrency(value: number, updatedBy: string) {
+    await this.prisma.systemSetting.upsert({
+      where: { key: 'model_request_concurrency' },
+      create: {
+        key: 'model_request_concurrency',
+        valueJson: { value } as Prisma.JsonObject,
+        updatedBy
+      },
+      update: {
+        valueJson: { value } as Prisma.JsonObject,
+        updatedBy
+      }
+    });
+
+    return { modelRequestConcurrency: value };
+  }
+
   async resolveDefaultOcrModel(): Promise<string | null> {
     const openAiModels = await this.getOpenAiModels();
     const available = new Set(openAiModels.map((m) => m.id));
@@ -192,6 +253,52 @@ export class SystemService {
     });
 
     return selected;
+  }
+
+  async resolveConfiguredOcrModel(): Promise<string | null> {
+    const row = await this.prisma.systemSetting.findUnique({ where: { key: 'ocr_default_model' } });
+    const dbModel = (row?.valueJson as { modelId?: string } | null)?.modelId;
+
+    if (dbModel) {
+      return dbModel;
+    }
+
+    if (env.ocrDefaultModel) {
+      return env.ocrDefaultModel;
+    }
+
+    return null;
+  }
+
+  async resolveDefaultLlmModel(): Promise<string | null> {
+    const openAiModels = await this.getOpenAiModels();
+    const available = new Set(openAiModels.map((m) => m.id));
+
+    const row = await this.prisma.systemSetting.findUnique({ where: { key: 'llm_default_model' } });
+    const dbModel = (row?.valueJson as { modelId?: string } | null)?.modelId;
+
+    if (dbModel && available.has(dbModel)) {
+      return dbModel;
+    }
+
+    if (dbModel && !available.has(dbModel)) {
+      this.logger.error(`Configured LLM model ${dbModel} is unavailable`);
+      return null;
+    }
+
+    return this.resolveDefaultOcrModel();
+  }
+
+  async resolveModelRequestConcurrency(): Promise<number> {
+    const row = await this.prisma.systemSetting.findUnique({ where: { key: 'model_request_concurrency' } });
+    const value = (row?.valueJson as { value?: unknown } | null)?.value;
+    const parsed = Number(value ?? env.modelRequestConcurrency ?? 1);
+
+    if (!Number.isFinite(parsed) || parsed < 1) {
+      return 1;
+    }
+
+    return Math.max(1, Math.floor(parsed));
   }
 
   async resolveEmbeddingModel(): Promise<string> {
@@ -258,5 +365,57 @@ export class SystemService {
         ttlUntil: { gt: new Date() }
       }
     });
+  }
+
+  private async readDatabaseHealth() {
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+      return { ok: true };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : String(error)
+      };
+    }
+  }
+
+  private async readQueueHealth() {
+    try {
+      const counts = await this.queueService.getHealthSnapshot();
+      return {
+        ok: true,
+        counts
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : String(error)
+      };
+    }
+  }
+
+  private async readWorkerHealth() {
+    try {
+      const heartbeat = await this.prisma.systemSetting.findUnique({
+        where: { key: 'worker_heartbeat' }
+      });
+      const payload = heartbeat?.valueJson as { instanceId?: string; seenAt?: string } | null;
+      const seenAt = payload?.seenAt ?? null;
+      const seenAtMs = seenAt ? Date.parse(seenAt) : NaN;
+      const ageMs = Number.isFinite(seenAtMs) ? Date.now() - seenAtMs : null;
+      const ok = typeof ageMs === 'number' && ageMs <= 45_000;
+
+      return {
+        ok,
+        instanceId: payload?.instanceId ?? null,
+        seenAt,
+        ageMs
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : String(error)
+      };
+    }
   }
 }

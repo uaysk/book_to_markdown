@@ -57,6 +57,11 @@ export class BooksController {
     return this.booksService.listJobPages(req.user, id, jobId);
   }
 
+  @Get(':id/repair-pages')
+  listRepairPages(@Req() req: { user: AuthUser }, @Param('id') id: string) {
+    return this.booksService.listRepairPages(req.user, id);
+  }
+
   @Get(':id/jobs/:jobId/pages/:pageOrder/image')
   async getJobPageImage(
     @Req() req: { user: AuthUser },
@@ -94,6 +99,11 @@ export class BooksController {
   @Post(':id/repair-markdown')
   repairBookMarkdown(@Req() req: { user: AuthUser }, @Param('id') id: string) {
     return this.booksService.repairBookMarkdown(req.user, id);
+  }
+
+  @Post(':id/repair-markdown/stop')
+  stopRepairMarkdown(@Req() req: { user: AuthUser }, @Param('id') id: string) {
+    return this.booksService.stopRepairMarkdown(req.user, id);
   }
 
   @Post(':id/restore-markdown-repair')

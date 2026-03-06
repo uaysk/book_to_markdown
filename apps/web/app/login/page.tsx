@@ -1,11 +1,11 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpenText, ShieldCheck } from 'lucide-react';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label, Tabs, TabsList, TabsTrigger, toast } from '@book2md/ui';
 import { apiFetch } from '@/lib/api';
-import { setSession } from '@/lib/auth';
+import { getAccessToken, getUser, setSession } from '@/lib/auth';
 import { AppShell } from '@/app/components/app-shell';
 
 
@@ -14,13 +14,37 @@ type AuthResponse = {
   user: { id: string; email: string; role: 'USER' | 'ADMIN' };
 };
 
+type BootstrapStatus = {
+  bootstrapRequired: boolean;
+  userCount: number;
+};
+
 export default function LoginPage() {
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [bootstrap, setBootstrap] = useState<BootstrapStatus | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    const token = getAccessToken();
+    const user = getUser<{ id: string }>();
+    if (token && user) {
+      router.push('/books');
+      return;
+    }
+
+    apiFetch<BootstrapStatus>('/auth/bootstrap-status')
+      .then((data) => {
+        setBootstrap(data);
+        setMode(data.bootstrapRequired ? 'register' : 'login');
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : '초기 상태 조회 실패');
+      });
+  }, [router]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -33,7 +57,13 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password })
       });
       setSession(data.accessToken, data.user);
-      toast.success(mode === 'login' ? '로그인 완료' : '회원가입 완료');
+      toast.success(
+        mode === 'login'
+          ? '로그인 완료'
+          : bootstrap?.bootstrapRequired
+            ? '최초 관리자 계정 생성 완료'
+            : '회원가입 완료'
+      );
       router.push('/books');
     } catch (err) {
       const message = err instanceof Error ? err.message : '요청 실패';
@@ -75,15 +105,23 @@ export default function LoginPage() {
         <Card className="border-white/10 bg-card/90 shadow-2xl shadow-black/20 backdrop-blur-xl">
           <CardHeader className="space-y-4">
             <div>
-              <CardTitle className="text-2xl tracking-tight">접속</CardTitle>
-              <CardDescription>JWT 기반 로그인/회원가입을 지원합니다.</CardDescription>
+              <CardTitle className="text-2xl tracking-tight">
+                {bootstrap?.bootstrapRequired ? '최초 관리자 생성' : '접속'}
+              </CardTitle>
+              <CardDescription>
+                {bootstrap?.bootstrapRequired
+                  ? '사용자 계정이 없습니다. 첫 회원가입 계정은 자동으로 관리자 권한을 가집니다.'
+                  : 'JWT 기반 로그인/회원가입을 지원합니다.'}
+              </CardDescription>
             </div>
-            <Tabs value={mode} onValueChange={(value) => setMode(value as 'login' | 'register')}>
-              <TabsList className="grid w-full grid-cols-2 bg-white/6">
-                <TabsTrigger value="login">로그인</TabsTrigger>
-                <TabsTrigger value="register">회원가입</TabsTrigger>
-              </TabsList>
-            </Tabs>
+            {bootstrap?.bootstrapRequired ? null : (
+              <Tabs value={mode} onValueChange={(value) => setMode(value as 'login' | 'register')}>
+                <TabsList className="grid w-full grid-cols-2 bg-white/6">
+                  <TabsTrigger value="login">로그인</TabsTrigger>
+                  <TabsTrigger value="register">회원가입</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            )}
           </CardHeader>
           <CardContent>
             <form onSubmit={submit} className="space-y-5">
@@ -103,7 +141,13 @@ export default function LoginPage() {
               </div>
               {error ? <p className="text-sm text-destructive">{error}</p> : null}
               <Button className="w-full" disabled={loading} type="submit">
-                {loading ? '처리 중...' : mode === 'login' ? '로그인' : '회원가입'}
+                {loading
+                  ? '처리 중...'
+                  : bootstrap?.bootstrapRequired
+                    ? '관리자 계정 생성'
+                    : mode === 'login'
+                      ? '로그인'
+                      : '회원가입'}
               </Button>
             </form>
           </CardContent>

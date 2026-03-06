@@ -1,5 +1,8 @@
 FROM node:22-slim AS builder
 WORKDIR /app
+ENV PRISMA_CLI_QUERY_ENGINE_TYPE=binary
+ENV PRISMA_CLIENT_ENGINE_TYPE=binary
+ENV PRISMA_GENERATE_SKIP_AUTOINSTALL=1
 RUN apt-get update && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 RUN npm install -g npm@11.11.0
 
@@ -12,7 +15,8 @@ COPY packages/ui/package.json packages/ui/package.json
 RUN npm ci
 
 COPY . .
-RUN npm run prisma:generate
+RUN i=0; until [ "$i" -ge 5 ]; do npm run prisma:generate && break; i=$((i+1)); echo "retrying prisma generate ($i/5)"; sleep 2; done; [ "$i" -lt 5 ]
+RUN i=0; until [ "$i" -ge 5 ]; do npm run build -w @book2md/worker && break; i=$((i+1)); echo "retrying worker build ($i/5)"; sleep 2; done; [ "$i" -lt 5 ]
 
 FROM node:22-slim AS runner
 WORKDIR /app

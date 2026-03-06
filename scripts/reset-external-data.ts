@@ -1,6 +1,6 @@
+import { DeleteObjectsCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import { config } from 'dotenv';
 import { Client } from 'pg';
-import AWS from 'aws-sdk';
 
 config();
 
@@ -34,24 +34,26 @@ async function resetS3() {
     }
   }
 
-  const s3 = new AWS.S3({
+  const s3 = new S3Client({
     endpoint: process.env.S3_ENDPOINT,
-    accessKeyId: process.env.S3_ACCESS_KEY,
-    secretAccessKey: process.env.S3_SECRET_KEY,
-    s3ForcePathStyle: true,
-    signatureVersion: 'v4'
+    forcePathStyle: true,
+    region: 'us-east-1',
+    credentials: {
+      accessKeyId: process.env.S3_ACCESS_KEY!,
+      secretAccessKey: process.env.S3_SECRET_KEY!
+    }
   });
 
   const bucket = process.env.S3_BUCKET!;
 
   // eslint-disable-next-line no-constant-condition
   while (true) {
-    const listed = await s3.listObjectsV2({ Bucket: bucket, MaxKeys: 1000 }).promise();
+    const listed = await s3.send(new ListObjectsV2Command({ Bucket: bucket, MaxKeys: 1000 }));
     const objects = listed.Contents ?? [];
     if (objects.length === 0) break;
 
-    await s3
-      .deleteObjects({
+    await s3.send(
+      new DeleteObjectsCommand({
         Bucket: bucket,
         Delete: {
           Objects: objects
@@ -60,7 +62,7 @@ async function resetS3() {
             .map((Key) => ({ Key }))
         }
       })
-      .promise();
+    );
 
     if (!listed.IsTruncated) break;
   }

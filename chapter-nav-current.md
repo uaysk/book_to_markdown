@@ -1,0 +1,3534 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]:
+          - generic [ref=e8]:
+            - paragraph [ref=e9]: Chapter 2
+            - generic [ref=e10]:
+              - heading "1 장 / 함수" [level=1] [ref=e11]
+              - paragraph [ref=e12]: 페이지 단위로 렌더링된 OCR 결과를 표시합니다.
+          - generic [ref=e13]:
+            - generic [ref=e14]: READY
+            - link "목차로" [ref=e15] [cursor=pointer]:
+              - /url: /books/e096b1a9-1800-486a-b57d-d9c0cfd49ff6
+            - link "이전 챕터" [ref=e16] [cursor=pointer]:
+              - /url: /books/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/1
+              - img
+              - text: 이전 챕터
+            - link "다음 챕터" [ref=e17] [cursor=pointer]:
+              - /url: /books/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/3
+              - text: 다음 챕터
+              - img
+        - generic [ref=e18]:
+          - generic [ref=e19]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/index.md
+          - generic [ref=e20]: 페이지 9
+      - generic [ref=e21]:
+        - generic [ref=e22]:
+          - generic [ref=e23]:
+            - generic [ref=e24]:
+              - generic [ref=e25]: Page 10
+              - generic [ref=e26]: 미적분학-013.jpg
+            - paragraph [ref=e27]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0010.md
+          - generic [ref=e29]:
+            - heading "1 장" [level=1] [ref=e30]
+            - heading "함수" [level=2] [ref=e31]
+        - generic [ref=e32]:
+          - generic [ref=e33]:
+            - generic [ref=e34]:
+              - generic [ref=e35]: Page 11
+              - generic [ref=e36]: 미적분학-014.jpg
+            - paragraph [ref=e37]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0011.md
+          - generic [ref=e39]:
+            - paragraph [ref=e40]: 일부 LaTeX 토큰이 그대로 남아 있습니다.
+            - paragraph [ref=e41]: PAGE 11 함수는 각 입력값이 유일한 출력값에 대응되는 입력값의 집합과 출력값의 집합 사이의 관계이다. 순수과학과 응용과학은 물론 실생활에서 많은 관심 대상들은 수학 에서 말하는 함수로 표현되므로, 함수는 가장 중요한 기본적인 개념 중의 하나이다. 이 책에서는 이해도를 높이기 위하여 고등학교 수학 교육과정에서 이미 학습한 함수 의 정의를 사용하고, 이 정의와 동치인 함수의 그래프를 이용하여 함수를 정의하는 방법을 간단히 소개한다.
+            - paragraph [ref=e42]:
+              - text: 이 장에서는 두 집합 사이에 정의되는 일반적인 함수의 성질을 다루고 학습하고, 특별히 실생활에 많이 활용되는 삼각함수와 역삼각함수, 쌍곡선함수와 역쌍곡선함 수를 학습한다. 또한 미적분학의 기초가 되는 실수들의 두 집합 사이에 정의되는 함수의 연산을 학습하고, 함수의 극한과 연속의 엄밀한 정의를 위하여
+              - generic [ref=e43]:
+                - math [ref=e45]:
+                  - generic [ref=e47]:
+                    - generic [ref=e48]: ε
+                    - generic [ref=e49]: −
+                    - generic [ref=e50]: δ
+                - generic [ref=e51]:
+                  - generic [ref=e52]: ε −
+                  - generic [ref=e53]: δ
+              - text: 법을 사용한다.
+            - heading "1.1 함수" [level=2] [ref=e54]
+            - paragraph [ref=e55]:
+              - text: 정의 1.1 두 집합
+              - generic [ref=e56]:
+                - math [ref=e58]:
+                  - generic [ref=e61]: X
+                - generic [ref=e63]: X
+              - text: ","
+              - generic [ref=e64]:
+                - math [ref=e66]:
+                  - generic [ref=e69]: "Y"
+                - generic [ref=e71]: "Y"
+              - text: 에 대하여,
+              - generic [ref=e72]:
+                - math [ref=e74]:
+                  - generic [ref=e77]: X
+                - generic [ref=e79]: X
+              - text: 의 각 원소
+              - generic [ref=e80]:
+                - math [ref=e82]:
+                  - generic [ref=e85]: x
+                - generic [ref=e87]: x
+              - text: 에
+              - generic [ref=e88]:
+                - math [ref=e90]:
+                  - generic [ref=e93]: "Y"
+                - generic [ref=e95]: "Y"
+              - text: 의 오직 하나의 원소
+              - generic [ref=e96]:
+                - math [ref=e98]:
+                  - generic [ref=e100]:
+                    - generic [ref=e101]: f
+                    - generic [ref=e102]: (
+                    - generic [ref=e103]: x
+                    - generic [ref=e104]: )
+                - generic [ref=e106]: f(x)
+              - text: 를 대응시키는 대응관계
+              - generic [ref=e107]:
+                - math [ref=e109]:
+                  - generic [ref=e112]: f
+                - generic [ref=e114]: f
+              - text: 를 집합
+              - generic [ref=e115]:
+                - math [ref=e117]:
+                  - generic [ref=e120]: X
+                - generic [ref=e122]: X
+              - text: 에서 집합
+              - generic [ref=e123]:
+                - math [ref=e125]:
+                  - generic [ref=e128]: "Y"
+                - generic [ref=e130]: "Y"
+              - text: 로의 함수(function) 또는 사상(map, mapping)이라 하고,
+              - generic [ref=e131]:
+                - math [ref=e133]:
+                  - generic [ref=e135]:
+                    - generic [ref=e136]: f
+                    - generic [ref=e137]: ":"
+                    - generic [ref=e138]: X
+                    - generic [ref=e139]: →
+                    - generic [ref=e140]: "Y"
+                - generic [ref=e141]:
+                  - generic [ref=e142]: "f :"
+                  - generic [ref=e143]: X →
+                  - generic [ref=e144]: "Y"
+              - text: 로 나타낸다. 이때, 집합
+              - generic [ref=e145]:
+                - math [ref=e147]:
+                  - generic [ref=e150]: X
+                - generic [ref=e152]: X
+              - text: 를
+              - generic [ref=e153]:
+                - math [ref=e155]:
+                  - generic [ref=e158]: f
+                - generic [ref=e160]: f
+              - text: 의 정의역(domain)이라 하고, 집합
+              - generic [ref=e161]:
+                - math [ref=e163]:
+                  - generic [ref=e166]: "Y"
+                - generic [ref=e168]: "Y"
+              - text: 를
+              - generic [ref=e169]:
+                - math [ref=e171]:
+                  - generic [ref=e174]: f
+                - generic [ref=e176]: f
+              - text: 의 공역 (codomain)이라 한다.
+            - paragraph [ref=e177]:
+              - text: 정의 1.1 에서 정의된 집합
+              - generic [ref=e178]:
+                - math [ref=e180]:
+                  - generic [ref=e183]: X
+                - generic [ref=e185]: X
+              - text: 에서
+              - generic [ref=e186]:
+                - math [ref=e188]:
+                  - generic [ref=e191]: "Y"
+                - generic [ref=e193]: "Y"
+              - text: 로의 함수
+              - generic [ref=e194]:
+                - math [ref=e196]:
+                  - generic [ref=e199]: f
+                - generic [ref=e201]: f
+              - text: 에 대하여,
+              - generic [ref=e202]:
+                - math [ref=e204]:
+                  - generic [ref=e207]: f
+                - generic [ref=e209]: f
+              - text: 의 대응관계를 명확히 나타내기 위하여
+              - generic [ref=e210]:
+                - math [ref=e212]:
+                  - generic [ref=e214]:
+                    - generic [ref=e215]: f
+                    - generic [ref=e216]: ":"
+                    - generic [ref=e217]: X
+                    - generic [ref=e218]: ∋
+                    - generic [ref=e219]: x
+                    - generic [ref=e220]: ⟼
+                    - generic [ref=e221]: f
+                    - generic [ref=e222]: (
+                    - generic [ref=e223]: x
+                    - generic [ref=e224]: )
+                    - generic [ref=e225]: ∈
+                    - generic [ref=e226]: "Y"
+                    - generic [ref=e227]: 또는
+                    - generic [ref=e228]: f
+                    - generic [ref=e229]: ":"
+                    - generic [ref=e230]: X
+                    - generic [ref=e231]: →
+                    - generic [ref=e232]: "Y"
+                    - generic [ref=e233]: ","
+                    - generic [ref=e234]: "y"
+                    - generic [ref=e235]: =
+                    - generic [ref=e236]: f
+                    - generic [ref=e237]: (
+                    - generic [ref=e238]: x
+                    - generic [ref=e239]: )
+                - generic [ref=e240]:
+                  - generic [ref=e241]: "f :"
+                  - generic [ref=e242]: X ∋
+                  - generic [ref=e243]: x ⟼
+                  - generic [ref=e244]: f(x) ∈
+                  - generic [ref=e245]:
+                    - text: "Y"
+                    - generic [ref=e246]: 또는
+                    - text: "f :"
+                  - generic [ref=e247]: X →
+                  - generic [ref=e248]: Y, y =
+                  - generic [ref=e249]: f(x)
+              - text: 등으로 나타내며, 이때
+              - generic [ref=e250]:
+                - math [ref=e252]:
+                  - generic [ref=e254]:
+                    - generic [ref=e255]: f
+                    - generic [ref=e256]: (
+                    - generic [ref=e257]: x
+                    - generic [ref=e258]: )
+                - generic [ref=e260]: f(x)
+              - text: 를
+              - generic [ref=e261]:
+                - math [ref=e263]:
+                  - generic [ref=e266]: f
+                - generic [ref=e268]: f
+              - text: 에 의한
+              - generic [ref=e269]:
+                - math [ref=e271]:
+                  - generic [ref=e274]: x
+                - generic [ref=e276]: x
+              - text: 의 상(image) 또는
+              - generic [ref=e277]:
+                - math [ref=e279]:
+                  - generic [ref=e282]: x
+                - generic [ref=e284]: x
+              - text: 에서
+              - generic [ref=e285]:
+                - math [ref=e287]:
+                  - generic [ref=e290]: f
+                - generic [ref=e292]: f
+              - text: 의 값(value)이라 하고,
+              - generic [ref=e293]:
+                - math [ref=e295]:
+                  - generic [ref=e298]: x
+                - generic [ref=e300]: x
+              - text: 를
+              - generic [ref=e301]:
+                - math [ref=e303]:
+                  - generic [ref=e306]: f
+                - generic [ref=e308]: f
+              - text: 에 의한
+              - generic [ref=e309]:
+                - math [ref=e311]:
+                  - generic [ref=e314]: "y"
+                - generic [ref=e316]: "y"
+              - text: 의 원상(preimage) 또는 역상이라 한다. 또한,
+              - generic [ref=e317]:
+                - math [ref=e319]:
+                  - generic [ref=e322]: "Y"
+                - generic [ref=e324]: "Y"
+              - text: 의 부분집합인
+              - generic [ref=e325]:
+                - math [ref=e327]:
+                  - generic [ref=e330]: f
+                - generic [ref=e332]: f
+              - text: 에 의한 상 전체의 집합
+              - generic [ref=e333]:
+                - math [ref=e335]:
+                  - generic [ref=e337]:
+                    - generic [ref=e338]: "{"
+                    - generic [ref=e339]: f
+                    - generic [ref=e340]: (
+                    - generic [ref=e341]: x
+                    - generic [ref=e342]: )
+                    - generic [ref=e343]: ∣
+                    - generic [ref=e344]: x
+                    - generic [ref=e345]: ∈
+                    - generic [ref=e346]: X
+                    - generic [ref=e347]: "}"
+                - generic [ref=e348]:
+                  - generic [ref=e349]: "{f(x) ∣"
+                  - generic [ref=e350]: x ∈
+                  - generic [ref=e351]: "X}"
+              - text: 를 함수
+              - generic [ref=e352]:
+                - math [ref=e354]:
+                  - generic [ref=e357]: f
+                - generic [ref=e359]: f
+              - text: 의 치역(range)이라 하고,
+              - generic [ref=e360]:
+                - math [ref=e362]:
+                  - generic [ref=e364]:
+                    - generic [ref=e365]: f
+                    - generic [ref=e366]: (
+                    - generic [ref=e367]: X
+                    - generic [ref=e368]: )
+                - generic [ref=e370]: f(X)
+              - text: 또는
+              - generic [ref=e371]:
+                - math [ref=e373]:
+                  - generic [ref=e375]:
+                    - generic [ref=e376]: Im
+                    - generic: ⁡
+                    - generic [ref=e377]: (
+                    - generic [ref=e378]: f
+                    - generic [ref=e379]: )
+                - generic [ref=e381]:
+                  - generic [ref=e382]: Im
+                  - text: (f)
+              - text: 와 같이 나타낸다. 정의역이 실수 전체의 집합
+              - generic [ref=e383]:
+                - math [ref=e385]:
+                  - generic [ref=e388]: R
+                - generic [ref=e390]: R
+              - text: 인 함수를 실변수 함수(function of a real variable), 공역이
+              - generic [ref=e391]:
+                - math [ref=e393]:
+                  - generic [ref=e396]: R
+                - generic [ref=e398]: R
+              - text: 인
+        - generic [ref=e399]:
+          - generic [ref=e400]:
+            - generic [ref=e401]:
+              - generic [ref=e402]: Page 12
+              - generic [ref=e403]: 미적분학-015.jpg
+            - paragraph [ref=e404]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0012.md
+          - generic [ref=e406]:
+            - paragraph [ref=e407]: 일부 LaTeX 토큰이 그대로 남아 있습니다.
+            - paragraph [ref=e408]: PAGE 12 함수를 실숫값 함수(real-valued function)라 한다.
+            - paragraph [ref=e409]:
+              - text: 식 (1.1)에서 함수
+              - generic [ref=e410]:
+                - math [ref=e412]:
+                  - generic [ref=e414]:
+                    - generic [ref=e415]: f
+                    - generic [ref=e416]: ":"
+                    - generic [ref=e417]: X
+                    - generic [ref=e418]: →
+                    - generic [ref=e419]: "Y"
+                    - generic [ref=e420]: ","
+                    - generic [ref=e421]: "y"
+                    - generic [ref=e422]: =
+                    - generic [ref=e423]: f
+                    - generic [ref=e424]: (
+                    - generic [ref=e425]: x
+                    - generic [ref=e426]: )
+                - generic [ref=e427]:
+                  - generic [ref=e428]: "f :"
+                  - generic [ref=e429]: X →
+                  - generic [ref=e430]: Y, y =
+                  - generic [ref=e431]: f(x)
+              - text: 에 대하여
+              - generic [ref=e432]:
+                - math [ref=e434]:
+                  - generic [ref=e437]: "y"
+                - generic [ref=e439]: "y"
+              - text: 의 값은
+              - generic [ref=e440]:
+                - math [ref=e442]:
+                  - generic [ref=e445]: x
+                - generic [ref=e447]: x
+              - text: 의 값에 의하여 결정되므로,
+              - generic [ref=e448]:
+                - math [ref=e450]:
+                  - generic [ref=e453]: x
+                - generic [ref=e455]: x
+              - text: 를 독립변수(independent variable),
+              - generic [ref=e456]:
+                - math [ref=e458]:
+                  - generic [ref=e461]: "y"
+                - generic [ref=e463]: "y"
+              - text: 를 종속변수(dependent variable)라 한다.
+            - heading "예제 1.2" [level=3] [ref=e464]
+            - paragraph [ref=e465]:
+              - text: (1) 집합
+              - generic [ref=e466]:
+                - math [ref=e468]:
+                  - generic [ref=e471]: X
+                - generic [ref=e473]: X
+              - text: 에 대하여
+              - generic [ref=e474]:
+                - math [ref=e476]:
+                  - generic [ref=e478]:
+                    - generic [ref=e479]:
+                      - generic [ref=e480]: i
+                      - generic [ref=e481]: X
+                    - generic [ref=e482]: ":"
+                    - generic [ref=e483]: X
+                    - generic [ref=e484]: →
+                    - generic [ref=e485]: X
+                    - generic [ref=e486]: ","
+                    - generic [ref=e487]:
+                      - generic [ref=e488]: i
+                      - generic [ref=e489]: X
+                    - generic [ref=e490]: (
+                    - generic [ref=e491]: x
+                    - generic [ref=e492]: )
+                    - generic [ref=e493]: =
+                    - generic [ref=e494]: x
+                - generic [ref=e495]:
+                  - generic [ref=e496]:
+                    - generic [ref=e497]:
+                      - text: i
+                      - generic [ref=e502]: X
+                    - text: ":"
+                  - generic [ref=e506]: X →
+                  - generic [ref=e507]:
+                    - text: X,
+                    - generic [ref=e508]:
+                      - text: i
+                      - generic [ref=e513]: X
+                    - text: (x) =
+                  - generic [ref=e517]: x
+              - text: 는 함수이고, 이를
+              - generic [ref=e518]:
+                - math [ref=e520]:
+                  - generic [ref=e523]: X
+                - generic [ref=e525]: X
+              - text: 의 항등함수(identity function)라 한다.
+            - paragraph [ref=e526]:
+              - text: (2) 집합
+              - generic [ref=e527]:
+                - math [ref=e529]:
+                  - generic [ref=e531]:
+                    - generic [ref=e532]: X
+                    - generic [ref=e533]: ","
+                    - generic [ref=e534]: "Y"
+                - generic [ref=e536]: X, Y
+              - text: 와 특정한
+              - generic [ref=e537]:
+                - math [ref=e539]:
+                  - generic [ref=e541]:
+                    - generic [ref=e542]:
+                      - generic [ref=e543]: "y"
+                      - generic [ref=e544]: "0"
+                    - generic [ref=e545]: ∈
+                    - generic [ref=e546]: "Y"
+                - generic [ref=e547]:
+                  - generic [ref=e548]:
+                    - generic [ref=e549]:
+                      - text: "y"
+                      - generic [ref=e554]: "0"
+                    - text: ∈
+                  - generic [ref=e558]: "Y"
+              - text: 에 대하여
+              - generic [ref=e559]:
+                - math [ref=e561]:
+                  - generic [ref=e563]:
+                    - generic [ref=e564]: f
+                    - generic [ref=e565]: ":"
+                    - generic [ref=e566]: X
+                    - generic [ref=e567]: →
+                    - generic [ref=e568]: "Y"
+                    - generic [ref=e569]: ","
+                    - generic [ref=e570]: f
+                    - generic [ref=e571]: (
+                    - generic [ref=e572]: x
+                    - generic [ref=e573]: )
+                    - generic [ref=e574]: =
+                    - generic [ref=e575]:
+                      - generic [ref=e576]: "y"
+                      - generic [ref=e577]: "0"
+                - generic [ref=e578]:
+                  - generic [ref=e579]: "f :"
+                  - generic [ref=e580]: X →
+                  - generic [ref=e581]: Y, f(x) =
+                  - generic [ref=e583]:
+                    - text: "y"
+                    - generic [ref=e588]: "0"
+              - text: 는 함수이고, 이 함수를
+              - generic [ref=e592]:
+                - math [ref=e594]:
+                  - generic [ref=e597]:
+                    - generic [ref=e598]: "y"
+                    - generic [ref=e599]: "0"
+                - generic [ref=e602]:
+                  - text: "y"
+                  - generic [ref=e607]: "0"
+              - text: 를 함수값으로 갖는 상수함수(constant function)라 한다.
+            - heading "정의 1.3" [level=3] [ref=e611]
+            - paragraph [ref=e612]:
+              - text: 두 집합
+              - generic [ref=e613]:
+                - math [ref=e615]:
+                  - generic [ref=e617]:
+                    - generic [ref=e618]: X
+                    - generic [ref=e619]: ","
+                    - generic [ref=e620]: "Y"
+                - generic [ref=e622]: X, Y
+              - text: 에 대하여, 집합
+              - generic [ref=e623]:
+                - math [ref=e625]:
+                  - generic [ref=e627]:
+                    - generic [ref=e628]: X
+                    - generic [ref=e629]: ×
+                    - generic [ref=e630]: "Y"
+                - generic [ref=e631]:
+                  - generic [ref=e632]: X ×
+                  - generic [ref=e633]: "Y"
+              - text: 를
+              - generic [ref=e634]:
+                - math [ref=e636]:
+                  - generic [ref=e638]:
+                    - generic [ref=e639]: X
+                    - generic [ref=e640]: ×
+                    - generic [ref=e641]: "Y"
+                    - generic [ref=e642]: =
+                    - generic [ref=e643]: "{"
+                    - generic [ref=e644]: (
+                    - generic [ref=e645]: x
+                    - generic [ref=e646]: ","
+                    - generic [ref=e647]: "y"
+                    - generic [ref=e648]: )
+                    - generic [ref=e649]: ∣
+                    - generic [ref=e650]: x
+                    - generic [ref=e651]: ∈
+                    - generic [ref=e652]: X
+                    - generic [ref=e653]: 그리고
+                    - generic [ref=e654]: "y"
+                    - generic [ref=e655]: ∈
+                    - generic [ref=e656]: "Y"
+                    - generic [ref=e657]: "}"
+                - generic [ref=e658]:
+                  - generic [ref=e659]: X ×
+                  - generic [ref=e660]: Y =
+                  - generic [ref=e661]: "{(x, y) ∣"
+                  - generic [ref=e662]: x ∈
+                  - generic [ref=e663]:
+                    - text: X
+                    - generic [ref=e664]: 그리고
+                    - text: y ∈
+                  - generic [ref=e665]: "Y}"
+              - text: 로 정의하고,
+              - generic [ref=e666]:
+                - math [ref=e668]:
+                  - generic [ref=e670]:
+                    - generic [ref=e671]: X
+                    - generic [ref=e672]: ×
+                    - generic [ref=e673]: "Y"
+                - generic [ref=e674]:
+                  - generic [ref=e675]: X ×
+                  - generic [ref=e676]: "Y"
+              - text: 를 집합
+              - generic [ref=e677]:
+                - math [ref=e679]:
+                  - generic [ref=e682]: X
+                - generic [ref=e684]: X
+              - text: 와
+              - generic [ref=e685]:
+                - math [ref=e687]:
+                  - generic [ref=e690]: "Y"
+                - generic [ref=e692]: "Y"
+              - text: 의 곱집합(product set)이라 한다. 곱집합
+              - generic [ref=e693]:
+                - math [ref=e695]:
+                  - generic [ref=e697]:
+                    - generic [ref=e698]: X
+                    - generic [ref=e699]: ×
+                    - generic [ref=e700]: "Y"
+                - generic [ref=e701]:
+                  - generic [ref=e702]: X ×
+                  - generic [ref=e703]: "Y"
+              - text: 의 원소
+              - generic [ref=e704]:
+                - math [ref=e706]:
+                  - generic [ref=e708]:
+                    - generic [ref=e709]: (
+                    - generic [ref=e710]: x
+                    - generic [ref=e711]: ","
+                    - generic [ref=e712]: "y"
+                    - generic [ref=e713]: )
+                - generic [ref=e715]: (x, y)
+              - text: 를
+              - generic [ref=e716]:
+                - math [ref=e718]:
+                  - generic [ref=e721]: x
+                - generic [ref=e723]: x
+              - text: 와
+              - generic [ref=e724]:
+                - math [ref=e726]:
+                  - generic [ref=e729]: "y"
+                - generic [ref=e731]: "y"
+              - text: 의 순서쌍(ordered pair)이라 하고, 두 순서쌍
+              - generic [ref=e732]:
+                - math [ref=e734]:
+                  - generic [ref=e736]:
+                    - generic [ref=e737]: (
+                    - generic [ref=e738]: x
+                    - generic [ref=e739]: ","
+                    - generic [ref=e740]: "y"
+                    - generic [ref=e741]: )
+                - generic [ref=e743]: (x, y)
+              - text: 와
+              - generic [ref=e744]:
+                - math [ref=e746]:
+                  - generic [ref=e748]:
+                    - generic [ref=e749]: (
+                    - generic [ref=e750]: a
+                    - generic [ref=e751]: ","
+                    - generic [ref=e752]: b
+                    - generic [ref=e753]: )
+                - generic [ref=e755]: (a, b)
+              - text: 에 대하여
+              - generic [ref=e756]:
+                - math [ref=e758]:
+                  - generic [ref=e760]:
+                    - generic [ref=e761]: x
+                    - generic [ref=e762]: =
+                    - generic [ref=e763]: a
+                - generic [ref=e764]:
+                  - generic [ref=e765]: x =
+                  - generic [ref=e766]: a
+              - text: 이고
+              - generic [ref=e767]:
+                - math [ref=e769]:
+                  - generic [ref=e771]:
+                    - generic [ref=e772]: "y"
+                    - generic [ref=e773]: =
+                    - generic [ref=e774]: b
+                - generic [ref=e775]:
+                  - generic [ref=e776]: y =
+                  - generic [ref=e777]: b
+              - text: 일 때,
+              - generic [ref=e778]:
+                - math [ref=e780]:
+                  - generic [ref=e782]:
+                    - generic [ref=e783]: (
+                    - generic [ref=e784]: x
+                    - generic [ref=e785]: ","
+                    - generic [ref=e786]: "y"
+                    - generic [ref=e787]: )
+                    - generic [ref=e788]: =
+                    - generic [ref=e789]: (
+                    - generic [ref=e790]: a
+                    - generic [ref=e791]: ","
+                    - generic [ref=e792]: b
+                    - generic [ref=e793]: )
+                - generic [ref=e794]:
+                  - generic [ref=e795]: (x, y) =
+                  - generic [ref=e796]: (a, b)
+              - text: 로 정의한다.
+            - heading "예제 1.4" [level=3] [ref=e797]
+            - paragraph [ref=e798]:
+              - text: 실수 전체의 집합
+              - generic [ref=e799]:
+                - math [ref=e801]:
+                  - generic [ref=e804]: R
+                - generic [ref=e806]: R
+              - text: 에 대하여
+              - generic [ref=e807]:
+                - math [ref=e809]:
+                  - generic [ref=e811]:
+                    - generic [ref=e812]: R
+                    - generic [ref=e813]: ×
+                    - generic [ref=e814]: R
+                    - generic [ref=e815]: =
+                    - generic [ref=e816]: "{"
+                    - generic [ref=e817]: (
+                    - generic [ref=e818]: x
+                    - generic [ref=e819]: ","
+                    - generic [ref=e820]: "y"
+                    - generic [ref=e821]: )
+                    - generic [ref=e822]: ∣
+                    - generic [ref=e823]: x
+                    - generic [ref=e824]: ∈
+                    - generic [ref=e825]: R
+                    - generic [ref=e826]: 그리고
+                    - generic [ref=e827]: "y"
+                    - generic [ref=e828]: ∈
+                    - generic [ref=e829]: R
+                    - generic [ref=e830]: "}"
+                - generic [ref=e831]:
+                  - generic [ref=e832]: R ×
+                  - generic [ref=e833]: R =
+                  - generic [ref=e834]: "{(x, y) ∣"
+                  - generic [ref=e835]: x ∈
+                  - generic [ref=e836]:
+                    - text: R
+                    - generic [ref=e837]: 그리고
+                    - text: y ∈
+                  - generic [ref=e838]: "R}"
+              - text: 임을 알 수 있고, 간단히
+              - generic [ref=e839]:
+                - math [ref=e841]:
+                  - generic [ref=e844]:
+                    - generic [ref=e845]: R
+                    - generic [ref=e846]: "2"
+                - generic [ref=e849]:
+                  - text: R
+                  - generic [ref=e854]: "2"
+              - text: 으로 표기한다. 이를 자연수
+              - generic [ref=e855]:
+                - math [ref=e857]:
+                  - generic [ref=e860]: "n"
+                - generic [ref=e862]: "n"
+              - text: 에 대하여 자연스럽게 확장하면
+              - generic [ref=e863]:
+                - math [ref=e865]:
+                  - generic [ref=e867]:
+                    - generic [ref=e868]:
+                      - generic [ref=e869]: R
+                      - generic [ref=e870]: "n"
+                    - generic [ref=e871]: =
+                    - generic [ref=e872]: "{"
+                    - generic [ref=e873]: (
+                    - generic [ref=e874]:
+                      - generic [ref=e875]: x
+                      - generic [ref=e876]: "1"
+                    - generic [ref=e877]: ","
+                    - generic [ref=e878]:
+                      - generic [ref=e879]: x
+                      - generic [ref=e880]: "2"
+                    - generic [ref=e881]: ","
+                    - generic [ref=e882]: …
+                    - generic [ref=e883]: ","
+                    - generic [ref=e884]:
+                      - generic [ref=e885]: x
+                      - generic [ref=e886]: "n"
+                    - generic [ref=e887]: )
+                    - generic [ref=e888]: ∣
+                    - generic [ref=e889]:
+                      - generic [ref=e890]: x
+                      - generic [ref=e891]: "1"
+                    - generic [ref=e892]: ","
+                    - generic [ref=e893]:
+                      - generic [ref=e894]: x
+                      - generic [ref=e895]: "2"
+                    - generic [ref=e896]: ","
+                    - generic [ref=e897]: …
+                    - generic [ref=e898]: ","
+                    - generic [ref=e899]:
+                      - generic [ref=e900]: x
+                      - generic [ref=e901]: "n"
+                    - generic [ref=e902]: ∈
+                    - generic [ref=e903]: R
+                    - generic [ref=e904]: "}"
+                - generic [ref=e905]:
+                  - generic [ref=e906]:
+                    - generic [ref=e907]:
+                      - text: R
+                      - generic [ref=e912]: "n"
+                    - text: =
+                  - generic [ref=e913]:
+                    - text: "{("
+                    - generic [ref=e914]:
+                      - text: x
+                      - generic [ref=e919]: "1"
+                    - text: ","
+                    - generic [ref=e923]:
+                      - text: x
+                      - generic [ref=e928]: "2"
+                    - text: ", … ,"
+                    - generic [ref=e932]:
+                      - text: x
+                      - generic [ref=e937]: "n"
+                    - text: ) ∣
+                  - generic [ref=e941]:
+                    - generic [ref=e942]:
+                      - text: x
+                      - generic [ref=e947]: "1"
+                    - text: ","
+                    - generic [ref=e951]:
+                      - text: x
+                      - generic [ref=e956]: "2"
+                    - text: ", … ,"
+                    - generic [ref=e960]:
+                      - text: x
+                      - generic [ref=e965]: "n"
+                    - text: ∈
+                  - generic [ref=e969]: "R}"
+              - text: 이다.
+        - generic [ref=e970]:
+          - generic [ref=e971]:
+            - generic [ref=e972]:
+              - generic [ref=e973]: Page 13
+              - generic [ref=e974]: 미적분학-016.jpg
+            - paragraph [ref=e975]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0013.md
+          - generic [ref=e977]:
+            - paragraph [ref=e978]: 일부 수식이 완전히 렌더링되지 않았습니다.
+            - paragraph [ref=e979]: PAGE 13
+            - paragraph [ref=e980]:
+              - text: 정의 1.5 함수
+              - generic [ref=e981]:
+                - math [ref=e983]:
+                  - generic [ref=e985]:
+                    - generic [ref=e986]: f
+                    - generic [ref=e987]: ":"
+                    - generic [ref=e988]: X
+                    - generic [ref=e989]: →
+                    - generic [ref=e990]: "Y"
+                    - generic [ref=e991]: ","
+                    - generic [ref=e992]: "y"
+                    - generic [ref=e993]: =
+                    - generic [ref=e994]: f
+                    - generic [ref=e995]: (
+                    - generic [ref=e996]: x
+                    - generic [ref=e997]: )
+                - generic [ref=e998]:
+                  - generic [ref=e999]: "f :"
+                  - generic [ref=e1000]: X →
+                  - generic [ref=e1001]: Y, y =
+                  - generic [ref=e1002]: f(x)
+              - text: 에 대하여, 함수
+              - generic [ref=e1003]:
+                - math [ref=e1005]:
+                  - generic [ref=e1008]: f
+                - generic [ref=e1010]: f
+              - text: 의 그래프(graph)를 다음과 같이 정의한다.
+            - paragraph [ref=e1011]:
+              - generic [ref=e1012]:
+                - math [ref=e1014]:
+                  - generic [ref=e1016]:
+                    - generic [ref=e1017]:
+                      - generic [ref=e1018]: G
+                      - generic [ref=e1019]: f
+                    - generic [ref=e1020]: =
+                    - generic [ref=e1021]: "{"
+                    - generic [ref=e1022]: (
+                    - generic [ref=e1023]: x
+                    - generic [ref=e1024]: ","
+                    - generic [ref=e1025]: f
+                    - generic [ref=e1026]: (
+                    - generic [ref=e1027]: x
+                    - generic [ref=e1028]: )
+                    - generic [ref=e1029]: )
+                    - generic [ref=e1030]: ∈
+                    - generic [ref=e1031]: X
+                    - generic [ref=e1032]: ×
+                    - generic [ref=e1033]: "Y"
+                    - generic [ref=e1034]: ∣
+                    - generic [ref=e1035]: x
+                    - generic [ref=e1036]: ∈
+                    - generic [ref=e1037]: X
+                    - generic [ref=e1038]: "}"
+                - generic [ref=e1039]:
+                  - generic [ref=e1040]:
+                    - generic [ref=e1041]:
+                      - text: G
+                      - generic [ref=e1046]: f
+                    - text: =
+                  - generic [ref=e1050]: "{(x, f(x)) ∈"
+                  - generic [ref=e1051]: X ×
+                  - generic [ref=e1052]: Y ∣
+                  - generic [ref=e1053]: x ∈
+                  - generic [ref=e1054]: "X}"
+            - paragraph [ref=e1055]: 참고 1.6
+            - paragraph [ref=e1056]:
+              - text: 함수
+              - generic [ref=e1057]:
+                - math [ref=e1059]:
+                  - generic [ref=e1061]:
+                    - generic [ref=e1062]: f
+                    - generic [ref=e1063]: ":"
+                    - generic [ref=e1064]: X
+                    - generic [ref=e1065]: →
+                    - generic [ref=e1066]: "Y"
+                - generic [ref=e1067]:
+                  - generic [ref=e1068]: "f :"
+                  - generic [ref=e1069]: X →
+                  - generic [ref=e1070]: "Y"
+              - text: 와 그 그래프
+              - generic [ref=e1071]:
+                - math [ref=e1073]:
+                  - generic [ref=e1076]:
+                    - generic [ref=e1077]: G
+                    - generic [ref=e1078]: f
+                - generic [ref=e1081]:
+                  - text: G
+                  - generic [ref=e1086]: f
+              - text: 에 대하여, 함수의 정의로부터 다음 두 성질이 성립함을 쉽게 알 수 있다. (i) 모든
+              - generic [ref=e1090]:
+                - math [ref=e1092]:
+                  - generic [ref=e1094]:
+                    - generic [ref=e1095]: x
+                    - generic [ref=e1096]: ∈
+                    - generic [ref=e1097]: X
+                - generic [ref=e1098]:
+                  - generic [ref=e1099]: x ∈
+                  - generic [ref=e1100]: X
+              - text: 에 대하여
+              - generic [ref=e1101]:
+                - math [ref=e1103]:
+                  - generic [ref=e1105]:
+                    - generic [ref=e1106]: (
+                    - generic [ref=e1107]: x
+                    - generic [ref=e1108]: ","
+                    - generic [ref=e1109]: "y"
+                    - generic [ref=e1110]: )
+                    - generic [ref=e1111]: ∈
+                    - generic [ref=e1112]:
+                      - generic [ref=e1113]: G
+                      - generic [ref=e1114]: f
+                - generic [ref=e1115]:
+                  - generic [ref=e1116]: (x, y) ∈
+                  - generic [ref=e1118]:
+                    - text: G
+                    - generic [ref=e1123]: f
+              - text: 인
+              - generic [ref=e1127]:
+                - math [ref=e1129]:
+                  - generic [ref=e1131]:
+                    - generic [ref=e1132]: "y"
+                    - generic [ref=e1133]: ∈
+                    - generic [ref=e1134]: "Y"
+                - generic [ref=e1135]:
+                  - generic [ref=e1136]: y ∈
+                  - generic [ref=e1137]: "Y"
+              - text: 가 존재한다. (ii)
+              - generic [ref=e1138]:
+                - math [ref=e1140]:
+                  - generic [ref=e1142]:
+                    - generic [ref=e1143]: (
+                    - generic [ref=e1144]: x
+                    - generic [ref=e1145]: ","
+                    - generic [ref=e1146]: "y"
+                    - generic [ref=e1147]: )
+                    - generic [ref=e1148]: ","
+                    - generic [ref=e1149]: (
+                    - generic [ref=e1150]: x
+                    - generic [ref=e1151]: ","
+                    - generic [ref=e1152]: z
+                    - generic [ref=e1153]: )
+                    - generic [ref=e1154]: ∈
+                    - generic [ref=e1155]:
+                      - generic [ref=e1156]: G
+                      - generic [ref=e1157]: f
+                - generic [ref=e1158]:
+                  - generic [ref=e1159]: (x, y), (x, z) ∈
+                  - generic [ref=e1161]:
+                    - text: G
+                    - generic [ref=e1166]: f
+              - text: 이면
+              - generic [ref=e1170]:
+                - math [ref=e1172]:
+                  - generic [ref=e1174]:
+                    - generic [ref=e1175]: "y"
+                    - generic [ref=e1176]: =
+                    - generic [ref=e1177]: z
+                - generic [ref=e1178]:
+                  - generic [ref=e1179]: y =
+                  - generic [ref=e1180]: z
+              - text: 이다.
+            - paragraph [ref=e1181]:
+              - text: 또한, 그 역이 성립한다. 즉, 곱집합
+              - generic [ref=e1182]:
+                - math [ref=e1184]:
+                  - generic [ref=e1186]:
+                    - generic [ref=e1187]: X
+                    - generic [ref=e1188]: ×
+                    - generic [ref=e1189]: "Y"
+                - generic [ref=e1190]:
+                  - generic [ref=e1191]: X ×
+                  - generic [ref=e1192]: "Y"
+              - text: 의 부분집합
+              - generic [ref=e1193]:
+                - math [ref=e1195]:
+                  - generic [ref=e1198]:
+                    - generic [ref=e1199]: G
+                    - generic [ref=e1200]: f
+                - generic [ref=e1203]:
+                  - text: G
+                  - generic [ref=e1208]: f
+              - text: 가 위 두 성질 (i) 과 (ii) 를 만족하면 유일한 함수
+              - generic [ref=e1212]:
+                - math [ref=e1214]:
+                  - generic [ref=e1216]:
+                    - generic [ref=e1217]: f
+                    - generic [ref=e1218]: ":"
+                    - generic [ref=e1219]: X
+                    - generic [ref=e1220]: →
+                    - generic [ref=e1221]: "Y"
+                - generic [ref=e1222]:
+                  - generic [ref=e1223]: "f :"
+                  - generic [ref=e1224]: X →
+                  - generic [ref=e1225]: "Y"
+              - text: 가 존재하여
+              - generic [ref=e1226]:
+                - math [ref=e1228]:
+                  - generic [ref=e1231]:
+                    - generic [ref=e1232]: G
+                    - generic [ref=e1233]: f
+                - generic [ref=e1236]:
+                  - text: G
+                  - generic [ref=e1241]: f
+              - text: 는 함수
+              - generic [ref=e1245]:
+                - math [ref=e1247]:
+                  - generic [ref=e1250]: f
+                - generic [ref=e1252]: f
+              - text: 의 그래프와 일치한다. 함수의 그래프에 대한 위 두 성질 (i) 과 (ii) 가 함수를 유일하게 결정하므로 두 성질 (i) 과 (ii) 를 만족하는
+              - generic [ref=e1253]:
+                - math [ref=e1255]:
+                  - generic [ref=e1257]:
+                    - generic [ref=e1258]: X
+                    - generic [ref=e1259]: ×
+                    - generic [ref=e1260]: "Y"
+                - generic [ref=e1261]:
+                  - generic [ref=e1262]: X ×
+                  - generic [ref=e1263]: "Y"
+              - text: 의 부분집합
+              - generic [ref=e1264]:
+                - math [ref=e1266]:
+                  - generic [ref=e1269]:
+                    - generic [ref=e1270]: G
+                    - generic [ref=e1271]: f
+                - generic [ref=e1274]:
+                  - text: G
+                  - generic [ref=e1279]: f
+              - text: 를 함수라 정의하기도 한다.
+            - paragraph [ref=e1283]: 정의 1.7 함수의 상등
+            - paragraph [ref=e1284]:
+              - text: 두 함수
+              - generic [ref=e1285]:
+                - math [ref=e1287]:
+                  - generic [ref=e1289]:
+                    - generic [ref=e1290]: f
+                    - generic [ref=e1291]: ":"
+                    - generic [ref=e1292]: X
+                    - generic [ref=e1293]: →
+                    - generic [ref=e1294]: "Y"
+                    - generic [ref=e1295]: ","
+                    - generic [ref=e1296]: g
+                    - generic [ref=e1297]: ":"
+                    - generic [ref=e1298]: Z
+                    - generic [ref=e1299]: →
+                    - generic [ref=e1300]: W
+                - generic [ref=e1301]:
+                  - generic [ref=e1302]: "f :"
+                  - generic [ref=e1303]: X →
+                  - generic [ref=e1304]: "Y, g :"
+                  - generic [ref=e1305]: Z →
+                  - generic [ref=e1306]: W
+              - text: 에 대하여
+              - generic [ref=e1307]:
+                - math [ref=e1309]:
+                  - generic [ref=e1311]:
+                    - generic [ref=e1312]: X
+                    - generic [ref=e1313]: =
+                    - generic [ref=e1314]: Z
+                    - generic [ref=e1315]: ","
+                    - generic [ref=e1316]: "Y"
+                    - generic [ref=e1317]: =
+                    - generic [ref=e1318]: W
+                - generic [ref=e1319]:
+                  - generic [ref=e1320]: X =
+                  - generic [ref=e1321]: Z, Y =
+                  - generic [ref=e1322]: W
+              - text: 이고, 모든
+              - generic [ref=e1323]:
+                - math [ref=e1325]:
+                  - generic [ref=e1327]:
+                    - generic [ref=e1328]: x
+                    - generic [ref=e1329]: ∈
+                    - generic [ref=e1330]: X
+                - generic [ref=e1331]:
+                  - generic [ref=e1332]: x ∈
+                  - generic [ref=e1333]: X
+              - text: 에 대하여
+              - generic [ref=e1334]:
+                - math [ref=e1336]:
+                  - generic [ref=e1338]:
+                    - generic [ref=e1339]: f
+                    - generic [ref=e1340]: (
+                    - generic [ref=e1341]: x
+                    - generic [ref=e1342]: )
+                    - generic [ref=e1343]: =
+                    - generic [ref=e1344]: g
+                    - generic [ref=e1345]: (
+                    - generic [ref=e1346]: x
+                    - generic [ref=e1347]: )
+                - generic [ref=e1348]:
+                  - generic [ref=e1349]: f(x) =
+                  - generic [ref=e1350]: g(x)
+              - text: 이면, 두 함수
+              - generic [ref=e1351]:
+                - math [ref=e1353]:
+                  - generic [ref=e1356]: f
+                - generic [ref=e1358]: f
+              - text: 와
+              - generic [ref=e1359]:
+                - math [ref=e1361]:
+                  - generic [ref=e1364]: g
+                - generic [ref=e1366]: g
+              - text: 는 같다고 하고
+            - paragraph [ref=e1367]: "f = g \\tag{1.2}"
+            - paragraph [ref=e1368]: 로 나타낸다.
+            - paragraph [ref=e1369]:
+              - text: 정의 1.8 두 함수
+              - generic [ref=e1370]:
+                - math [ref=e1372]:
+                  - generic [ref=e1374]:
+                    - generic [ref=e1375]: f
+                    - generic [ref=e1376]: ":"
+                    - generic [ref=e1377]: X
+                    - generic [ref=e1378]: →
+                    - generic [ref=e1379]: "Y"
+                    - generic [ref=e1380]: ","
+                    - generic [ref=e1381]: g
+                    - generic [ref=e1382]: ":"
+                    - generic [ref=e1383]: "Y"
+                    - generic [ref=e1384]: →
+                    - generic [ref=e1385]: Z
+                - generic [ref=e1386]:
+                  - generic [ref=e1387]: "f :"
+                  - generic [ref=e1388]: X →
+                  - generic [ref=e1389]: "Y, g :"
+                  - generic [ref=e1390]: Y →
+                  - generic [ref=e1391]: Z
+              - text: 에 의한 새로운 함수
+            - paragraph [ref=e1392]: "g \\circ f: X \\rightarrow Z, \\quad (g \\circ f)(x) = g(f(x)) \\tag{1.3}"
+            - paragraph [ref=e1393]:
+              - text: 를
+              - generic [ref=e1394]:
+                - math [ref=e1396]:
+                  - generic [ref=e1399]: f
+                - generic [ref=e1401]: f
+              - text: 와
+              - generic [ref=e1402]:
+                - math [ref=e1404]:
+                  - generic [ref=e1407]: g
+                - generic [ref=e1409]: g
+              - text: 의 합성함수(composite function)라 한다.
+            - paragraph [ref=e1410]:
+              - text: 예제 1.9 두 함수
+              - generic [ref=e1411]:
+                - math [ref=e1413]:
+                  - generic [ref=e1415]:
+                    - generic [ref=e1416]: f
+                    - generic [ref=e1417]: ","
+                    - generic [ref=e1418]: g
+                    - generic [ref=e1419]: ":"
+                    - generic [ref=e1420]: R
+                    - generic [ref=e1421]: →
+                    - generic [ref=e1422]: R
+                - generic [ref=e1423]:
+                  - generic [ref=e1424]: "f, g :"
+                  - generic [ref=e1425]: R →
+                  - generic [ref=e1426]: R
+            - paragraph [ref=e1427]:
+              - generic [ref=e1428]:
+                - math [ref=e1430]:
+                  - generic [ref=e1432]:
+                    - generic [ref=e1433]: f
+                    - generic [ref=e1434]: (
+                    - generic [ref=e1435]: x
+                    - generic [ref=e1436]: )
+                    - generic [ref=e1437]: =
+                    - generic [ref=e1438]:
+                      - generic [ref=e1439]: x
+                      - generic [ref=e1440]: "2"
+                    - generic [ref=e1441]: ","
+                    - generic [ref=e1442]: g
+                    - generic [ref=e1443]: (
+                    - generic [ref=e1444]: x
+                    - generic [ref=e1445]: )
+                    - generic [ref=e1446]: =
+                    - generic [ref=e1447]: x
+                    - generic [ref=e1448]: +
+                    - generic [ref=e1449]: "1"
+                - generic [ref=e1450]:
+                  - generic [ref=e1451]: f(x) =
+                  - generic [ref=e1452]:
+                    - generic [ref=e1453]:
+                      - text: x
+                      - generic [ref=e1458]: "2"
+                    - text: ", g(x) ="
+                  - generic [ref=e1459]: x +
+                  - generic [ref=e1460]: "1"
+            - paragraph [ref=e1461]:
+              - text: 에 대하여 합성함수
+              - generic [ref=e1462]:
+                - math [ref=e1464]:
+                  - generic [ref=e1466]:
+                    - generic [ref=e1467]: g
+                    - generic [ref=e1468]: ∘
+                    - generic [ref=e1469]: f
+                - generic [ref=e1470]:
+                  - generic [ref=e1471]: g ∘
+                  - generic [ref=e1472]: f
+              - text: 와
+              - generic [ref=e1473]:
+                - math [ref=e1475]:
+                  - generic [ref=e1477]:
+                    - generic [ref=e1478]: f
+                    - generic [ref=e1479]: ∘
+                    - generic [ref=e1480]: g
+                - generic [ref=e1481]:
+                  - generic [ref=e1482]: f ∘
+                  - generic [ref=e1483]: g
+              - text: 를 각각 구하고, 또한
+              - generic [ref=e1484]:
+                - math [ref=e1486]:
+                  - generic [ref=e1488]:
+                    - generic [ref=e1489]: g
+                    - generic [ref=e1490]: ∘
+                    - generic [ref=e1491]: f
+                    - generic [ref=e1492]: ≠
+                    - generic [ref=e1493]: f
+                    - generic [ref=e1494]: ∘
+                    - generic [ref=e1495]: g
+                - generic [ref=e1496]:
+                  - generic [ref=e1497]: g ∘
+                  - generic [ref=e1498]:
+                    - text: f
+                    - generic [ref=e1499]:
+                      - generic [ref=e1501]: 
+                      - text: =
+                  - generic [ref=e1502]: f ∘
+                  - generic [ref=e1503]: g
+              - text: 임을 확인하시오.
+        - generic [ref=e1504]:
+          - generic [ref=e1505]:
+            - generic [ref=e1506]:
+              - generic [ref=e1507]: Page 14
+              - generic [ref=e1508]: 미적분학-017.jpg
+            - paragraph [ref=e1509]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0014.md
+          - generic [ref=e1511]:
+            - paragraph [ref=e1512]: 일부 수식이 완전히 렌더링되지 않았습니다.
+            - paragraph [ref=e1513]:
+              - text: PAGE 14 풀이 임의의
+              - generic [ref=e1514]:
+                - math [ref=e1516]:
+                  - generic [ref=e1518]:
+                    - generic [ref=e1519]: x
+                    - generic [ref=e1520]: ∈
+                    - generic [ref=e1521]: R
+                - generic [ref=e1522]:
+                  - generic [ref=e1523]: x ∈
+                  - generic [ref=e1524]: R
+              - text: 에 대하여
+            - generic [ref=e1526]:
+              - math
+            - paragraph [ref=e1527]: "\\begin{aligned}"
+            - 'generic "ParseError: KaTeX parse error: Expected ''EOF'', got ''&'' at position 1: &̲ (g \\circ f)(x)…" [ref=e1528]': "& (g \\circ f)(x)=g(f(x))=g\\left(x^{2}\\right)=x^{2}+1, \\\\ & (f \\circ g)(x)=f(g(x))=f(x+1)=(x+1)^{2}"
+            - paragraph [ref=e1529]: "\\end{aligned}"
+            - generic [ref=e1531]:
+              - math
+            - paragraph [ref=e1532]:
+              - text: 이다.
+              - generic [ref=e1533]:
+                - math [ref=e1535]:
+                  - generic [ref=e1537]:
+                    - generic [ref=e1538]: x
+                    - generic [ref=e1539]: ≠
+                    - generic [ref=e1540]: "0"
+                - generic [ref=e1541]:
+                  - generic [ref=e1542]:
+                    - text: x
+                    - generic [ref=e1543]:
+                      - generic [ref=e1545]: 
+                      - text: =
+                  - generic [ref=e1546]: "0"
+              - text: 인 모든 실수
+              - generic [ref=e1547]:
+                - math [ref=e1549]:
+                  - generic [ref=e1552]: x
+                - generic [ref=e1554]: x
+              - text: 에 대하여
+              - generic [ref=e1555]:
+                - math [ref=e1557]:
+                  - generic [ref=e1559]:
+                    - generic [ref=e1560]: (
+                    - generic [ref=e1561]: g
+                    - generic [ref=e1562]: ∘
+                    - generic [ref=e1563]: f
+                    - generic [ref=e1564]: )
+                    - generic [ref=e1565]: (
+                    - generic [ref=e1566]: x
+                    - generic [ref=e1567]: )
+                    - generic [ref=e1568]: ≠
+                    - generic [ref=e1569]: (
+                    - generic [ref=e1570]: f
+                    - generic [ref=e1571]: ∘
+                    - generic [ref=e1572]: g
+                    - generic [ref=e1573]: )
+                    - generic [ref=e1574]: (
+                    - generic [ref=e1575]: x
+                    - generic [ref=e1576]: )
+                - generic [ref=e1577]:
+                  - generic [ref=e1578]: (g ∘
+                  - generic [ref=e1579]:
+                    - text: f)(x)
+                    - generic [ref=e1580]:
+                      - generic [ref=e1582]: 
+                      - text: =
+                  - generic [ref=e1583]: (f ∘
+                  - generic [ref=e1584]: g)(x)
+              - text: 이므로
+              - generic [ref=e1585]:
+                - math [ref=e1587]:
+                  - generic [ref=e1589]:
+                    - generic [ref=e1590]: g
+                    - generic [ref=e1591]: ∘
+                    - generic [ref=e1592]: f
+                    - generic [ref=e1593]: ≠
+                    - generic [ref=e1594]: f
+                    - generic [ref=e1595]: ∘
+                    - generic [ref=e1596]: g
+                - generic [ref=e1597]:
+                  - generic [ref=e1598]: g ∘
+                  - generic [ref=e1599]:
+                    - text: f
+                    - generic [ref=e1600]:
+                      - generic [ref=e1602]: 
+                      - text: =
+                  - generic [ref=e1603]: f ∘
+                  - generic [ref=e1604]: g
+              - text: 임을 알 수 있다.
+            - separator [ref=e1605]
+            - heading "정리 1.10 함수 에 대하여 다음이 성립한다." [level=3] [ref=e1606]:
+              - text: 정리 1.10 함수
+              - generic [ref=e1607]:
+                - math [ref=e1609]:
+                  - generic [ref=e1611]:
+                    - generic [ref=e1612]: f
+                    - generic [ref=e1613]: ":"
+                    - generic [ref=e1614]: X
+                    - generic [ref=e1615]: →
+                    - generic [ref=e1616]: "Y"
+                    - generic [ref=e1617]: ","
+                    - generic [ref=e1618]: g
+                    - generic [ref=e1619]: ":"
+                    - generic [ref=e1620]: "Y"
+                    - generic [ref=e1621]: →
+                    - generic [ref=e1622]: Z
+                    - generic [ref=e1623]: ","
+                    - generic [ref=e1624]: h
+                    - generic [ref=e1625]: ":"
+                    - generic [ref=e1626]: Z
+                    - generic [ref=e1627]: →
+                    - generic [ref=e1628]: W
+                - generic [ref=e1629]:
+                  - generic [ref=e1630]: "f :"
+                  - generic [ref=e1631]: X →
+                  - generic [ref=e1632]: "Y, g :"
+                  - generic [ref=e1633]: Y →
+                  - generic [ref=e1634]: "Z, h :"
+                  - generic [ref=e1635]: Z →
+                  - generic [ref=e1636]: W
+              - text: 에 대하여 다음이 성립한다.
+            - paragraph [ref=e1637]:
+              - text: (1)
+              - generic [ref=e1638]:
+                - math [ref=e1640]:
+                  - generic [ref=e1642]:
+                    - generic [ref=e1643]: f
+                    - generic [ref=e1644]: ∘
+                    - generic [ref=e1645]:
+                      - generic [ref=e1646]: i
+                      - generic [ref=e1647]: X
+                    - generic [ref=e1648]: =
+                    - generic [ref=e1649]: f
+                    - generic [ref=e1650]: =
+                    - generic [ref=e1651]:
+                      - generic [ref=e1652]: i
+                      - generic [ref=e1653]: "Y"
+                    - generic [ref=e1654]: ∘
+                    - generic [ref=e1655]: f
+                - generic [ref=e1656]:
+                  - generic [ref=e1657]: f ∘
+                  - generic [ref=e1658]:
+                    - generic [ref=e1659]:
+                      - text: i
+                      - generic [ref=e1665]: X
+                    - text: =
+                  - generic [ref=e1669]: f =
+                  - generic [ref=e1670]:
+                    - generic [ref=e1671]:
+                      - text: i
+                      - generic [ref=e1677]: "Y"
+                    - text: ∘
+                  - generic [ref=e1681]: f
+              - text: (항등법칙)
+            - paragraph [ref=e1682]:
+              - text: (2)
+              - generic [ref=e1683]:
+                - math [ref=e1685]:
+                  - generic [ref=e1687]:
+                    - generic [ref=e1688]: h
+                    - generic [ref=e1689]: ∘
+                    - generic [ref=e1690]: (
+                    - generic [ref=e1691]: g
+                    - generic [ref=e1692]: ∘
+                    - generic [ref=e1693]: f
+                    - generic [ref=e1694]: )
+                    - generic [ref=e1695]: =
+                    - generic [ref=e1696]: (
+                    - generic [ref=e1697]: h
+                    - generic [ref=e1698]: ∘
+                    - generic [ref=e1699]: g
+                    - generic [ref=e1700]: )
+                    - generic [ref=e1701]: ∘
+                    - generic [ref=e1702]: f
+                - generic [ref=e1703]:
+                  - generic [ref=e1704]: h ∘
+                  - generic [ref=e1705]: (g ∘
+                  - generic [ref=e1706]: f) =
+                  - generic [ref=e1707]: (h ∘
+                  - generic [ref=e1708]: g) ∘
+                  - generic [ref=e1709]: f
+              - text: (결합법칙)
+            - separator [ref=e1710]
+            - heading "증명" [level=3] [ref=e1711]
+            - paragraph [ref=e1712]:
+              - text: (1) 임의의
+              - generic [ref=e1713]:
+                - math [ref=e1715]:
+                  - generic [ref=e1717]:
+                    - generic [ref=e1718]: x
+                    - generic [ref=e1719]: ∈
+                    - generic [ref=e1720]: X
+                - generic [ref=e1721]:
+                  - generic [ref=e1722]: x ∈
+                  - generic [ref=e1723]: X
+              - text: 에 대하여
+            - generic [ref=e1725]:
+              - math
+            - paragraph [ref=e1726]: "\\left(f \\circ i_{X}\\right)(x)=f\\left(i_{X}(x)\\right)=f(x), \\quad\\left(i_{Y} \\circ f\\right)(x)=i_{Y}(f(x))=f(x)"
+            - generic [ref=e1728]:
+              - math
+            - paragraph [ref=e1729]:
+              - text: 이므로
+              - generic [ref=e1730]:
+                - math [ref=e1732]:
+                  - generic [ref=e1734]:
+                    - generic [ref=e1735]: f
+                    - generic [ref=e1736]: ∘
+                    - generic [ref=e1737]:
+                      - generic [ref=e1738]: i
+                      - generic [ref=e1739]: X
+                    - generic [ref=e1740]: =
+                    - generic [ref=e1741]: f
+                - generic [ref=e1742]:
+                  - generic [ref=e1743]: f ∘
+                  - generic [ref=e1744]:
+                    - generic [ref=e1745]:
+                      - text: i
+                      - generic [ref=e1751]: X
+                    - text: =
+                  - generic [ref=e1755]: f
+              - text: 이고
+              - generic [ref=e1756]:
+                - math [ref=e1758]:
+                  - generic [ref=e1760]:
+                    - generic [ref=e1761]:
+                      - generic [ref=e1762]: i
+                      - generic [ref=e1763]: "Y"
+                    - generic [ref=e1764]: ∘
+                    - generic [ref=e1765]: f
+                    - generic [ref=e1766]: =
+                    - generic [ref=e1767]: f
+                - generic [ref=e1768]:
+                  - generic [ref=e1769]:
+                    - generic [ref=e1770]:
+                      - text: i
+                      - generic [ref=e1776]: "Y"
+                    - text: ∘
+                  - generic [ref=e1780]: f =
+                  - generic [ref=e1781]: f
+              - text: 이다.
+            - paragraph [ref=e1782]:
+              - text: (2) 임의의
+              - generic [ref=e1783]:
+                - math [ref=e1785]:
+                  - generic [ref=e1787]:
+                    - generic [ref=e1788]: x
+                    - generic [ref=e1789]: ∈
+                    - generic [ref=e1790]: X
+                - generic [ref=e1791]:
+                  - generic [ref=e1792]: x ∈
+                  - generic [ref=e1793]: X
+              - text: 에 대하여
+            - generic [ref=e1795]:
+              - math
+            - paragraph [ref=e1796]: "\\begin{aligned}"
+            - 'generic "ParseError: KaTeX parse error: Expected ''EOF'', got ''&'' at position 1: &̲ (h \\circ(g \\ci…" [ref=e1797]': "& (h \\circ(g \\circ f))(x)=h((g \\circ f)(x))=h(g(f(x))) \\\\ & ((h \\circ g) \\circ f)(x)=(h \\circ g)(f(x))=h(g(f(x)))"
+            - paragraph [ref=e1798]: "\\end{aligned}"
+            - generic [ref=e1800]:
+              - math
+            - paragraph [ref=e1801]:
+              - text: 이므로
+              - generic [ref=e1802]:
+                - math [ref=e1804]:
+                  - generic [ref=e1806]:
+                    - generic [ref=e1807]: h
+                    - generic [ref=e1808]: ∘
+                    - generic [ref=e1809]: (
+                    - generic [ref=e1810]: g
+                    - generic [ref=e1811]: ∘
+                    - generic [ref=e1812]: f
+                    - generic [ref=e1813]: )
+                    - generic [ref=e1814]: =
+                    - generic [ref=e1815]: (
+                    - generic [ref=e1816]: h
+                    - generic [ref=e1817]: ∘
+                    - generic [ref=e1818]: g
+                    - generic [ref=e1819]: )
+                    - generic [ref=e1820]: ∘
+                    - generic [ref=e1821]: f
+                - generic [ref=e1822]:
+                  - generic [ref=e1823]: h ∘
+                  - generic [ref=e1824]: (g ∘
+                  - generic [ref=e1825]: f) =
+                  - generic [ref=e1826]: (h ∘
+                  - generic [ref=e1827]: g) ∘
+                  - generic [ref=e1828]: f
+              - text: 이다.
+            - separator [ref=e1829]
+            - paragraph [ref=e1830]:
+              - text: 정리 1.10 의 (2)에서
+              - generic [ref=e1831]:
+                - math [ref=e1833]:
+                  - generic [ref=e1835]:
+                    - generic [ref=e1836]: h
+                    - generic [ref=e1837]: ∘
+                    - generic [ref=e1838]: (
+                    - generic [ref=e1839]: g
+                    - generic [ref=e1840]: ∘
+                    - generic [ref=e1841]: f
+                    - generic [ref=e1842]: )
+                    - generic [ref=e1843]: =
+                    - generic [ref=e1844]: (
+                    - generic [ref=e1845]: h
+                    - generic [ref=e1846]: ∘
+                    - generic [ref=e1847]: g
+                    - generic [ref=e1848]: )
+                    - generic [ref=e1849]: ∘
+                    - generic [ref=e1850]: f
+                - generic [ref=e1851]:
+                  - generic [ref=e1852]: h ∘
+                  - generic [ref=e1853]: (g ∘
+                  - generic [ref=e1854]: f) =
+                  - generic [ref=e1855]: (h ∘
+                  - generic [ref=e1856]: g) ∘
+                  - generic [ref=e1857]: f
+              - text: 가 성립하므로 괄호를 생략하여 간단히
+              - generic [ref=e1858]:
+                - math [ref=e1860]:
+                  - generic [ref=e1862]:
+                    - generic [ref=e1863]: h
+                    - generic [ref=e1864]: ∘
+                    - generic [ref=e1865]: g
+                    - generic [ref=e1866]: ∘
+                    - generic [ref=e1867]: f
+                - generic [ref=e1868]:
+                  - generic [ref=e1869]: h ∘
+                  - generic [ref=e1870]: g ∘
+                  - generic [ref=e1871]: f
+              - text: 와 같이 나타내기도 한다.
+            - separator [ref=e1872]
+            - heading "정의 1.11 집합 를 정의역으로 하는 두 실숫값 함수 와 의 합 와 곱 를" [level=3] [ref=e1873]:
+              - text: 정의 1.11 집합
+              - generic [ref=e1874]:
+                - math [ref=e1876]:
+                  - generic [ref=e1879]: X
+                - generic [ref=e1881]: X
+              - text: 를 정의역으로 하는 두 실숫값 함수
+              - generic [ref=e1882]:
+                - math [ref=e1884]:
+                  - generic [ref=e1887]: f
+                - generic [ref=e1889]: f
+              - text: 와
+              - generic [ref=e1890]:
+                - math [ref=e1892]:
+                  - generic [ref=e1895]: g
+                - generic [ref=e1897]: g
+              - text: 의 합
+              - generic [ref=e1898]:
+                - math [ref=e1900]:
+                  - generic [ref=e1902]:
+                    - generic [ref=e1903]: f
+                    - generic [ref=e1904]: +
+                    - generic [ref=e1905]: g
+                - generic [ref=e1906]:
+                  - generic [ref=e1907]: f +
+                  - generic [ref=e1908]: g
+              - text: 와 곱
+              - generic [ref=e1909]:
+                - math [ref=e1911]:
+                  - generic [ref=e1913]:
+                    - generic [ref=e1914]: f
+                    - generic [ref=e1915]: g
+                - generic [ref=e1917]: fg
+              - text: 를
+            - generic [ref=e1919]:
+              - math
+            - paragraph [ref=e1920]: "\\begin{aligned}"
+            - 'generic "ParseError: KaTeX parse error: Expected ''EOF'', got ''&'' at position 1: &̲ f+g: X \\righta…" [ref=e1921]': "& f+g: X \\rightarrow \\mathbb{R},(f+g)(x)=f(x)+g(x), \\\\ & fg: X \\rightarrow \\mathbb{R},(fg)(x)=f(x) g(x)"
+            - paragraph [ref=e1922]: "\\end{aligned}"
+            - generic [ref=e1924]:
+              - math
+            - paragraph [ref=e1925]: 로 정의한다.
+            - separator [ref=e1926]
+            - heading "참고 1.12 정의 1.11에서 두 함수 와 의 차 와 몫 도 유사하게 정의한다." [level=3] [ref=e1927]:
+              - text: 참고 1.12 정의 1.11에서 두 함수
+              - generic [ref=e1928]:
+                - math [ref=e1930]:
+                  - generic [ref=e1933]: f
+                - generic [ref=e1935]: f
+              - text: 와
+              - generic [ref=e1936]:
+                - math [ref=e1938]:
+                  - generic [ref=e1941]: g
+                - generic [ref=e1943]: g
+              - text: 의 차
+              - generic [ref=e1944]:
+                - math [ref=e1946]:
+                  - generic [ref=e1948]:
+                    - generic [ref=e1949]: f
+                    - generic [ref=e1950]: −
+                    - generic [ref=e1951]: g
+                - generic [ref=e1952]:
+                  - generic [ref=e1953]: f −
+                  - generic [ref=e1954]: g
+              - text: 와 몫
+              - generic [ref=e1955]:
+                - math [ref=e1957]:
+                  - generic [ref=e1960]:
+                    - generic [ref=e1961]: f
+                    - generic [ref=e1962]: g
+                - generic [ref=e1969]:
+                  - generic [ref=e1971]: g
+                  - generic [ref=e1974]: f
+              - text: 도 유사하게 정의한다.
+        - generic [ref=e1978]:
+          - generic [ref=e1979]:
+            - generic [ref=e1980]:
+              - generic [ref=e1981]: Page 15
+              - generic [ref=e1982]: 미적분학-018.jpg
+            - paragraph [ref=e1983]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0015.md
+          - generic [ref=e1985]:
+            - paragraph [ref=e1986]: 일부 수식이 완전히 렌더링되지 않았습니다.
+            - paragraph [ref=e1987]: PAGE 15
+            - heading "예제 1.13" [level=1] [ref=e1988]
+            - paragraph [ref=e1989]:
+              - text: 함수
+              - generic [ref=e1990]:
+                - math [ref=e1992]:
+                  - generic [ref=e1994]:
+                    - generic [ref=e1995]: f
+                    - generic [ref=e1996]: ":"
+                    - generic [ref=e1997]: R
+                    - generic [ref=e1998]: →
+                    - generic [ref=e1999]: R
+                    - generic [ref=e2000]: ","
+                    - generic [ref=e2001]: f
+                    - generic [ref=e2002]: (
+                    - generic [ref=e2003]: x
+                    - generic [ref=e2004]: )
+                    - generic [ref=e2005]: =
+                    - generic [ref=e2006]:
+                      - generic [ref=e2007]:
+                        - generic [ref=e2008]: sin
+                        - generic: ⁡
+                      - generic [ref=e2009]: "3"
+                    - generic [ref=e2010]: (
+                    - generic [ref=e2011]:
+                      - generic [ref=e2012]: x
+                      - generic [ref=e2013]: "2"
+                    - generic [ref=e2014]: +
+                    - generic [ref=e2015]: "1"
+                    - generic [ref=e2016]: )
+                - generic [ref=e2017]:
+                  - generic [ref=e2018]: "f :"
+                  - generic [ref=e2019]: R →
+                  - generic [ref=e2020]: R, f(x) =
+                  - generic [ref=e2021]:
+                    - generic [ref=e2022]:
+                      - text: sin
+                      - generic [ref=e2027]: "3"
+                    - text: (
+                    - generic [ref=e2028]:
+                      - text: x
+                      - generic [ref=e2033]: "2"
+                    - text: +
+                  - generic [ref=e2034]: 1)
+              - text: 에 대하여 세 개의 함수
+              - generic [ref=e2035]:
+                - math [ref=e2037]:
+                  - generic [ref=e2039]:
+                    - generic [ref=e2040]: g
+                    - generic [ref=e2041]: ","
+                    - generic [ref=e2042]: h
+                    - generic [ref=e2043]: ","
+                    - generic [ref=e2044]: k
+                    - generic [ref=e2045]: ":"
+                    - generic [ref=e2046]: R
+                    - generic [ref=e2047]: →
+                    - generic [ref=e2048]: R
+                - generic [ref=e2049]:
+                  - generic [ref=e2050]: "g, h, k :"
+                  - generic [ref=e2051]: R →
+                  - generic [ref=e2052]: R
+              - text: 를 각각
+            - generic [ref=e2054]:
+              - math
+            - paragraph [ref=e2055]: g(x) = x^2 + 1, \quad h(x) = \sin x, \quad k(x) = x^3
+            - generic [ref=e2057]:
+              - math
+            - paragraph [ref=e2058]:
+              - text: 로 정의하면, 함수
+              - generic [ref=e2059]:
+                - math [ref=e2061]:
+                  - generic [ref=e2064]: f
+                - generic [ref=e2066]: f
+              - text: 와
+              - generic [ref=e2067]:
+                - math [ref=e2069]:
+                  - generic [ref=e2071]:
+                    - generic [ref=e2072]: k
+                    - generic [ref=e2073]: ∘
+                    - generic [ref=e2074]: h
+                    - generic [ref=e2075]: ∘
+                    - generic [ref=e2076]: g
+                - generic [ref=e2077]:
+                  - generic [ref=e2078]: k ∘
+                  - generic [ref=e2079]: h ∘
+                  - generic [ref=e2080]: g
+              - text: 의 정의역과 공역은 모두
+              - generic [ref=e2081]:
+                - math [ref=e2083]:
+                  - generic [ref=e2086]: R
+                - generic [ref=e2088]: R
+              - text: 이고, 임의의 실수
+              - generic [ref=e2089]:
+                - math [ref=e2091]:
+                  - generic [ref=e2094]: x
+                - generic [ref=e2096]: x
+              - text: 에 대하여
+            - generic [ref=e2098]:
+              - math
+            - paragraph [ref=e2099]: "\\begin{aligned}"
+            - 'generic "ParseError: KaTeX parse error: Expected ''EOF'', got ''&'' at position 24: … h \\circ g)(x) &̲= (k \\circ h)(g…" [ref=e2100]': (k \circ h \circ g)(x) &= (k \circ h)(g(x)) = (k \circ h)(x^2 + 1) \\ &= k(h(x^2 + 1)) = k(\sin(x^2 + 1)) \\ &= \sin^3(x^2 + 1) = f(x)
+            - paragraph [ref=e2101]: "\\end{aligned}"
+            - generic [ref=e2103]:
+              - math
+            - paragraph [ref=e2104]:
+              - text: 이 성립한다. 따라서,
+              - generic [ref=e2105]:
+                - math [ref=e2107]:
+                  - generic [ref=e2109]:
+                    - generic [ref=e2110]: f
+                    - generic [ref=e2111]: =
+                    - generic [ref=e2112]: k
+                    - generic [ref=e2113]: ∘
+                    - generic [ref=e2114]: h
+                    - generic [ref=e2115]: ∘
+                    - generic [ref=e2116]: g
+                - generic [ref=e2117]:
+                  - generic [ref=e2118]: f =
+                  - generic [ref=e2119]: k ∘
+                  - generic [ref=e2120]: h ∘
+                  - generic [ref=e2121]: g
+              - text: 이다.
+            - paragraph [ref=e2122]:
+              - text: 예제 1.13 에서와 같이 다소 복잡한 형태의 함수를 간단한 함수들의 합성함수로 생각하는 것은 매우 유용하다. 이를 함수의 분해 (factorization of function) 라 한다. 예제 1.13 은
+              - generic [ref=e2123]:
+                - math [ref=e2125]:
+                  - generic [ref=e2128]: f
+                - generic [ref=e2130]: f
+              - text: 의
+              - generic [ref=e2131]:
+                - math [ref=e2133]:
+                  - generic [ref=e2135]:
+                    - generic [ref=e2136]: g
+                    - generic [ref=e2137]: ","
+                    - generic [ref=e2138]: h
+                    - generic [ref=e2139]: ","
+                    - generic [ref=e2140]: k
+                - generic [ref=e2142]: g, h, k
+              - text: 로의 분해이다.
+            - heading "정의 1.14" [level=2] [ref=e2143]
+            - paragraph [ref=e2144]:
+              - text: 함수
+              - generic [ref=e2145]:
+                - math [ref=e2147]:
+                  - generic [ref=e2149]:
+                    - generic [ref=e2150]: f
+                    - generic [ref=e2151]: ":"
+                    - generic [ref=e2152]: X
+                    - generic [ref=e2153]: →
+                    - generic [ref=e2154]: "Y"
+                - generic [ref=e2155]:
+                  - generic [ref=e2156]: "f :"
+                  - generic [ref=e2157]: X →
+                  - generic [ref=e2158]: "Y"
+              - text: 에 대하여
+            - paragraph [ref=e2159]:
+              - text: (1)
+              - generic [ref=e2160]:
+                - math [ref=e2162]:
+                  - generic [ref=e2164]:
+                    - generic [ref=e2165]: f
+                    - generic [ref=e2166]: (
+                    - generic [ref=e2167]: X
+                    - generic [ref=e2168]: )
+                    - generic [ref=e2169]: =
+                    - generic [ref=e2170]: "Y"
+                - generic [ref=e2171]:
+                  - generic [ref=e2172]: f(X) =
+                  - generic [ref=e2173]: "Y"
+              - text: 일 때,
+              - generic [ref=e2174]:
+                - math [ref=e2176]:
+                  - generic [ref=e2179]: f
+                - generic [ref=e2181]: f
+              - text: 를 전사함수 (surjective function) 또는
+              - generic [ref=e2182]:
+                - math [ref=e2184]:
+                  - generic [ref=e2187]: "Y"
+                - generic [ref=e2189]: "Y"
+              - text: 위로의 함수 (onto function) 라 한다.
+            - paragraph [ref=e2190]:
+              - text: (2) 임의의
+              - generic [ref=e2191]:
+                - math [ref=e2193]:
+                  - generic [ref=e2195]:
+                    - generic [ref=e2196]:
+                      - generic [ref=e2197]: x
+                      - generic [ref=e2198]: "1"
+                    - generic [ref=e2199]: ","
+                    - generic [ref=e2200]:
+                      - generic [ref=e2201]: x
+                      - generic [ref=e2202]: "2"
+                    - generic [ref=e2203]: ∈
+                    - generic [ref=e2204]: X
+                - generic [ref=e2205]:
+                  - generic [ref=e2206]:
+                    - generic [ref=e2207]:
+                      - text: x
+                      - generic [ref=e2212]: "1"
+                    - text: ","
+                    - generic [ref=e2216]:
+                      - text: x
+                      - generic [ref=e2221]: "2"
+                    - text: ∈
+                  - generic [ref=e2225]: X
+              - text: 에 대하여
+              - generic [ref=e2226]:
+                - math [ref=e2228]:
+                  - generic [ref=e2230]:
+                    - generic [ref=e2231]:
+                      - generic [ref=e2232]: x
+                      - generic [ref=e2233]: "1"
+                    - generic [ref=e2234]: ≠
+                    - generic [ref=e2235]:
+                      - generic [ref=e2236]: x
+                      - generic [ref=e2237]: "2"
+                - generic [ref=e2238]:
+                  - generic [ref=e2239]:
+                    - generic [ref=e2240]:
+                      - text: x
+                      - generic [ref=e2245]: "1"
+                    - generic [ref=e2249]:
+                      - generic [ref=e2251]: 
+                      - text: =
+                  - generic [ref=e2253]:
+                    - text: x
+                    - generic [ref=e2258]: "2"
+              - text: 일 때,
+              - generic [ref=e2262]:
+                - math [ref=e2264]:
+                  - generic [ref=e2266]:
+                    - generic [ref=e2267]: f
+                    - generic [ref=e2268]: (
+                    - generic [ref=e2269]:
+                      - generic [ref=e2270]: x
+                      - generic [ref=e2271]: "1"
+                    - generic [ref=e2272]: )
+                    - generic [ref=e2273]: ≠
+                    - generic [ref=e2274]: f
+                    - generic [ref=e2275]: (
+                    - generic [ref=e2276]:
+                      - generic [ref=e2277]: x
+                      - generic [ref=e2278]: "2"
+                    - generic [ref=e2279]: )
+                - generic [ref=e2280]:
+                  - generic [ref=e2281]:
+                    - text: f(
+                    - generic [ref=e2282]:
+                      - text: x
+                      - generic [ref=e2287]: "1"
+                    - text: )
+                    - generic [ref=e2291]:
+                      - generic [ref=e2293]: 
+                      - text: =
+                  - generic [ref=e2294]:
+                    - text: f(
+                    - generic [ref=e2295]:
+                      - text: x
+                      - generic [ref=e2300]: "2"
+                    - text: )
+              - text: 이면, 즉
+            - generic [ref=e2305]:
+              - math
+            - paragraph [ref=e2306]: x_1 \neq x_2 \quad \implies \quad f(x_1) \neq f(x_2)
+            - generic [ref=e2308]:
+              - math
+            - paragraph [ref=e2309]:
+              - text: 이면,
+              - generic [ref=e2310]:
+                - math [ref=e2312]:
+                  - generic [ref=e2315]: f
+                - generic [ref=e2317]: f
+              - text: 를 단사함수 (injective function) 또는 일대일함수 (one-to-one function) 라 한다.
+            - paragraph [ref=e2318]:
+              - text: (3)
+              - generic [ref=e2319]:
+                - math [ref=e2321]:
+                  - generic [ref=e2324]: f
+                - generic [ref=e2326]: f
+              - text: 가 전사함수이고 단사함수일 때,
+              - generic [ref=e2327]:
+                - math [ref=e2329]:
+                  - generic [ref=e2332]: f
+                - generic [ref=e2334]: f
+              - text: 를 전단사함수 (bijective function) 또는 일대일대응함수 (one-to-one and onto function) 라 한다.
+            - heading "참고 1.15" [level=2] [ref=e2335]
+            - paragraph [ref=e2336]:
+              - text: (1) 치역
+              - generic [ref=e2337]:
+                - math [ref=e2339]:
+                  - generic [ref=e2341]:
+                    - generic [ref=e2342]: f
+                    - generic [ref=e2343]: (
+                    - generic [ref=e2344]: X
+                    - generic [ref=e2345]: )
+                - generic [ref=e2347]: f(X)
+              - text: 와 공역
+              - generic [ref=e2348]:
+                - math [ref=e2350]:
+                  - generic [ref=e2353]: "Y"
+                - generic [ref=e2355]: "Y"
+              - text: 는
+              - generic [ref=e2356]:
+                - math [ref=e2358]:
+                  - generic [ref=e2360]:
+                    - generic [ref=e2361]: f
+                    - generic [ref=e2362]: (
+                    - generic [ref=e2363]: X
+                    - generic [ref=e2364]: )
+                    - generic [ref=e2365]: ⊂
+                    - generic [ref=e2366]: "Y"
+                - generic [ref=e2367]:
+                  - generic [ref=e2368]: f(X) ⊂
+                  - generic [ref=e2369]: "Y"
+              - text: 를 항상 만족하므로, 함수
+              - generic [ref=e2370]:
+                - math [ref=e2372]:
+                  - generic [ref=e2374]:
+                    - generic [ref=e2375]: f
+                    - generic [ref=e2376]: ":"
+                    - generic [ref=e2377]: X
+                    - generic [ref=e2378]: →
+                    - generic [ref=e2379]: "Y"
+                - generic [ref=e2380]:
+                  - generic [ref=e2381]: "f :"
+                  - generic [ref=e2382]: X →
+                  - generic [ref=e2383]: "Y"
+              - text: 가 전사함수일 필요충분조건은
+            - generic [ref=e2385]:
+              - math
+            - paragraph [ref=e2386]: f(X) \supset Y
+            - generic [ref=e2388]:
+              - math
+        - generic [ref=e2389]:
+          - generic [ref=e2390]:
+            - generic [ref=e2391]:
+              - generic [ref=e2392]: Page 16
+              - generic [ref=e2393]: 미적분학-019.jpg
+            - paragraph [ref=e2394]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0016.md
+          - generic [ref=e2396]:
+            - paragraph [ref=e2397]: 일부 수식이 완전히 렌더링되지 않았습니다.
+            - paragraph [ref=e2398]: PAGE 16 이 성립하는 것이다.
+            - paragraph [ref=e2399]:
+              - text: (2) 대우 명제로부터, 함수
+              - generic [ref=e2400]:
+                - math [ref=e2402]:
+                  - generic [ref=e2404]:
+                    - generic [ref=e2405]: f
+                    - generic [ref=e2406]: ":"
+                    - generic [ref=e2407]: X
+                    - generic [ref=e2408]: →
+                    - generic [ref=e2409]: "Y"
+                - generic [ref=e2410]:
+                  - generic [ref=e2411]: "f :"
+                  - generic [ref=e2412]: X →
+                  - generic [ref=e2413]: "Y"
+              - text: 가 단사함수일 필요충분조건은 임의의
+              - generic [ref=e2414]:
+                - math [ref=e2416]:
+                  - generic [ref=e2418]:
+                    - generic [ref=e2419]:
+                      - generic [ref=e2420]: x
+                      - generic [ref=e2421]: "1"
+                    - generic [ref=e2422]: ","
+                    - generic [ref=e2423]:
+                      - generic [ref=e2424]: x
+                      - generic [ref=e2425]: "2"
+                    - generic [ref=e2426]: ∈
+                    - generic [ref=e2427]: X
+                - generic [ref=e2428]:
+                  - generic [ref=e2429]:
+                    - generic [ref=e2430]:
+                      - text: x
+                      - generic [ref=e2436]: "1"
+                    - text: ","
+                    - generic [ref=e2440]:
+                      - text: x
+                      - generic [ref=e2446]: "2"
+                    - text: ∈
+                  - generic [ref=e2450]: X
+              - text: 에 대하여
+              - generic [ref=e2451]:
+                - math [ref=e2453]:
+                  - generic [ref=e2455]:
+                    - generic [ref=e2456]: f
+                    - generic [ref=e2457]: (
+                    - generic [ref=e2458]:
+                      - generic [ref=e2459]: x
+                      - generic [ref=e2460]: "1"
+                    - generic [ref=e2461]: )
+                    - generic [ref=e2462]: =
+                    - generic [ref=e2463]: f
+                    - generic [ref=e2464]: (
+                    - generic [ref=e2465]:
+                      - generic [ref=e2466]: x
+                      - generic [ref=e2467]: "2"
+                    - generic [ref=e2468]: )
+                    - generic [ref=e2469]: ⟹
+                    - generic [ref=e2470]:
+                      - generic [ref=e2471]: x
+                      - generic [ref=e2472]: "1"
+                    - generic [ref=e2473]: =
+                    - generic [ref=e2474]:
+                      - generic [ref=e2475]: x
+                      - generic [ref=e2476]: "2"
+                - generic [ref=e2477]:
+                  - generic [ref=e2478]:
+                    - text: f(
+                    - generic [ref=e2479]:
+                      - text: x
+                      - generic [ref=e2485]: "1"
+                    - text: ) =
+                  - generic [ref=e2489]:
+                    - text: f(
+                    - generic [ref=e2490]:
+                      - text: x
+                      - generic [ref=e2496]: "2"
+                    - text: ) ⟹
+                  - generic [ref=e2500]:
+                    - generic [ref=e2501]:
+                      - text: x
+                      - generic [ref=e2507]: "1"
+                    - text: =
+                  - generic [ref=e2512]:
+                    - text: x
+                    - generic [ref=e2518]: "2"
+              - text: 이 성립하는 것이다.
+            - paragraph [ref=e2522]:
+              - text: (3) 정의 1.14로부터 항등함수
+              - generic [ref=e2523]:
+                - math [ref=e2525]:
+                  - generic [ref=e2528]:
+                    - generic [ref=e2529]: i
+                    - generic [ref=e2530]: X
+                - generic [ref=e2533]:
+                  - text: i
+                  - generic [ref=e2539]: X
+              - text: 는 전단사함수임을 쉽게 알 수 있다.
+            - heading "예제 1.16" [level=2] [ref=e2543]
+            - paragraph [ref=e2544]:
+              - text: (1) 0 이 아닌 실수
+              - generic [ref=e2545]:
+                - math [ref=e2547]:
+                  - generic [ref=e2550]: m
+                - generic [ref=e2552]: m
+              - text: 과 실수
+              - generic [ref=e2553]:
+                - math [ref=e2555]:
+                  - generic [ref=e2558]: b
+                - generic [ref=e2560]: b
+              - text: 에 대하여 일차함수
+              - generic [ref=e2561]:
+                - math [ref=e2563]:
+                  - generic [ref=e2565]:
+                    - generic [ref=e2566]: f
+                    - generic [ref=e2567]: ":"
+                    - generic [ref=e2568]: R
+                    - generic [ref=e2569]: →
+                    - generic [ref=e2570]: R
+                    - generic [ref=e2571]: ","
+                    - generic [ref=e2572]: f
+                    - generic [ref=e2573]: (
+                    - generic [ref=e2574]: x
+                    - generic [ref=e2575]: )
+                    - generic [ref=e2576]: =
+                    - generic [ref=e2577]: m
+                    - generic [ref=e2578]: x
+                    - generic [ref=e2579]: +
+                    - generic [ref=e2580]: b
+                - generic [ref=e2581]:
+                  - generic [ref=e2582]: "f :"
+                  - generic [ref=e2583]: R →
+                  - generic [ref=e2584]: R, f(x) =
+                  - generic [ref=e2585]: mx +
+                  - generic [ref=e2586]: b
+              - text: 는 전단사함수이다. 임의의 두 실수
+              - generic [ref=e2587]:
+                - math [ref=e2589]:
+                  - generic [ref=e2591]:
+                    - generic [ref=e2592]:
+                      - generic [ref=e2593]: x
+                      - generic [ref=e2594]: "1"
+                    - generic [ref=e2595]: ","
+                    - generic [ref=e2596]:
+                      - generic [ref=e2597]: x
+                      - generic [ref=e2598]: "2"
+                - generic [ref=e2600]:
+                  - generic [ref=e2601]:
+                    - text: x
+                    - generic [ref=e2607]: "1"
+                  - text: ","
+                  - generic [ref=e2611]:
+                    - text: x
+                    - generic [ref=e2617]: "2"
+              - text: 에 대하여
+              - generic [ref=e2621]:
+                - math [ref=e2623]:
+                  - generic [ref=e2625]:
+                    - generic [ref=e2626]: f
+                    - generic [ref=e2627]: (
+                    - generic [ref=e2628]:
+                      - generic [ref=e2629]: x
+                      - generic [ref=e2630]: "1"
+                    - generic [ref=e2631]: )
+                    - generic [ref=e2632]: =
+                    - generic [ref=e2633]: f
+                    - generic [ref=e2634]: (
+                    - generic [ref=e2635]:
+                      - generic [ref=e2636]: x
+                      - generic [ref=e2637]: "2"
+                    - generic [ref=e2638]: )
+                - generic [ref=e2639]:
+                  - generic [ref=e2640]:
+                    - text: f(
+                    - generic [ref=e2641]:
+                      - text: x
+                      - generic [ref=e2647]: "1"
+                    - text: ) =
+                  - generic [ref=e2651]:
+                    - text: f(
+                    - generic [ref=e2652]:
+                      - text: x
+                      - generic [ref=e2658]: "2"
+                    - text: )
+              - text: 이면
+              - generic [ref=e2662]:
+                - math [ref=e2664]:
+                  - generic [ref=e2666]:
+                    - generic [ref=e2667]: m
+                    - generic [ref=e2668]:
+                      - generic [ref=e2669]: x
+                      - generic [ref=e2670]: "1"
+                    - generic [ref=e2671]: =
+                    - generic [ref=e2672]: m
+                    - generic [ref=e2673]:
+                      - generic [ref=e2674]: x
+                      - generic [ref=e2675]: "2"
+                - generic [ref=e2676]:
+                  - generic [ref=e2677]:
+                    - text: m
+                    - generic [ref=e2678]:
+                      - text: x
+                      - generic [ref=e2684]: "1"
+                    - text: =
+                  - generic [ref=e2688]:
+                    - text: m
+                    - generic [ref=e2689]:
+                      - text: x
+                      - generic [ref=e2695]: "2"
+              - text: 이고,
+              - generic [ref=e2699]:
+                - math [ref=e2701]:
+                  - generic [ref=e2703]:
+                    - generic [ref=e2704]: m
+                    - generic [ref=e2705]: ≠
+                    - generic [ref=e2706]: "0"
+                - generic [ref=e2707]:
+                  - generic [ref=e2708]:
+                    - text: m
+                    - generic [ref=e2709]:
+                      - generic [ref=e2711]: 
+                      - text: =
+                  - generic [ref=e2712]: "0"
+              - text: 이므로
+              - generic [ref=e2713]:
+                - math [ref=e2715]:
+                  - generic [ref=e2717]:
+                    - generic [ref=e2718]:
+                      - generic [ref=e2719]: x
+                      - generic [ref=e2720]: "1"
+                    - generic [ref=e2721]: =
+                    - generic [ref=e2722]:
+                      - generic [ref=e2723]: x
+                      - generic [ref=e2724]: "2"
+                - generic [ref=e2725]:
+                  - generic [ref=e2726]:
+                    - generic [ref=e2727]:
+                      - text: x
+                      - generic [ref=e2733]: "1"
+                    - text: =
+                  - generic [ref=e2738]:
+                    - text: x
+                    - generic [ref=e2744]: "2"
+              - text: 이다. 즉,
+              - generic [ref=e2748]:
+                - math [ref=e2750]:
+                  - generic [ref=e2753]: f
+                - generic [ref=e2755]: f
+              - text: 는 단사함수이다. 또한 임의의 실수
+              - generic [ref=e2756]:
+                - math [ref=e2758]:
+                  - generic [ref=e2761]: "y"
+                - generic [ref=e2763]: "y"
+              - text: 에 대하여
+              - generic [ref=e2764]:
+                - math [ref=e2766]:
+                  - generic [ref=e2768]:
+                    - generic [ref=e2769]: x
+                    - generic [ref=e2770]: =
+                    - generic [ref=e2771]:
+                      - generic [ref=e2772]:
+                        - generic [ref=e2773]: "y"
+                        - generic [ref=e2774]: −
+                        - generic [ref=e2775]: b
+                      - generic [ref=e2776]: m
+                - generic [ref=e2777]:
+                  - generic [ref=e2778]: x =
+                  - generic [ref=e2784]:
+                    - generic [ref=e2786]: m
+                    - generic [ref=e2789]: y−b
+              - text: 라 두면
+              - generic [ref=e2793]:
+                - math [ref=e2795]:
+                  - generic [ref=e2797]:
+                    - generic [ref=e2798]: f
+                    - generic [ref=e2799]: (
+                    - generic [ref=e2800]: x
+                    - generic [ref=e2801]: )
+                    - generic [ref=e2802]: =
+                    - generic [ref=e2803]: "y"
+                - generic [ref=e2804]:
+                  - generic [ref=e2805]: f(x) =
+                  - generic [ref=e2806]: "y"
+              - text: 가 성립하므로
+              - generic [ref=e2807]:
+                - math [ref=e2809]:
+                  - generic [ref=e2811]:
+                    - generic [ref=e2812]: "Y"
+                    - generic [ref=e2813]: ⊂
+                    - generic [ref=e2814]: f
+                    - generic [ref=e2815]: (
+                    - generic [ref=e2816]: X
+                    - generic [ref=e2817]: )
+                - generic [ref=e2818]:
+                  - generic [ref=e2819]: Y ⊂
+                  - generic [ref=e2820]: f(X)
+              - text: 이다. 즉,
+              - generic [ref=e2821]:
+                - math [ref=e2823]:
+                  - generic [ref=e2826]: f
+                - generic [ref=e2828]: f
+              - text: 는 전사함수이므로
+              - generic [ref=e2829]:
+                - math [ref=e2831]:
+                  - generic [ref=e2834]: f
+                - generic [ref=e2836]: f
+              - text: 는 전단사함수임을 알 수 있다.
+            - paragraph [ref=e2837]:
+              - text: (2) 실수 전체의 집합에서 정의된 이차함수
+              - generic [ref=e2838]:
+                - math [ref=e2840]:
+                  - generic [ref=e2842]:
+                    - generic [ref=e2843]: g
+                    - generic [ref=e2844]: ":"
+                    - generic [ref=e2845]: R
+                    - generic [ref=e2846]: →
+                    - generic [ref=e2847]: R
+                    - generic [ref=e2848]: ","
+                    - generic [ref=e2849]: g
+                    - generic [ref=e2850]: (
+                    - generic [ref=e2851]: x
+                    - generic [ref=e2852]: )
+                    - generic [ref=e2853]: =
+                    - generic [ref=e2854]:
+                      - generic [ref=e2855]: x
+                      - generic [ref=e2856]: "2"
+                - generic [ref=e2857]:
+                  - generic [ref=e2858]: "g :"
+                  - generic [ref=e2859]: R →
+                  - generic [ref=e2860]: R, g(x) =
+                  - generic [ref=e2862]:
+                    - text: x
+                    - generic [ref=e2868]: "2"
+              - text: 은 서로 다른 두 정수
+              - generic [ref=e2869]:
+                - math [ref=e2871]:
+                  - generic [ref=e2873]:
+                    - generic [ref=e2874]: −
+                    - generic [ref=e2875]: "1"
+                    - generic [ref=e2876]: ","
+                    - generic [ref=e2877]: "1"
+                - generic [ref=e2879]: −1, 1
+              - text: 에 대하여
+              - generic [ref=e2880]:
+                - math [ref=e2882]:
+                  - generic [ref=e2884]:
+                    - generic [ref=e2885]: g
+                    - generic [ref=e2886]: (
+                    - generic [ref=e2887]: −
+                    - generic [ref=e2888]: "1"
+                    - generic [ref=e2889]: )
+                    - generic [ref=e2890]: =
+                    - generic [ref=e2891]: "1"
+                    - generic [ref=e2892]: =
+                    - generic [ref=e2893]: g
+                    - generic [ref=e2894]: (
+                    - generic [ref=e2895]: "1"
+                    - generic [ref=e2896]: )
+                - generic [ref=e2897]:
+                  - generic [ref=e2898]: g(−1) =
+                  - generic [ref=e2899]: 1 =
+                  - generic [ref=e2900]: g(1)
+              - text: 이므로
+              - generic [ref=e2901]:
+                - math [ref=e2903]:
+                  - generic [ref=e2906]: g
+                - generic [ref=e2908]: g
+              - text: 는 단사함수가 아니다.
+            - heading "정리 1.17 함수 에 대하여 다음이 성립한다." [level=2] [ref=e2909]:
+              - text: 정리 1.17 함수
+              - generic [ref=e2910]:
+                - math [ref=e2912]:
+                  - generic [ref=e2914]:
+                    - generic [ref=e2915]: f
+                    - generic [ref=e2916]: ":"
+                    - generic [ref=e2917]: X
+                    - generic [ref=e2918]: →
+                    - generic [ref=e2919]: "Y"
+                - generic [ref=e2920]:
+                  - generic [ref=e2921]: "f :"
+                  - generic [ref=e2922]: X →
+                  - generic [ref=e2923]: "Y"
+              - text: 에 대하여 다음이 성립한다.
+            - paragraph [ref=e2924]:
+              - text: (1)
+              - generic [ref=e2925]:
+                - math [ref=e2927]:
+                  - generic [ref=e2930]: f
+                - generic [ref=e2932]: f
+              - text: 가 전사함수일 필요충분조건은
+              - generic [ref=e2933]:
+                - math [ref=e2935]:
+                  - generic [ref=e2937]:
+                    - generic [ref=e2938]: f
+                    - generic [ref=e2939]: ∘
+                    - generic [ref=e2940]: g
+                    - generic [ref=e2941]: =
+                    - generic [ref=e2942]:
+                      - generic [ref=e2943]: i
+                      - generic [ref=e2944]: "Y"
+                - generic [ref=e2945]:
+                  - generic [ref=e2946]: f ∘
+                  - generic [ref=e2947]: g =
+                  - generic [ref=e2949]:
+                    - text: i
+                    - generic [ref=e2955]: "Y"
+              - text: 를 만족하는 함수
+              - generic [ref=e2959]:
+                - math [ref=e2961]:
+                  - generic [ref=e2963]:
+                    - generic [ref=e2964]: g
+                    - generic [ref=e2965]: ":"
+                    - generic [ref=e2966]: "Y"
+                    - generic [ref=e2967]: →
+                    - generic [ref=e2968]: X
+                - generic [ref=e2969]:
+                  - generic [ref=e2970]: "g :"
+                  - generic [ref=e2971]: Y →
+                  - generic [ref=e2972]: X
+              - text: 가 존재한다.
+            - paragraph [ref=e2973]:
+              - text: (2)
+              - generic [ref=e2974]:
+                - math [ref=e2976]:
+                  - generic [ref=e2979]: f
+                - generic [ref=e2981]: f
+              - text: 가 단사함수일 필요충분조건은
+              - generic [ref=e2982]:
+                - math [ref=e2984]:
+                  - generic [ref=e2986]:
+                    - generic [ref=e2987]: g
+                    - generic [ref=e2988]: ∘
+                    - generic [ref=e2989]: f
+                    - generic [ref=e2990]: =
+                    - generic [ref=e2991]:
+                      - generic [ref=e2992]: i
+                      - generic [ref=e2993]: X
+                - generic [ref=e2994]:
+                  - generic [ref=e2995]: g ∘
+                  - generic [ref=e2996]: f =
+                  - generic [ref=e2998]:
+                    - text: i
+                    - generic [ref=e3004]: X
+              - text: 를 만족하는 함수
+              - generic [ref=e3008]:
+                - math [ref=e3010]:
+                  - generic [ref=e3012]:
+                    - generic [ref=e3013]: g
+                    - generic [ref=e3014]: ":"
+                    - generic [ref=e3015]: "Y"
+                    - generic [ref=e3016]: →
+                    - generic [ref=e3017]: X
+                - generic [ref=e3018]:
+                  - generic [ref=e3019]: "g :"
+                  - generic [ref=e3020]: Y →
+                  - generic [ref=e3021]: X
+              - text: 가 존재한다.
+            - paragraph [ref=e3022]:
+              - text: (3)
+              - generic [ref=e3023]:
+                - math [ref=e3025]:
+                  - generic [ref=e3028]: f
+                - generic [ref=e3030]: f
+              - text: "가 전단사함수일 필요충분조건은 g \\circ f = i_{X}, \\quad f \\circ g = i_{Y} \\tag{1.4} 를 만족하는 함수"
+              - generic [ref=e3031]:
+                - math [ref=e3033]:
+                  - generic [ref=e3035]:
+                    - generic [ref=e3036]: g
+                    - generic [ref=e3037]: ":"
+                    - generic [ref=e3038]: "Y"
+                    - generic [ref=e3039]: →
+                    - generic [ref=e3040]: X
+                - generic [ref=e3041]:
+                  - generic [ref=e3042]: "g :"
+                  - generic [ref=e3043]: Y →
+                  - generic [ref=e3044]: X
+              - text: 가 유일하게 존재한다.
+        - generic [ref=e3045]:
+          - generic [ref=e3046]:
+            - generic [ref=e3047]:
+              - generic [ref=e3048]: Page 17
+              - generic [ref=e3049]: 미적분학-020.jpg
+            - paragraph [ref=e3050]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0017.md
+          - generic [ref=e3052]:
+            - paragraph [ref=e3053]: 일부 수식이 완전히 렌더링되지 않았습니다.
+            - paragraph [ref=e3054]:
+              - text: PAGE 17 증명 (1)
+              - generic [ref=e3055]:
+                - math [ref=e3057]:
+                  - generic [ref=e3059]:
+                    - generic [ref=e3060]: (
+                    - generic [ref=e3061]: ⇒
+                    - generic [ref=e3062]: )
+                - generic [ref=e3063]:
+                  - generic [ref=e3064]: (⇒
+                  - generic [ref=e3065]: )
+              - generic [ref=e3066]:
+                - math [ref=e3068]:
+                  - generic [ref=e3070]:
+                    - generic [ref=e3071]: f
+                    - generic [ref=e3072]: ":"
+                    - generic [ref=e3073]: X
+                    - generic [ref=e3074]: →
+                    - generic [ref=e3075]: "Y"
+                - generic [ref=e3076]:
+                  - generic [ref=e3077]: "f :"
+                  - generic [ref=e3078]: X →
+                  - generic [ref=e3079]: "Y"
+              - text: 가 전사함수이므로, 각각의
+              - generic [ref=e3080]:
+                - math [ref=e3082]:
+                  - generic [ref=e3084]:
+                    - generic [ref=e3085]: "y"
+                    - generic [ref=e3086]: ∈
+                    - generic [ref=e3087]: "Y"
+                - generic [ref=e3088]:
+                  - generic [ref=e3089]: y ∈
+                  - generic [ref=e3090]: "Y"
+              - text: 에 대하여
+              - generic [ref=e3091]:
+                - math [ref=e3093]:
+                  - generic [ref=e3095]:
+                    - generic [ref=e3096]: f
+                    - generic [ref=e3097]: (
+                    - generic [ref=e3098]:
+                      - generic [ref=e3099]: x
+                      - generic [ref=e3100]: "y"
+                    - generic [ref=e3101]: )
+                    - generic [ref=e3102]: =
+                    - generic [ref=e3103]: "y"
+                - generic [ref=e3104]:
+                  - generic [ref=e3105]:
+                    - text: f(
+                    - generic [ref=e3106]:
+                      - text: x
+                      - generic [ref=e3111]: "y"
+                    - text: ) =
+                  - generic [ref=e3115]: "y"
+              - text: 를 만족시키는
+              - generic [ref=e3116]:
+                - math [ref=e3118]:
+                  - generic [ref=e3120]:
+                    - generic [ref=e3121]:
+                      - generic [ref=e3122]: x
+                      - generic [ref=e3123]: "y"
+                    - generic [ref=e3124]: ∈
+                    - generic [ref=e3125]: X
+                - generic [ref=e3126]:
+                  - generic [ref=e3127]:
+                    - generic [ref=e3128]:
+                      - text: x
+                      - generic [ref=e3133]: "y"
+                    - text: ∈
+                  - generic [ref=e3137]: X
+              - text: 가 존재한다. 따라서 함수
+              - generic [ref=e3138]:
+                - math [ref=e3140]:
+                  - generic [ref=e3143]: g
+                - generic [ref=e3145]: g
+              - text: 를
+            - generic [ref=e3147]:
+              - math
+            - paragraph [ref=e3148]: "g: Y \\rightarrow X, \\quad g(y) = x_y"
+            - generic [ref=e3150]:
+              - math
+            - paragraph [ref=e3151]:
+              - text: 와 같이 정의하면, 임의의
+              - generic [ref=e3152]:
+                - math [ref=e3154]:
+                  - generic [ref=e3156]:
+                    - generic [ref=e3157]: "y"
+                    - generic [ref=e3158]: ∈
+                    - generic [ref=e3159]: "Y"
+                - generic [ref=e3160]:
+                  - generic [ref=e3161]: y ∈
+                  - generic [ref=e3162]: "Y"
+              - text: 에 대하여
+            - generic [ref=e3164]:
+              - math
+            - paragraph [ref=e3165]: (f \circ g)(y) = f(g(y)) = f(x_y) = y
+            - generic [ref=e3167]:
+              - math
+            - paragraph [ref=e3168]:
+              - text: 이므로
+              - generic [ref=e3169]:
+                - math [ref=e3171]:
+                  - generic [ref=e3173]:
+                    - generic [ref=e3174]: f
+                    - generic [ref=e3175]: ∘
+                    - generic [ref=e3176]: g
+                    - generic [ref=e3177]: =
+                    - generic [ref=e3178]:
+                      - generic [ref=e3179]: i
+                      - generic [ref=e3180]: "Y"
+                - generic [ref=e3181]:
+                  - generic [ref=e3182]: f ∘
+                  - generic [ref=e3183]: g =
+                  - generic [ref=e3185]:
+                    - text: i
+                    - generic [ref=e3190]: "Y"
+              - text: 이다. 이때, 주어진
+              - generic [ref=e3194]:
+                - math [ref=e3196]:
+                  - generic [ref=e3198]:
+                    - generic [ref=e3199]: "y"
+                    - generic [ref=e3200]: ∈
+                    - generic [ref=e3201]: "Y"
+                - generic [ref=e3202]:
+                  - generic [ref=e3203]: y ∈
+                  - generic [ref=e3204]: "Y"
+              - text: 에 대하여
+              - generic [ref=e3205]:
+                - math [ref=e3207]:
+                  - generic [ref=e3210]:
+                    - generic [ref=e3211]: x
+                    - generic [ref=e3212]: "y"
+                - generic [ref=e3215]:
+                  - text: x
+                  - generic [ref=e3220]: "y"
+              - text: 가 여러 개 존재할 수 있으므로 함수
+              - generic [ref=e3224]:
+                - math [ref=e3226]:
+                  - generic [ref=e3229]: g
+                - generic [ref=e3231]: g
+              - text: 도 여러 개 존재할 수 있다.
+            - paragraph [ref=e3232]:
+              - generic [ref=e3233]:
+                - math [ref=e3235]:
+                  - generic [ref=e3237]:
+                    - generic [ref=e3238]: (
+                    - generic [ref=e3239]: ⇐
+                    - generic [ref=e3240]: )
+                - generic [ref=e3241]:
+                  - generic [ref=e3242]: (⇐
+                  - generic [ref=e3243]: )
+              - text: 임의의
+              - generic [ref=e3244]:
+                - math [ref=e3246]:
+                  - generic [ref=e3248]:
+                    - generic [ref=e3249]: "y"
+                    - generic [ref=e3250]: ∈
+                    - generic [ref=e3251]: "Y"
+                - generic [ref=e3252]:
+                  - generic [ref=e3253]: y ∈
+                  - generic [ref=e3254]: "Y"
+              - text: 에 대하여
+            - generic [ref=e3256]:
+              - math
+            - paragraph [ref=e3257]: y = i_Y(y) = (f \circ g)(y) = f(g(y))
+            - generic [ref=e3259]:
+              - math
+            - paragraph [ref=e3260]:
+              - text: 이므로
+              - generic [ref=e3261]:
+                - math [ref=e3263]:
+                  - generic [ref=e3265]:
+                    - generic [ref=e3266]: "y"
+                    - generic [ref=e3267]: ∈
+                    - generic [ref=e3268]: f
+                    - generic [ref=e3269]: (
+                    - generic [ref=e3270]: X
+                    - generic [ref=e3271]: )
+                - generic [ref=e3272]:
+                  - generic [ref=e3273]: y ∈
+                  - generic [ref=e3274]: f(X)
+              - text: 이다. 즉,
+              - generic [ref=e3275]:
+                - math [ref=e3277]:
+                  - generic [ref=e3279]:
+                    - generic [ref=e3280]: "Y"
+                    - generic [ref=e3281]: ⊂
+                    - generic [ref=e3282]: f
+                    - generic [ref=e3283]: (
+                    - generic [ref=e3284]: X
+                    - generic [ref=e3285]: )
+                - generic [ref=e3286]:
+                  - generic [ref=e3287]: Y ⊂
+                  - generic [ref=e3288]: f(X)
+              - text: 이다. 따라서
+              - generic [ref=e3289]:
+                - math [ref=e3291]:
+                  - generic [ref=e3294]: f
+                - generic [ref=e3296]: f
+              - text: 는 전사함수이다.
+            - paragraph [ref=e3297]:
+              - text: (2)
+              - generic [ref=e3298]:
+                - math [ref=e3300]:
+                  - generic [ref=e3302]:
+                    - generic [ref=e3303]: (
+                    - generic [ref=e3304]: ⇒
+                    - generic [ref=e3305]: )
+                - generic [ref=e3306]:
+                  - generic [ref=e3307]: (⇒
+                  - generic [ref=e3308]: )
+              - generic [ref=e3309]:
+                - math [ref=e3311]:
+                  - generic [ref=e3314]: f
+                - generic [ref=e3316]: f
+              - text: 가 단사함수이므로, 임의의
+              - generic [ref=e3317]:
+                - math [ref=e3319]:
+                  - generic [ref=e3321]:
+                    - generic [ref=e3322]: "y"
+                    - generic [ref=e3323]: ∈
+                    - generic [ref=e3324]: "Y"
+                - generic [ref=e3325]:
+                  - generic [ref=e3326]: y ∈
+                  - generic [ref=e3327]: "Y"
+              - text: 에 대하여
+              - generic [ref=e3328]:
+                - math [ref=e3330]:
+                  - generic [ref=e3332]:
+                    - generic [ref=e3333]: "y"
+                    - generic [ref=e3334]: ∈
+                    - generic [ref=e3335]: f
+                    - generic [ref=e3336]: (
+                    - generic [ref=e3337]: X
+                    - generic [ref=e3338]: )
+                - generic [ref=e3339]:
+                  - generic [ref=e3340]: y ∈
+                  - generic [ref=e3341]: f(X)
+              - text: 이면
+              - generic [ref=e3342]:
+                - math [ref=e3344]:
+                  - generic [ref=e3346]:
+                    - generic [ref=e3347]: "y"
+                    - generic [ref=e3348]: =
+                    - generic [ref=e3349]: f
+                    - generic [ref=e3350]: (
+                    - generic [ref=e3351]: x
+                    - generic [ref=e3352]: )
+                - generic [ref=e3353]:
+                  - generic [ref=e3354]: y =
+                  - generic [ref=e3355]: f(x)
+              - text: 인
+              - generic [ref=e3356]:
+                - math [ref=e3358]:
+                  - generic [ref=e3360]:
+                    - generic [ref=e3361]: x
+                    - generic [ref=e3362]: ∈
+                    - generic [ref=e3363]: X
+                - generic [ref=e3364]:
+                  - generic [ref=e3365]: x ∈
+                  - generic [ref=e3366]: X
+              - text: 가 유일하게 존재하고,
+              - generic [ref=e3367]:
+                - math [ref=e3369]:
+                  - generic [ref=e3371]:
+                    - generic [ref=e3372]: "y"
+                    - generic [ref=e3373]: ∉
+                    - generic [ref=e3374]: f
+                    - generic [ref=e3375]: (
+                    - generic [ref=e3376]: X
+                    - generic [ref=e3377]: )
+                - generic [ref=e3378]:
+                  - generic [ref=e3379]:
+                    - text: "y"
+                    - generic [ref=e3380]:
+                      - generic [ref=e3381]: ∈
+                      - generic [ref=e3383]: /
+                  - generic [ref=e3384]: f(X)
+              - text: 이면 그러한
+              - generic [ref=e3385]:
+                - math [ref=e3387]:
+                  - generic [ref=e3389]:
+                    - generic [ref=e3390]: x
+                    - generic [ref=e3391]: ∈
+                    - generic [ref=e3392]: X
+                - generic [ref=e3393]:
+                  - generic [ref=e3394]: x ∈
+                  - generic [ref=e3395]: X
+              - text: 는 존재하지 않는다. 임의로
+              - generic [ref=e3396]:
+                - math [ref=e3398]:
+                  - generic [ref=e3400]:
+                    - generic [ref=e3401]:
+                      - generic [ref=e3402]: x
+                      - generic [ref=e3403]: "0"
+                    - generic [ref=e3404]: ∈
+                    - generic [ref=e3405]: X
+                - generic [ref=e3406]:
+                  - generic [ref=e3407]:
+                    - generic [ref=e3408]:
+                      - text: x
+                      - generic [ref=e3413]: "0"
+                    - text: ∈
+                  - generic [ref=e3417]: X
+              - text: 를 선택하고, 함수
+              - generic [ref=e3418]:
+                - math [ref=e3420]:
+                  - generic [ref=e3422]:
+                    - generic [ref=e3423]: g
+                    - generic [ref=e3424]: ":"
+                    - generic [ref=e3425]: "Y"
+                    - generic [ref=e3426]: →
+                    - generic [ref=e3427]: X
+                - generic [ref=e3428]:
+                  - generic [ref=e3429]: "g :"
+                  - generic [ref=e3430]: Y →
+                  - generic [ref=e3431]: X
+              - text: 를 임의의
+              - generic [ref=e3432]:
+                - math [ref=e3434]:
+                  - generic [ref=e3436]:
+                    - generic [ref=e3437]: "y"
+                    - generic [ref=e3438]: ∈
+                    - generic [ref=e3439]: "Y"
+                - generic [ref=e3440]:
+                  - generic [ref=e3441]: y ∈
+                  - generic [ref=e3442]: "Y"
+              - text: 에 대하여,
+            - generic [ref=e3444]:
+              - math [ref=e3446]:
+                - generic [ref=e3448]:
+                  - generic [ref=e3449]: g
+                  - generic [ref=e3450]: (
+                  - generic [ref=e3451]: "y"
+                  - generic [ref=e3452]: )
+                  - generic [ref=e3453]: =
+                  - generic [ref=e3454]:
+                    - generic [ref=e3455]: "{"
+                    - generic [ref=e3456]:
+                      - generic [ref=e3457]:
+                        - generic [ref=e3460]:
+                          - generic [ref=e3461]: x
+                          - generic [ref=e3462]: ","
+                        - generic [ref=e3465]:
+                          - generic [ref=e3466]: "y"
+                          - generic [ref=e3467]: =
+                          - generic [ref=e3468]: f
+                          - generic [ref=e3469]: (
+                          - generic [ref=e3470]: x
+                          - generic [ref=e3471]: )
+                          - generic [ref=e3472]: ∈
+                          - generic [ref=e3473]: f
+                          - generic [ref=e3474]: (
+                          - generic [ref=e3475]: X
+                          - generic [ref=e3476]: )
+                          - generic [ref=e3477]: 인 경우
+                      - generic [ref=e3478]:
+                        - generic [ref=e3481]:
+                          - generic [ref=e3482]:
+                            - generic [ref=e3483]: x
+                            - generic [ref=e3484]: "0"
+                          - generic [ref=e3485]: ","
+                        - generic [ref=e3488]:
+                          - generic [ref=e3489]: "y"
+                          - generic [ref=e3490]: ∉
+                          - generic [ref=e3491]: f
+                          - generic [ref=e3492]: (
+                          - generic [ref=e3493]: X
+                          - generic [ref=e3494]: )
+                          - generic [ref=e3495]: 인 경우
+              - generic [ref=e3496]:
+                - generic [ref=e3497]: g(y) =
+                - generic [ref=e3499]:
+                  - generic [ref=e3500]: "{"
+                  - generic [ref=e3502]:
+                    - generic [ref=e3506]:
+                      - generic [ref=e3507]: x,
+                      - generic [ref=e3508]:
+                        - generic [ref=e3509]:
+                          - text: x
+                          - generic [ref=e3514]: "0"
+                        - text: ","
+                    - generic [ref=e3524]:
+                      - generic [ref=e3525]:
+                        - text: y = f(x) ∈ f(X)
+                        - generic [ref=e3526]: 인 경우
+                      - generic [ref=e3527]:
+                        - text: "y"
+                        - generic [ref=e3528]:
+                          - generic [ref=e3529]: ∈
+                          - generic [ref=e3531]: /
+                        - text: f(X)
+                        - generic [ref=e3532]: 인 경우
+            - paragraph [ref=e3536]:
+              - text: 로 정의하자. 그러면 임의의
+              - generic [ref=e3537]:
+                - math [ref=e3539]:
+                  - generic [ref=e3541]:
+                    - generic [ref=e3542]: x
+                    - generic [ref=e3543]: ∈
+                    - generic [ref=e3544]: X
+                - generic [ref=e3545]:
+                  - generic [ref=e3546]: x ∈
+                  - generic [ref=e3547]: X
+              - text: 에 대하여
+              - generic [ref=e3548]:
+                - math [ref=e3550]:
+                  - generic [ref=e3552]:
+                    - generic [ref=e3553]: (
+                    - generic [ref=e3554]: g
+                    - generic [ref=e3555]: ∘
+                    - generic [ref=e3556]: f
+                    - generic [ref=e3557]: )
+                    - generic [ref=e3558]: (
+                    - generic [ref=e3559]: x
+                    - generic [ref=e3560]: )
+                    - generic [ref=e3561]: =
+                    - generic [ref=e3562]: g
+                    - generic [ref=e3563]: (
+                    - generic [ref=e3564]: f
+                    - generic [ref=e3565]: (
+                    - generic [ref=e3566]: x
+                    - generic [ref=e3567]: )
+                    - generic [ref=e3568]: )
+                    - generic [ref=e3569]: =
+                    - generic [ref=e3570]: x
+                - generic [ref=e3571]:
+                  - generic [ref=e3572]: (g ∘
+                  - generic [ref=e3573]: f)(x) =
+                  - generic [ref=e3574]: g(f(x)) =
+                  - generic [ref=e3575]: x
+              - text: 가 된다. 따라서
+              - generic [ref=e3576]:
+                - math [ref=e3578]:
+                  - generic [ref=e3580]:
+                    - generic [ref=e3581]: g
+                    - generic [ref=e3582]: ∘
+                    - generic [ref=e3583]: f
+                    - generic [ref=e3584]: =
+                    - generic [ref=e3585]:
+                      - generic [ref=e3586]: i
+                      - generic [ref=e3587]: X
+                - generic [ref=e3588]:
+                  - generic [ref=e3589]: g ∘
+                  - generic [ref=e3590]: f =
+                  - generic [ref=e3592]:
+                    - text: i
+                    - generic [ref=e3597]: X
+              - text: 가 성립한다.
+            - paragraph [ref=e3601]:
+              - generic [ref=e3602]:
+                - math [ref=e3604]:
+                  - generic [ref=e3606]:
+                    - generic [ref=e3607]: (
+                    - generic [ref=e3608]: ⇐
+                    - generic [ref=e3609]: )
+                - generic [ref=e3610]:
+                  - generic [ref=e3611]: (⇐
+                  - generic [ref=e3612]: )
+              - text: 임의의
+              - generic [ref=e3613]:
+                - math [ref=e3615]:
+                  - generic [ref=e3617]:
+                    - generic [ref=e3618]:
+                      - generic [ref=e3619]: x
+                      - generic [ref=e3620]: "1"
+                    - generic [ref=e3621]: ","
+                    - generic [ref=e3622]:
+                      - generic [ref=e3623]: x
+                      - generic [ref=e3624]: "2"
+                    - generic [ref=e3625]: ∈
+                    - generic [ref=e3626]: X
+                - generic [ref=e3627]:
+                  - generic [ref=e3628]:
+                    - generic [ref=e3629]:
+                      - text: x
+                      - generic [ref=e3634]: "1"
+                    - text: ","
+                    - generic [ref=e3638]:
+                      - text: x
+                      - generic [ref=e3643]: "2"
+                    - text: ∈
+                  - generic [ref=e3647]: X
+              - text: 에 대하여
+              - generic [ref=e3648]:
+                - math [ref=e3650]:
+                  - generic [ref=e3652]:
+                    - generic [ref=e3653]: f
+                    - generic [ref=e3654]: (
+                    - generic [ref=e3655]:
+                      - generic [ref=e3656]: x
+                      - generic [ref=e3657]: "1"
+                    - generic [ref=e3658]: )
+                    - generic [ref=e3659]: =
+                    - generic [ref=e3660]: f
+                    - generic [ref=e3661]: (
+                    - generic [ref=e3662]:
+                      - generic [ref=e3663]: x
+                      - generic [ref=e3664]: "2"
+                    - generic [ref=e3665]: )
+                - generic [ref=e3666]:
+                  - generic [ref=e3667]:
+                    - text: f(
+                    - generic [ref=e3668]:
+                      - text: x
+                      - generic [ref=e3673]: "1"
+                    - text: ) =
+                  - generic [ref=e3677]:
+                    - text: f(
+                    - generic [ref=e3678]:
+                      - text: x
+                      - generic [ref=e3683]: "2"
+                    - text: )
+              - text: 라고 가정하면
+            - generic [ref=e3688]:
+              - math
+            - paragraph [ref=e3689]: "\\begin{aligned}"
+            - 'generic "ParseError: KaTeX parse error: Expected ''EOF'', got ''&'' at position 5: x_1 &̲= i_X(x_1) = (g…" [ref=e3690]': x_1 &= i_X(x_1) = (g \circ f)(x_1) = g(f(x_1)) = g(f(x_2)) \\ &= (g \circ f)(x_2) = i_X(x_2) = x_2
+            - paragraph [ref=e3691]: "\\end{aligned}"
+            - generic [ref=e3693]:
+              - math
+            - paragraph [ref=e3694]:
+              - text: 이다. 따라서
+              - generic [ref=e3695]:
+                - math [ref=e3697]:
+                  - generic [ref=e3700]: f
+                - generic [ref=e3702]: f
+              - text: 는 단사함수이다.
+            - paragraph [ref=e3703]:
+              - text: (3) (1)과 (2)에 의하여
+              - generic [ref=e3704]:
+                - math [ref=e3706]:
+                  - generic [ref=e3709]: f
+                - generic [ref=e3711]: f
+              - text: 가 전단사함수일 필요충분조건은
+              - generic [ref=e3712]:
+                - math [ref=e3714]:
+                  - generic [ref=e3716]:
+                    - generic [ref=e3717]: g
+                    - generic [ref=e3718]: ∘
+                    - generic [ref=e3719]: f
+                    - generic [ref=e3720]: =
+                    - generic [ref=e3721]:
+                      - generic [ref=e3722]: i
+                      - generic [ref=e3723]: X
+                    - generic [ref=e3724]: ","
+                    - generic [ref=e3725]: f
+                    - generic [ref=e3726]: ∘
+                    - generic [ref=e3727]: g
+                    - generic [ref=e3728]: =
+                    - generic [ref=e3729]:
+                      - generic [ref=e3730]: i
+                      - generic [ref=e3731]: "Y"
+                - generic [ref=e3732]:
+                  - generic [ref=e3733]: g ∘
+                  - generic [ref=e3734]: f =
+                  - generic [ref=e3735]:
+                    - generic [ref=e3736]:
+                      - text: i
+                      - generic [ref=e3741]: X
+                    - text: ", f ∘"
+                  - generic [ref=e3745]: g =
+                  - generic [ref=e3747]:
+                    - text: i
+                    - generic [ref=e3752]: "Y"
+              - text: 를 만족하는 함수
+              - generic [ref=e3756]:
+                - math [ref=e3758]:
+                  - generic [ref=e3760]:
+                    - generic [ref=e3761]: g
+                    - generic [ref=e3762]: ":"
+                    - generic [ref=e3763]: "Y"
+                    - generic [ref=e3764]: →
+                    - generic [ref=e3765]: X
+                - generic [ref=e3766]:
+                  - generic [ref=e3767]: "g :"
+                  - generic [ref=e3768]: Y →
+                  - generic [ref=e3769]: X
+              - text: 가 존재하는 것이다. 따라서 함수
+              - generic [ref=e3770]:
+                - math [ref=e3772]:
+                  - generic [ref=e3775]: g
+                - generic [ref=e3777]: g
+              - text: 의 유일성을 증명하면 증명이 완성된다. 함수
+              - generic [ref=e3778]:
+                - math [ref=e3780]:
+                  - generic [ref=e3782]:
+                    - generic [ref=e3783]: h
+                    - generic [ref=e3784]: ":"
+                    - generic [ref=e3785]: "Y"
+                    - generic [ref=e3786]: →
+                    - generic [ref=e3787]: X
+                - generic [ref=e3788]:
+                  - generic [ref=e3789]: "h :"
+                  - generic [ref=e3790]: Y →
+                  - generic [ref=e3791]: X
+              - text: 가
+              - generic [ref=e3792]:
+                - math [ref=e3794]:
+                  - generic [ref=e3796]:
+                    - generic [ref=e3797]: f
+                    - generic [ref=e3798]: ∘
+                    - generic [ref=e3799]: h
+                    - generic [ref=e3800]: =
+                    - generic [ref=e3801]:
+                      - generic [ref=e3802]: i
+                      - generic [ref=e3803]: "Y"
+                    - generic [ref=e3804]: ","
+                    - generic [ref=e3805]: h
+                    - generic [ref=e3806]: ∘
+                    - generic [ref=e3807]: f
+                    - generic [ref=e3808]: =
+                    - generic [ref=e3809]:
+                      - generic [ref=e3810]: i
+                      - generic [ref=e3811]: X
+                - generic [ref=e3812]:
+                  - generic [ref=e3813]: f ∘
+                  - generic [ref=e3814]: h =
+                  - generic [ref=e3815]:
+                    - generic [ref=e3816]:
+                      - text: i
+                      - generic [ref=e3821]: "Y"
+                    - text: ", h ∘"
+                  - generic [ref=e3825]: f =
+                  - generic [ref=e3827]:
+                    - text: i
+                    - generic [ref=e3832]: X
+              - text: 를 만족한다고 하자. 그러면 정리 1.10에 의해
+            - generic [ref=e3837]:
+              - math
+            - paragraph [ref=e3838]: h = h \circ i_Y = h \circ (f \circ g) = (h \circ f) \circ g = i_X \circ g = g
+            - generic [ref=e3840]:
+              - math
+            - paragraph [ref=e3841]:
+              - text: 이다. 따라서 식 (1.4)를 만족하는 함수
+              - generic [ref=e3842]:
+                - math [ref=e3844]:
+                  - generic [ref=e3846]:
+                    - generic [ref=e3847]: g
+                    - generic [ref=e3848]: ":"
+                    - generic [ref=e3849]: "Y"
+                    - generic [ref=e3850]: →
+                    - generic [ref=e3851]: X
+                - generic [ref=e3852]:
+                  - generic [ref=e3853]: "g :"
+                  - generic [ref=e3854]: Y →
+                  - generic [ref=e3855]: X
+              - text: 는 유일하다.
+        - generic [ref=e3856]:
+          - generic [ref=e3857]:
+            - generic [ref=e3858]:
+              - generic [ref=e3859]: Page 18
+              - generic [ref=e3860]: 미적분학-021.jpg
+            - paragraph [ref=e3861]: book/e096b1a9-1800-486a-b57d-d9c0cfd49ff6/chapters/01-1/01-section-1/page-0018.md
+          - generic [ref=e3863]:
+            - paragraph [ref=e3864]: 일부 LaTeX 토큰이 그대로 남아 있습니다.
+            - paragraph [ref=e3865]: PAGE 18
+            - paragraph [ref=e3866]:
+              - text: 정의 1.18 함수
+              - generic [ref=e3867]:
+                - math [ref=e3869]:
+                  - generic [ref=e3871]:
+                    - generic [ref=e3872]: f
+                    - generic [ref=e3873]: ":"
+                    - generic [ref=e3874]: X
+                    - generic [ref=e3875]: →
+                    - generic [ref=e3876]: "Y"
+                - generic [ref=e3877]:
+                  - generic [ref=e3878]: "f :"
+                  - generic [ref=e3879]: X →
+                  - generic [ref=e3880]: "Y"
+              - text: 가 전단사함수일 때,
+              - generic [ref=e3881]:
+                - math [ref=e3883]:
+                  - generic [ref=e3885]:
+                    - generic [ref=e3886]: g
+                    - generic [ref=e3887]: ∘
+                    - generic [ref=e3888]: f
+                    - generic [ref=e3889]: =
+                    - generic [ref=e3890]:
+                      - generic [ref=e3891]: i
+                      - generic [ref=e3892]: X
+                - generic [ref=e3893]:
+                  - generic [ref=e3894]: g ∘
+                  - generic [ref=e3895]: f =
+                  - generic [ref=e3897]:
+                    - text: i
+                    - generic [ref=e3902]: X
+              - text: ","
+              - generic [ref=e3906]:
+                - math [ref=e3908]:
+                  - generic [ref=e3910]:
+                    - generic [ref=e3911]: f
+                    - generic [ref=e3912]: ∘
+                    - generic [ref=e3913]: g
+                    - generic [ref=e3914]: =
+                    - generic [ref=e3915]:
+                      - generic [ref=e3916]: i
+                      - generic [ref=e3917]: "Y"
+                - generic [ref=e3918]:
+                  - generic [ref=e3919]: f ∘
+                  - generic [ref=e3920]: g =
+                  - generic [ref=e3922]:
+                    - text: i
+                    - generic [ref=e3927]: "Y"
+              - text: 를 만족하는 유일한 함수
+              - generic [ref=e3931]:
+                - math [ref=e3933]:
+                  - generic [ref=e3935]:
+                    - generic [ref=e3936]: g
+                    - generic [ref=e3937]: ":"
+                    - generic [ref=e3938]: "Y"
+                    - generic [ref=e3939]: →
+                    - generic [ref=e3940]: X
+                - generic [ref=e3941]:
+                  - generic [ref=e3942]: "g :"
+                  - generic [ref=e3943]: Y →
+                  - generic [ref=e3944]: X
+              - text: 를
+              - generic [ref=e3945]:
+                - math [ref=e3947]:
+                  - generic [ref=e3950]: f
+                - generic [ref=e3952]: f
+              - text: 의 역함수(inverse function)라 하고, 이를
+              - generic [ref=e3953]:
+                - math [ref=e3955]:
+                  - generic [ref=e3957]:
+                    - generic [ref=e3958]:
+                      - generic [ref=e3959]: f
+                      - generic [ref=e3960]:
+                        - generic [ref=e3961]: −
+                        - generic [ref=e3962]: "1"
+                    - generic [ref=e3963]: ":"
+                    - generic [ref=e3964]: "Y"
+                    - generic [ref=e3965]: →
+                    - generic [ref=e3966]: X
+                - generic [ref=e3967]:
+                  - generic [ref=e3968]:
+                    - generic [ref=e3969]:
+                      - text: f
+                      - generic [ref=e3975]: −1
+                    - text: ":"
+                  - generic [ref=e3976]: Y →
+                  - generic [ref=e3977]: X
+              - text: 와 같이 나타낸다.
+            - paragraph [ref=e3978]:
+              - text: 역함수의 정의 1.18 로부터 함수
+              - generic [ref=e3979]:
+                - math [ref=e3981]:
+                  - generic [ref=e3983]:
+                    - generic [ref=e3984]: f
+                    - generic [ref=e3985]: ":"
+                    - generic [ref=e3986]: X
+                    - generic [ref=e3987]: →
+                    - generic [ref=e3988]: "Y"
+                    - generic [ref=e3989]: (
+                    - generic [ref=e3990]: X
+                    - generic [ref=e3991]: ","
+                    - generic [ref=e3992]: "Y"
+                    - generic [ref=e3993]: ⊂
+                    - generic [ref=e3994]: R
+                    - generic [ref=e3995]: )
+                - generic [ref=e3996]:
+                  - generic [ref=e3997]: "f :"
+                  - generic [ref=e3998]: X →
+                  - generic [ref=e3999]: Y(X, Y ⊂
+                  - generic [ref=e4000]: R)
+              - text: 가 전단사함수인 경우에, 함수
+              - generic [ref=e4001]:
+                - math [ref=e4003]:
+                  - generic [ref=e4006]: f
+                - generic [ref=e4008]: f
+              - text: 와
+              - generic [ref=e4009]:
+                - math [ref=e4011]:
+                  - generic [ref=e4014]:
+                    - generic [ref=e4015]: f
+                    - generic [ref=e4016]:
+                      - generic [ref=e4017]: −
+                      - generic [ref=e4018]: "1"
+                - generic [ref=e4021]:
+                  - text: f
+                  - generic [ref=e4027]: −1
+              - text: 의 그래프는 그림 1.1 에서와 같이
+              - generic [ref=e4028]:
+                - math [ref=e4030]:
+                  - generic [ref=e4032]:
+                    - generic [ref=e4033]: "y"
+                    - generic [ref=e4034]: =
+                    - generic [ref=e4035]: x
+                - generic [ref=e4036]:
+                  - generic [ref=e4037]: y =
+                  - generic [ref=e4038]: x
+              - text: 에 관하여 대칭인 관계에 있음을 알 수 있다.
+            - paragraph [ref=e4039]:
+              - text: 그림 1.1 함수
+              - generic [ref=e4040]:
+                - math [ref=e4042]:
+                  - generic [ref=e4045]: f
+                - generic [ref=e4047]: f
+              - text: 와
+              - generic [ref=e4048]:
+                - math [ref=e4050]:
+                  - generic [ref=e4053]:
+                    - generic [ref=e4054]: f
+                    - generic [ref=e4055]:
+                      - generic [ref=e4056]: −
+                      - generic [ref=e4057]: "1"
+                - generic [ref=e4060]:
+                  - text: f
+                  - generic [ref=e4066]: −1
+              - text: 의 관계
+            - paragraph [ref=e4067]:
+              - text: 정리 1.19 (1) 함수
+              - generic [ref=e4068]:
+                - math [ref=e4070]:
+                  - generic [ref=e4072]:
+                    - generic [ref=e4073]: f
+                    - generic [ref=e4074]: ":"
+                    - generic [ref=e4075]: X
+                    - generic [ref=e4076]: →
+                    - generic [ref=e4077]: "Y"
+                - generic [ref=e4078]:
+                  - generic [ref=e4079]: "f :"
+                  - generic [ref=e4080]: X →
+                  - generic [ref=e4081]: "Y"
+              - text: 가 역함수를 가질 필요충분조건은 함수
+              - generic [ref=e4082]:
+                - math [ref=e4084]:
+                  - generic [ref=e4086]:
+                    - generic [ref=e4087]: f
+                    - generic [ref=e4088]: ":"
+                    - generic [ref=e4089]: X
+                    - generic [ref=e4090]: →
+                    - generic [ref=e4091]: "Y"
+                - generic [ref=e4092]:
+                  - generic [ref=e4093]: "f :"
+                  - generic [ref=e4094]: X →
+                  - generic [ref=e4095]: "Y"
+              - text: 가 전단사함수이다. (2)
+              - generic [ref=e4096]:
+                - math [ref=e4098]:
+                  - generic [ref=e4100]:
+                    - generic [ref=e4101]: f
+                    - generic [ref=e4102]: ":"
+                    - generic [ref=e4103]: X
+                    - generic [ref=e4104]: →
+                    - generic [ref=e4105]: "Y"
+                - generic [ref=e4106]:
+                  - generic [ref=e4107]: "f :"
+                  - generic [ref=e4108]: X →
+                  - generic [ref=e4109]: "Y"
+              - text: 가 전단사함수일 때, 즉, 함수
+              - generic [ref=e4110]:
+                - math [ref=e4112]:
+                  - generic [ref=e4115]: f
+                - generic [ref=e4117]: f
+              - text: 의 역함수가 존재할 때, 모든
+              - generic [ref=e4118]:
+                - math [ref=e4120]:
+                  - generic [ref=e4122]:
+                    - generic [ref=e4123]: x
+                    - generic [ref=e4124]: ∈
+                    - generic [ref=e4125]: X
+                - generic [ref=e4126]:
+                  - generic [ref=e4127]: x ∈
+                  - generic [ref=e4128]: X
+              - text: ","
+              - generic [ref=e4129]:
+                - math [ref=e4131]:
+                  - generic [ref=e4133]:
+                    - generic [ref=e4134]: "y"
+                    - generic [ref=e4135]: ∈
+                    - generic [ref=e4136]: "Y"
+                - generic [ref=e4137]:
+                  - generic [ref=e4138]: y ∈
+                  - generic [ref=e4139]: "Y"
+              - text: 에 대하여
+              - generic [ref=e4140]:
+                - math [ref=e4142]:
+                  - generic [ref=e4144]:
+                    - generic [ref=e4145]: "y"
+                    - generic [ref=e4146]: =
+                    - generic [ref=e4147]: f
+                    - generic [ref=e4148]: (
+                    - generic [ref=e4149]: x
+                    - generic [ref=e4150]: )
+                    - generic [ref=e4151]: ⟺
+                    - generic [ref=e4152]: x
+                    - generic [ref=e4153]: =
+                    - generic [ref=e4154]:
+                      - generic [ref=e4155]: f
+                      - generic [ref=e4156]:
+                        - generic [ref=e4157]: −
+                        - generic [ref=e4158]: "1"
+                    - generic [ref=e4159]: (
+                    - generic [ref=e4160]: "y"
+                    - generic [ref=e4161]: )
+                - generic [ref=e4162]:
+                  - generic [ref=e4163]: y =
+                  - generic [ref=e4164]: f(x) ⟺
+                  - generic [ref=e4165]: x =
+                  - generic [ref=e4166]:
+                    - generic [ref=e4167]:
+                      - text: f
+                      - generic [ref=e4173]: −1
+                    - text: (y)
+              - text: 이다.
+            - paragraph [ref=e4174]:
+              - text: 증명 정의 1.18 과 정리 1.17 에 의하여 (1) 은 자명하다. (2)
+              - generic [ref=e4175]:
+                - math [ref=e4177]:
+                  - generic [ref=e4179]:
+                    - generic [ref=e4180]: (
+                    - generic [ref=e4181]: ⇒
+                    - generic [ref=e4182]: )
+                    - generic [ref=e4183]: "y"
+                    - generic [ref=e4184]: =
+                    - generic [ref=e4185]: f
+                    - generic [ref=e4186]: (
+                    - generic [ref=e4187]: x
+                    - generic [ref=e4188]: )
+                - generic [ref=e4189]:
+                  - generic [ref=e4190]: (⇒
+                  - generic [ref=e4191]: )y =
+                  - generic [ref=e4192]: f(x)
+              - text: 이면
+              - generic [ref=e4193]:
+                - math [ref=e4195]:
+                  - generic [ref=e4197]:
+                    - generic [ref=e4198]:
+                      - generic [ref=e4199]: f
+                      - generic [ref=e4200]:
+                        - generic [ref=e4201]: −
+                        - generic [ref=e4202]: "1"
+                    - generic [ref=e4203]: (
+                    - generic [ref=e4204]: "y"
+                    - generic [ref=e4205]: )
+                    - generic [ref=e4206]: =
+                    - generic [ref=e4207]:
+                      - generic [ref=e4208]: f
+                      - generic [ref=e4209]:
+                        - generic [ref=e4210]: −
+                        - generic [ref=e4211]: "1"
+                    - generic [ref=e4212]: (
+                    - generic [ref=e4213]: f
+                    - generic [ref=e4214]: (
+                    - generic [ref=e4215]: x
+                    - generic [ref=e4216]: )
+                    - generic [ref=e4217]: )
+                    - generic [ref=e4218]: =
+                    - generic [ref=e4219]: (
+                    - generic [ref=e4220]:
+                      - generic [ref=e4221]: f
+                      - generic [ref=e4222]:
+                        - generic [ref=e4223]: −
+                        - generic [ref=e4224]: "1"
+                    - generic [ref=e4225]: ∘
+                    - generic [ref=e4226]: f
+                    - generic [ref=e4227]: )
+                    - generic [ref=e4228]: (
+                    - generic [ref=e4229]: x
+                    - generic [ref=e4230]: )
+                    - generic [ref=e4231]: =
+                    - generic [ref=e4232]:
+                      - generic [ref=e4233]: i
+                      - generic [ref=e4234]: X
+                    - generic [ref=e4235]: (
+                    - generic [ref=e4236]: x
+                    - generic [ref=e4237]: )
+                    - generic [ref=e4238]: =
+                    - generic [ref=e4239]: x
+                    - generic [ref=e4240]: .
+                - generic [ref=e4241]:
+                  - generic [ref=e4242]:
+                    - generic [ref=e4243]:
+                      - text: f
+                      - generic [ref=e4249]: −1
+                    - text: (y) =
+                  - generic [ref=e4250]:
+                    - generic [ref=e4251]:
+                      - text: f
+                      - generic [ref=e4257]: −1
+                    - text: (f(x)) =
+                  - generic [ref=e4258]:
+                    - text: (
+                    - generic [ref=e4259]:
+                      - text: f
+                      - generic [ref=e4265]: −1
+                    - text: ∘
+                  - generic [ref=e4266]: f)(x) =
+                  - generic [ref=e4267]:
+                    - generic [ref=e4268]:
+                      - text: i
+                      - generic [ref=e4273]: X
+                    - text: (x) =
+                  - generic [ref=e4277]: x.
+              - generic [ref=e4278]:
+                - math [ref=e4280]:
+                  - generic [ref=e4282]:
+                    - generic [ref=e4283]: (
+                    - generic [ref=e4284]: ⇐
+                    - generic [ref=e4285]: )
+                    - generic [ref=e4286]: x
+                    - generic [ref=e4287]: =
+                    - generic [ref=e4288]:
+                      - generic [ref=e4289]: f
+                      - generic [ref=e4290]:
+                        - generic [ref=e4291]: −
+                        - generic [ref=e4292]: "1"
+                    - generic [ref=e4293]: (
+                    - generic [ref=e4294]: "y"
+                    - generic [ref=e4295]: )
+                - generic [ref=e4296]:
+                  - generic [ref=e4297]: (⇐
+                  - generic [ref=e4298]: )x =
+                  - generic [ref=e4299]:
+                    - generic [ref=e4300]:
+                      - text: f
+                      - generic [ref=e4306]: −1
+                    - text: (y)
+              - text: 이면
+              - generic [ref=e4307]:
+                - math [ref=e4309]:
+                  - generic [ref=e4311]:
+                    - generic [ref=e4312]: f
+                    - generic [ref=e4313]: (
+                    - generic [ref=e4314]: x
+                    - generic [ref=e4315]: )
+                    - generic [ref=e4316]: =
+                    - generic [ref=e4317]: f
+                    - generic [ref=e4318]: (
+                    - generic [ref=e4319]:
+                      - generic [ref=e4320]: f
+                      - generic [ref=e4321]:
+                        - generic [ref=e4322]: −
+                        - generic [ref=e4323]: "1"
+                    - generic [ref=e4324]: (
+                    - generic [ref=e4325]: "y"
+                    - generic [ref=e4326]: )
+                    - generic [ref=e4327]: )
+                    - generic [ref=e4328]: =
+                    - generic [ref=e4329]: (
+                    - generic [ref=e4330]: f
+                    - generic [ref=e4331]: ∘
+                    - generic [ref=e4332]:
+                      - generic [ref=e4333]: f
+                      - generic [ref=e4334]:
+                        - generic [ref=e4335]: −
+                        - generic [ref=e4336]: "1"
+                    - generic [ref=e4337]: )
+                    - generic [ref=e4338]: (
+                    - generic [ref=e4339]: "y"
+                    - generic [ref=e4340]: )
+                    - generic [ref=e4341]: =
+                    - generic [ref=e4342]:
+                      - generic [ref=e4343]: i
+                      - generic [ref=e4344]: "Y"
+                    - generic [ref=e4345]: (
+                    - generic [ref=e4346]: "y"
+                    - generic [ref=e4347]: )
+                    - generic [ref=e4348]: =
+                    - generic [ref=e4349]: "y"
+                    - generic [ref=e4350]: .
+                - generic [ref=e4351]:
+                  - generic [ref=e4352]: f(x) =
+                  - generic [ref=e4353]:
+                    - text: f(
+                    - generic [ref=e4354]:
+                      - text: f
+                      - generic [ref=e4360]: −1
+                    - text: (y)) =
+                  - generic [ref=e4361]: (f ∘
+                  - generic [ref=e4362]:
+                    - generic [ref=e4363]:
+                      - text: f
+                      - generic [ref=e4369]: −1
+                    - text: )(y) =
+                  - generic [ref=e4370]:
+                    - generic [ref=e4371]:
+                      - text: i
+                      - generic [ref=e4376]: "Y"
+                    - text: (y) =
+                  - generic [ref=e4380]: y.
+  - region "Notifications alt+T"
+  - alert [ref=e4381]

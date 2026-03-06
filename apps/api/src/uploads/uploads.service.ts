@@ -14,9 +14,9 @@ export class UploadsService {
   ) {}
 
   async enqueueZipUpload(userId: string, bookId: string, file: Express.Multer.File) {
-    const modelId = await this.systemService.resolveDefaultOcrModel();
+    const modelId = await this.systemService.resolveConfiguredOcrModel();
     if (!modelId) {
-      throw new BadRequestException('No VLM model is available');
+      throw new BadRequestException('No OCR default model is configured');
     }
 
     const job = await this.prisma.bookUploadJob.create({
@@ -64,9 +64,9 @@ export class UploadsService {
   }
 
   async enqueueImageUpload(userId: string, bookId: string, files: Express.Multer.File[]) {
-    const modelId = await this.systemService.resolveDefaultOcrModel();
+    const modelId = await this.systemService.resolveConfiguredOcrModel();
     if (!modelId) {
-      throw new BadRequestException('No VLM model is available');
+      throw new BadRequestException('No OCR default model is configured');
     }
 
     const sorted = [...files].sort((a, b) =>

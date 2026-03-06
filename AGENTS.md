@@ -69,6 +69,9 @@
 - `apps/web/next.config.ts` includes:
   - `transpilePackages: ['@book2md/ui']`
   - `webpackBuildWorker: false`
+- `apps/web` no longer carries a local `shadcn` devDependency.
+  - Use `npx shadcn@latest ...` when adding components.
+  - Do not reintroduce `@import "shadcn/tailwind.css"` in shared CSS; `packages/ui/styles/globals.css` is self-contained.
 
 ## Verified Frontend Pages
 - Reworked pages:
@@ -98,12 +101,17 @@
 - The Codex MCP config had been updated earlier to use the browserless endpoint, but a fresh session may be required for MCP server list refresh.
 
 ## Auth / Seed Defaults
-- Current seed defaults in `scripts/seed.ts`:
-  - admin email: `admin@example.com`
-  - admin password: `admin1234`
-- Environment overrides exist:
-  - `SEED_ADMIN_EMAIL`
-  - `SEED_ADMIN_PASSWORD`
+- `scripts/seed.ts` no longer creates a default admin account.
+- First-user bootstrap is now explicit:
+  - `GET /auth/bootstrap-status`
+  - if `bootstrapRequired === true`, the login page switches to first-admin registration mode
+  - the first successful `POST /auth/register` user is created as `ADMIN`
+  - during that first-admin registration, existing orphan books (`ownerId = null`) are reassigned to the new admin automatically
+- Login page UI behavior:
+  - no users -> `최초 관리자 생성` screen
+  - users exist -> normal login/register tabs
+- JWT validation now checks the current user row in the database.
+  - deleting users invalidates existing access tokens immediately on the next authenticated request
 
 ## OCR / LLM Request Serialization
 - Model requests are intentionally serialized globally across API and worker.
@@ -112,6 +120,25 @@
   - `apps/worker/src/model/model-request-lock.service.ts`
 - OCR, embedding, model listing/probe, and API-side LLM repair/restructure calls all route through those locks.
 - This is a deliberate throughput tradeoff to protect fragile OCR/VLM backends.
+
+## Worker Recovery / Health
+- `apps/worker` now writes a periodic worker heartbeat to `system_settings.key = 'worker_heartbeat'`.
+- API health endpoint:
+  - `GET /system/health`
+  - includes:
+    - database health
+    - BullMQ queue counts
+    - worker heartbeat freshness
+- `UploadWorkerService` now performs stale job recovery:
+  - on startup
+  - every 30 seconds
+- Recovery logic marks orphaned `PENDING`/`PROCESSING` jobs as `FAILED` when they are no longer present in BullMQ active/waiting/delayed sets and are older than the cutoff.
+- Recovery event type:
+  - `JOB_RECOVERED_STALE`
+- Recovery error codes:
+  - `WORKER_RECOVERY_STALE`
+  - `QUEUE_RECOVERY_STALE`
+- This was added because DB outages can leave jobs visually stuck in `PROCESSING` even after the worker has crashed.
 
 ## Model Discovery / Probe Behavior
 - `/system/models/openai` returns the full OpenAI-compatible model list.
@@ -156,17 +183,50 @@
 - The frontend polls `/books/:id` and uses those fields to render progress bars.
 
 ## LLM Repair Behavior
-- Markdown/LaTeX repair no longer sends full page content to the LLM.
-- It now extracts only suspicious/broken math segments and sends those segments as JSON.
-- Repair response is also JSON and patched back into the original markdown.
-- Key implementation area:
-  - `apps/api/src/books/books.service.ts`
-- Important helper concepts in that file:
-  - `extractMathRepairSegments()`
-  - `looksBrokenMathSegment()`
-  - `applyMathSegmentRepairs()`
+- Active repair path is no longer the old segment-batch repair.
+- Current active path:
+  - local `normalizeMarkdownForRepair()`
+  - KaTeX validation
+  - only validation-failed pages are sent to the LLM
+  - one LLM request handles one page at a time
+  - LLM is instructed to fix LaTeX/markdown syntax only, not rewrite content
+- The old segment extraction helpers still exist in `apps/api/src/books/books.service.ts`, but they are not the active repair path anymore.
+- Repair currently streams page output and stores per-page progress via:
+  - `LLM_REPAIR_STATUS`
+  - `LLM_REPAIR_PAGE_STATUS`
+- The repair UI reads page-level progress from:
+  - `GET /books/:id/repair-pages`
+- Repair stop is supported:
+  - `POST /books/:id/repair-markdown/stop`
+- API-side repair requests are abort-aware even while waiting on the global model lock.
+- Important current helper concepts:
   - `normalizeMarkdownForRepair()`
-- This reduces prose drift and unnecessary model token usage.
+  - `validateMarkdownMathRenderability()`
+  - `repairWholePageMarkdownWithLlm()`
+  - `callOcrModelStreaming()`
+- Recent normalization rules were added specifically for OCR breakage patterns:
+  - nested `$...$` inside display math
+  - `align` / `align*` / `gather` / `gather*` normalization
+  - prose accidentally wrapped in `$$ ... $$`
+  - split aligned blocks that leave orphan `\end{aligned}`
+  - dangling single-dollar lines around display blocks
+- When debugging repeated repair failures, inspect recent `LLM_REPAIR_PAGE_STATUS` rows first; common remaining failures have been:
+  - `Expected 'EOF', got '\\end'`
+  - `Expected 'EOF', got '&'`
+  - `display math 밖에 raw LaTeX 정렬식이 남아 있습니다.`
+
+## Job Event Safety
+- Large `streamText` payloads from repair can destabilize Prisma JSON decoding when read back through normal Prisma JSON fields.
+- `BooksService` now sanitizes job-event payload strings before insert:
+  - strips NUL/control characters
+  - drops unpaired UTF-16 surrogates
+- `BooksService` also uses safe raw SQL readers for some repair/status event reads:
+  - reads `payload::text`
+  - parses JSON in userland
+  - skips malformed rows instead of crashing the API
+- This was added after API crashes of the form:
+  - `SyntaxError ... is not valid JSON`
+  - followed by web-side `EAI_AGAIN api`
 
 ## Repair Rollback Behavior
 - Before applying a real markdown repair change, API stores a snapshot of original page texts in S3.
@@ -202,6 +262,20 @@
   - front matter pages: `book/{bookId}/front-matter/{order}-{slug}/page-0001.md`
   - front matter index: `book/{bookId}/front-matter/{order}-{slug}/index.md`
 - Chapter reader renders page-by-page when page markdown exists.
+- Worker OCR pipeline no longer uses heading-only fallback for chapter structure.
+  - It now requires an early TOC parse from the initial OCR pages.
+  - If TOC pages cannot be found or no chapter outline can be parsed from TOC, the upload job fails with `TOC_NOT_FOUND`.
+  - Worker preflights the first `<=20` OCR pages for TOC before processing the remaining pages.
+  - Body storage still uses `major/sub/page-xxxx.md`, and `index.md` is kept only as an aggregated compatibility artifact for the existing UI/search flow.
+
+## Book Ownership Notes
+- `Book.ownerId` is now nullable.
+- Reason:
+  - deleting all users should not delete books/jobs/documents.
+- Current behavior:
+  - deleting users sets existing books to orphaned ownership (`ownerId = null`)
+  - admins can still see/manage orphaned books
+  - non-admin users only see books where `ownerId === user.sub`
 
 ## Job / Queue UI Notes
 - Book detail page includes:
@@ -213,6 +287,17 @@
 - Immediate user feedback now uses `sonner` toast notifications across login, books list, book detail, and admin settings.
 - Job queue panel polls page data at a faster interval than the main book detail poll.
 - Queue images are loaded through authenticated blob fetch, not direct unauthenticated `<img src>`.
+- Resume semantics:
+  - `PAUSED` job + `restart` action now means true resume on the same `BookUploadJob`
+  - no new job row is created for paused resumes
+  - worker reuses existing completed `BookPage` rows and continues remaining pages
+- The OCR queue sheet is intentionally collapsed by default:
+  - page cards show status first
+  - image/output are opt-in expands
+  - bulk expand/collapse controls exist for image/output
+- Repair progress has its own page-level sheet and is separate from the OCR queue.
+- The current repair UI shows live streamed preview text from the active LLM page repair request.
+  - `FAILED` / `CANCELED` / `COMPLETED` / `PARTIAL_SUCCESS` restart still creates a new job row
 
 ## Frontend Styling / Layout Fixes
 - `packages/ui/styles/globals.css` must include Tailwind `@source` entries for shared UI components and the web app.
@@ -241,6 +326,24 @@
   - Reason: Prisma emitted OpenSSL detection warnings on slim without it.
 - Workspace-local `apps/*/node_modules` are no longer copied in Docker runtime images.
   - With the current `npm ci` workspace layout, only root `node_modules` is guaranteed to exist.
+- Current builder stabilization for `node:22-slim`:
+  - keep Node image version on `node:22-slim`
+  - set builder env:
+    - `PRISMA_CLI_QUERY_ENGINE_TYPE=binary`
+    - `PRISMA_CLIENT_ENGINE_TYPE=binary`
+    - `PRISMA_GENERATE_SKIP_AUTOINSTALL=1`
+  - wrap `npm run prisma:generate` in retry loops
+  - wrap `npm run build -w @book2md/api` / `@book2md/worker` in retry loops
+- This was added because Docker builder-only `SIGSEGV (exit 139)` was still happening in:
+  - `prisma generate`
+  - `tsc`
+  while local builds were succeeding.
+- After those changes, `docker compose build api worker` succeeded again without changing the image version.
+- `apps/api/Dockerfile` and `apps/worker/Dockerfile` must build app dist inside Docker.
+  - both now run:
+    - `npm run build -w @book2md/api`
+    - `npm run build -w @book2md/worker`
+  - without this, containers can run stale local `dist` output even when source files changed.
 
 ## Build / Runtime Commands Used Repeatedly
 - Frontend build:
@@ -254,6 +357,23 @@
   - `docker compose up --build -d`
 - Web-only refresh:
   - `docker compose up --build -d web`
+
+## Dependency / Warning Cleanup
+- Direct `aws-sdk` v2 usage was removed.
+  - S3 clients now use `@aws-sdk/client-s3` in:
+    - `apps/api/src/storage/s3.service.ts`
+    - `apps/worker/src/storage/s3.service.ts`
+    - `scripts/reset-external-data.ts`
+- Direct `multer@1` dependency was removed from `apps/api`.
+  - Nest still brings `multer@2` transitively via `@nestjs/platform-express`.
+- Direct `openai` dependencies were removed from `apps/api` and `apps/worker`.
+  - Current code paths use `fetch`, not the SDK.
+- `apps/web` `next` version was raised to `15.5.12` to clear known security advisories from the older `15.2.0`.
+- A clean `npm install` now yields:
+  - `found 0 vulnerabilities`
+- Useful recheck commands:
+  - `npm ls aws-sdk multer next node-domexception querystring openai shadcn --all || true`
+  - `npm audit --omit=dev --json || true`
 
 ## Cautions
 - `apps/web/node_modules` exists locally; do not assume frontend dependency state is pristine.

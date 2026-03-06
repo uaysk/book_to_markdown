@@ -8,6 +8,7 @@ const STATUS_CLASS: Record<string, string> = {
   PENDING: 'bg-zinc-500/15 text-zinc-200 hover:bg-zinc-500/15',
   PAUSED: 'bg-orange-500/15 text-orange-200 hover:bg-orange-500/15',
   PAUSE_REQUESTED: 'bg-orange-500/15 text-orange-200 hover:bg-orange-500/15',
+  HALT_REQUESTED: 'bg-orange-500/15 text-orange-200 hover:bg-orange-500/15',
   CANCELED: 'bg-zinc-500/15 text-zinc-300 hover:bg-zinc-500/15',
   CANCEL_REQUESTED: 'bg-zinc-500/15 text-zinc-300 hover:bg-zinc-500/15',
   RESTARTING: 'bg-violet-500/15 text-violet-200 hover:bg-violet-500/15',

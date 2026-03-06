@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserRole } from '@book2md/shared';
 import bcrypt from 'bcryptjs';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()
@@ -17,18 +18,43 @@ export class AuthService {
       throw new UnauthorizedException('Email already registered');
     }
 
-    const count = await this.prisma.user.count();
-    const role = count === 0 ? UserRole.ADMIN : UserRole.USER;
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await this.prisma.$transaction(
+      async (tx) => {
+        const count = await tx.user.count();
+        const role = count === 0 ? UserRole.ADMIN : UserRole.USER;
 
-    const user = await this.prisma.user.create({
-      data: {
-        email,
-        passwordHash: await bcrypt.hash(password, 10),
-        role
+        const createdUser = await tx.user.create({
+          data: {
+            email,
+            passwordHash,
+            role
+          }
+        });
+
+        if (role === UserRole.ADMIN) {
+          await tx.book.updateMany({
+            where: { ownerId: null },
+            data: { ownerId: createdUser.id }
+          });
+        }
+
+        return createdUser;
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable
       }
-    });
+    );
 
     return this.issueTokens(user.id, user.email, user.role as UserRole);
+  }
+
+  async getBootstrapStatus() {
+    const userCount = await this.prisma.user.count();
+    return {
+      bootstrapRequired: userCount === 0,
+      userCount
+    };
   }
 
   async login(email: string, password: string) {

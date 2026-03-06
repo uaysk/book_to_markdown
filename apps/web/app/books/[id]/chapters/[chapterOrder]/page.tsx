@@ -1,13 +1,13 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { getAccessToken } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
 import { MarkdownRenderer } from '@/app/components/markdown-renderer';
+import { NavButton, useSafeNavigate } from '@/app/components/nav-button';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Separator, cn } from '@book2md/ui';
 
 type Chapter = {
@@ -37,9 +37,33 @@ type ChapterDetail = {
   pages: ChapterPage[];
 };
 
+type BodyChapterGroup = {
+  majorTitle: string;
+  chapters: Array<Chapter & { subTitle: string }>;
+};
+
+function splitChapterTitle(title: string) {
+  const [majorTitle, ...rest] = title.split(' / ');
+  return {
+    majorTitle: (majorTitle ?? title).trim(),
+    subTitle: (rest.join(' / ') || majorTitle || title).trim()
+  };
+}
+
 function ChapterLink({ bookId, chapter, active }: { bookId: string; chapter: Chapter; active: boolean }) {
+  const navigate = useSafeNavigate();
+  const href = `/books/${bookId}/chapters/${chapter.chapterOrder}`;
+
+  function navigateToChapter() {
+    navigate(href);
+  }
+
   return (
-    <Link href={`/books/${bookId}/chapters/${chapter.chapterOrder}`}>
+    <button
+      type="button"
+      onClick={navigateToChapter}
+      className="block w-full text-left"
+    >
       <div
         className={cn(
           'flex items-start gap-2.5 rounded-2xl border border-white/8 px-2.5 py-2.5',
@@ -54,7 +78,7 @@ function ChapterLink({ bookId, chapter, active }: { bookId: string; chapter: Cha
           {chapter.hasContent === false ? <p className="text-[11px] text-amber-200">OCR 누락</p> : null}
         </div>
       </div>
-    </Link>
+    </button>
   );
 }
 
@@ -62,7 +86,7 @@ function ChapterNav({
   detail,
   currentChapter,
   sidebarCollapsed,
-  onToggle,
+  onToggle
 }: {
   detail: ChapterDetail;
   currentChapter: Chapter;
@@ -72,6 +96,47 @@ function ChapterNav({
   const chapters = detail.chapters ?? [];
   const frontMatterChapters = chapters.filter((chapter) => chapter.chapterType === 'FRONT_MATTER');
   const bodyChapters = chapters.filter((chapter) => chapter.chapterType !== 'FRONT_MATTER');
+  const currentMajor = splitChapterTitle(currentChapter.title).majorTitle;
+  const [expandedMajors, setExpandedMajors] = useState<Record<string, boolean>>({});
+  const bodyGroups = useMemo(
+    () =>
+      bodyChapters.reduce<BodyChapterGroup[]>((groups, chapter) => {
+        const { majorTitle, subTitle } = splitChapterTitle(chapter.title);
+        const last = groups[groups.length - 1];
+        if (last && last.majorTitle === majorTitle) {
+          last.chapters.push({ ...chapter, subTitle });
+          return groups;
+        }
+        groups.push({
+          majorTitle,
+          chapters: [{ ...chapter, subTitle }]
+        });
+        return groups;
+      }, []),
+    [bodyChapters]
+  );
+
+  useEffect(() => {
+    setExpandedMajors((prev) => {
+      const next: Record<string, boolean> = {};
+      for (const group of bodyGroups) {
+        next[group.majorTitle] = prev[group.majorTitle] ?? group.majorTitle === currentMajor;
+      }
+      const prevKeys = Object.keys(prev);
+      const nextKeys = Object.keys(next);
+      const unchanged =
+        prevKeys.length === nextKeys.length &&
+        nextKeys.every((key) => prev[key] === next[key]);
+      return unchanged ? prev : next;
+    });
+  }, [bodyGroups, currentMajor]);
+
+  function toggleMajorGroup(majorTitle: string) {
+    setExpandedMajors((prev) => ({
+      ...prev,
+      [majorTitle]: !prev[majorTitle]
+    }));
+  }
 
   return (
     <Card
@@ -110,10 +175,38 @@ function ChapterNav({
           {bodyChapters.length > 0 ? (
             <div className="space-y-2.5">
               <p className="text-xs font-medium uppercase tracking-[0.22em] text-muted-foreground">Body</p>
-              <div className="space-y-1.5">
-                {bodyChapters.map((chapter) => (
-                  <ChapterLink key={chapter.id} bookId={detail.id} chapter={chapter} active={chapter.chapterOrder === currentChapter.chapterOrder} />
-                ))}
+              <div className="space-y-3">
+                {bodyGroups.map((group) => {
+                  const expanded = expandedMajors[group.majorTitle] ?? group.majorTitle === currentMajor;
+                  return (
+                    <div key={group.majorTitle} className="rounded-2xl border border-white/8 bg-white/4 px-3 py-3">
+                      <button
+                        type="button"
+                        onClick={() => toggleMajorGroup(group.majorTitle)}
+                        aria-expanded={expanded}
+                        className="flex w-full items-center justify-between gap-3 text-left"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-foreground">{group.majorTitle}</p>
+                          <p className="text-[11px] text-muted-foreground">{group.chapters.length}개 소단원</p>
+                        </div>
+                        <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground', expanded ? '' : '-rotate-90')} />
+                      </button>
+                      {expanded ? (
+                        <div className="mt-3 space-y-1.5">
+                          {group.chapters.map((chapter) => (
+                            <ChapterLink
+                              key={chapter.id}
+                              bookId={detail.id}
+                              chapter={{ ...chapter, title: chapter.subTitle }}
+                              active={chapter.chapterOrder === currentChapter.chapterOrder}
+                            />
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ) : null}
@@ -202,24 +295,18 @@ export default function ChapterReaderPage() {
                     }
                     actions={
                       <>
-                        <Button asChild variant="secondary">
-                          <Link href={`/books/${detail.id}`}>목차로</Link>
-                        </Button>
+                        <NavButton href={`/books/${detail.id}`} variant="secondary">목차로</NavButton>
                         {prevChapter ? (
-                          <Button asChild variant="secondary">
-                            <Link href={`/books/${detail.id}/chapters/${prevChapter.chapterOrder}`}>
-                              <ChevronLeft className="mr-2 size-4" />
-                              이전 챕터
-                            </Link>
-                          </Button>
+                          <NavButton href={`/books/${detail.id}/chapters/${prevChapter.chapterOrder}`} variant="secondary">
+                            <ChevronLeft className="mr-2 size-4" />
+                            이전 챕터
+                          </NavButton>
                         ) : null}
                         {nextChapter ? (
-                          <Button asChild>
-                            <Link href={`/books/${detail.id}/chapters/${nextChapter.chapterOrder}`}>
-                              다음 챕터
-                              <ChevronRight className="ml-2 size-4" />
-                            </Link>
-                          </Button>
+                          <NavButton href={`/books/${detail.id}/chapters/${nextChapter.chapterOrder}`}>
+                            다음 챕터
+                            <ChevronRight className="ml-2 size-4" />
+                          </NavButton>
                         ) : null}
                       </>
                     }
@@ -286,24 +373,18 @@ export default function ChapterReaderPage() {
                 }
                 actions={
                   <>
-                    <Button asChild variant="secondary">
-                      <Link href={`/books/${detail.id}`}>목차로</Link>
-                    </Button>
+                    <NavButton href={`/books/${detail.id}`} variant="secondary">목차로</NavButton>
                     {prevChapter ? (
-                      <Button asChild variant="secondary">
-                        <Link href={`/books/${detail.id}/chapters/${prevChapter.chapterOrder}`}>
-                          <ChevronLeft className="mr-2 size-4" />
-                          이전 챕터
-                        </Link>
-                      </Button>
+                      <NavButton href={`/books/${detail.id}/chapters/${prevChapter.chapterOrder}`} variant="secondary">
+                        <ChevronLeft className="mr-2 size-4" />
+                        이전 챕터
+                      </NavButton>
                     ) : null}
                     {nextChapter ? (
-                      <Button asChild>
-                        <Link href={`/books/${detail.id}/chapters/${nextChapter.chapterOrder}`}>
-                          다음 챕터
-                          <ChevronRight className="ml-2 size-4" />
-                        </Link>
-                      </Button>
+                      <NavButton href={`/books/${detail.id}/chapters/${nextChapter.chapterOrder}`}>
+                        다음 챕터
+                        <ChevronRight className="ml-2 size-4" />
+                      </NavButton>
                     ) : null}
                   </>
                 }

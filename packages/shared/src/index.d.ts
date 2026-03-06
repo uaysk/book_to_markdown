@@ -17,7 +17,9 @@ export declare enum ErrorCode {
 }
 export interface SystemSettingsResponse {
     ocrDefaultModel: string | null;
+    llmDefaultModel: string | null;
     embeddingModel: string;
+    modelRequestConcurrency: number;
 }
 export interface VlmModel {
     id: string;

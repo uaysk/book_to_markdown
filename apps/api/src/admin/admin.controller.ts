@@ -1,6 +1,6 @@
 import { Body, Controller, Post, Put, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsInt, IsString, Max, Min } from 'class-validator';
 import { UserRole } from '@book2md/shared';
 import { JwtAuthGuard } from '../common/jwt-auth.guard';
 import { Roles } from '../common/roles.decorator';
@@ -15,6 +15,18 @@ class UpdateOcrModelDto {
 class UpdateEmbeddingModelDto {
   @IsString()
   modelId!: string;
+}
+
+class UpdateLlmModelDto {
+  @IsString()
+  modelId!: string;
+}
+
+class UpdateModelRequestConcurrencyDto {
+  @IsInt()
+  @Min(1)
+  @Max(32)
+  value!: number;
 }
 
 @ApiTags('admin')
@@ -37,6 +49,24 @@ export class AdminController {
     @Req() req: { user: { sub: string } }
   ) {
     return this.systemService.setEmbeddingModel(dto.modelId, req.user.sub);
+  }
+
+  @Put('system/settings/llm-model')
+  @Roles(UserRole.ADMIN)
+  async updateLlmModel(
+    @Body() dto: UpdateLlmModelDto,
+    @Req() req: { user: { sub: string } }
+  ) {
+    return this.systemService.setDefaultLlmModel(dto.modelId, req.user.sub);
+  }
+
+  @Put('system/settings/model-request-concurrency')
+  @Roles(UserRole.ADMIN)
+  async updateModelRequestConcurrency(
+    @Body() dto: UpdateModelRequestConcurrencyDto,
+    @Req() req: { user: { sub: string } }
+  ) {
+    return this.systemService.setModelRequestConcurrency(dto.value, req.user.sub);
   }
 
   @Post('system/models/probe-vlm')
