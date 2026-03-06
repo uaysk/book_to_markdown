@@ -15,23 +15,23 @@ import {
   Trash2,
   WandSparkles,
   RotateCcw,
-  PanelBottomOpen,
-  PanelBottomClose
+  PanelBottomOpen
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiFetch, apiFetchBlob, apiUpload } from '@/lib/api';
 import { getAccessToken } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
+import { ConfirmDialog } from '@/app/components/confirm-dialog';
 import { MarkdownRenderer } from '@/app/components/markdown-renderer';
 import { ProgressRow } from '@/app/components/progress-row';
 import { StatusBadge } from '@/app/components/status-badge';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Separator } from '@/components/ui/separator';
-import { cn } from '@/lib/utils';
+import { Badge } from '@book2md/ui/components/ui/badge';
+import { Button } from '@book2md/ui/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
+import { Input } from '@book2md/ui/components/ui/input';
+import { ScrollArea } from '@book2md/ui/components/ui/scroll-area';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@book2md/ui/components/ui/sheet';
+import { Tabs, TabsList, TabsTrigger } from '@book2md/ui/components/ui/tabs';
 
 type Chapter = {
   id: string;
@@ -94,6 +94,16 @@ type UploadProgressState = {
   loaded: number;
   total: number;
   fileCount: number;
+};
+
+type JobAction = 'pause' | 'cancel' | 'restart' | 'delete';
+
+type ConfirmState = {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  confirmVariant?: 'default' | 'secondary' | 'destructive' | 'outline';
+  action: () => Promise<void>;
 };
 
 function QueueImage({ path, alt }: { path: string; alt: string }) {
@@ -168,10 +178,12 @@ export default function BookDetailPage() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [deleting, setDeleting] = useState(false);
   const [jobActionLoading, setJobActionLoading] = useState<string | null>(null);
-  const [expandedQueueJobs, setExpandedQueueJobs] = useState<Record<string, boolean>>({});
+  const [activeQueueJobId, setActiveQueueJobId] = useState<string | null>(null);
   const [pagesByJob, setPagesByJob] = useState<Record<string, JobPage[]>>({});
   const [optimisticJobStatus, setOptimisticJobStatus] = useState<Record<string, string>>({});
   const [jobFeedback, setJobFeedback] = useState<Record<string, string>>({});
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
+  const [confirmPending, setConfirmPending] = useState(false);
   const [zipUpload, setZipUpload] = useState<UploadProgressState>({ active: false, label: 'ZIP 업로드', percent: 0, loaded: 0, total: 0, fileCount: 0 });
   const [restructureLoading, setRestructureLoading] = useState(false);
   const [restructureMessage, setRestructureMessage] = useState<string | null>(null);
@@ -186,6 +198,7 @@ export default function BookDetailPage() {
   const frontMatterChapters = chapters.filter((chapter) => chapter.chapterType === 'FRONT_MATTER');
   const bodyChapters = chapters.filter((chapter) => chapter.chapterType !== 'FRONT_MATTER');
   const firstChapter = bodyChapters[0] ?? frontMatterChapters[0] ?? null;
+  const activeQueueJob = (book?.uploadJobs ?? []).find((job) => job.id === activeQueueJobId) ?? null;
   const repairTask = book?.llmTasks?.repair ?? null;
   const restructureTask = book?.llmTasks?.restructure ?? null;
   const restoreTask = book?.llmTasks?.restore ?? null;
@@ -209,21 +222,14 @@ export default function BookDetailPage() {
     const token = getAccessToken();
     if (!token) return;
 
-    const openedJobIds = Object.entries(expandedQueueJobs)
-      .filter(([, opened]) => opened)
-      .map(([jobId]) => jobId);
-    if (openedJobIds.length === 0) return;
+    if (!activeQueueJobId) return;
 
-    openedJobIds.forEach((jobId) => {
-      void loadJobPages(token, jobId);
-    });
+    void loadJobPages(token, activeQueueJobId);
     const timer = setInterval(() => {
-      openedJobIds.forEach((jobId) => {
-        void loadJobPages(token, jobId);
-      });
+      void loadJobPages(token, activeQueueJobId);
     }, 800);
     return () => clearInterval(timer);
-  }, [expandedQueueJobs]);
+  }, [activeQueueJobId]);
 
   const activeUpload = zipUpload.active ? zipUpload : imageUpload.active ? imageUpload : null;
   const latestJobPercent = useMemo(() => {
@@ -238,10 +244,33 @@ export default function BookDetailPage() {
     return Math.max(0, Math.min(100, Math.round((task.processed / task.total) * 100)));
   }
 
+  function showError(message: string) {
+    setError(message);
+    toast.error(message);
+  }
+
+  function requestConfirmation(state: ConfirmState) {
+    setConfirmState(state);
+  }
+
+  async function handleConfirm() {
+    if (!confirmState || confirmPending) return;
+    setConfirmPending(true);
+    try {
+      await confirmState.action();
+      setConfirmState(null);
+    } finally {
+      setConfirmPending(false);
+    }
+  }
+
   async function loadBook(token: string) {
     try {
       const data = await apiFetch<Book>(`/books/${id}`, token);
       setBook(data);
+      if (activeQueueJobId && !(data.uploadJobs ?? []).some((job) => job.id === activeQueueJobId)) {
+        setActiveQueueJobId(null);
+      }
       setOptimisticJobStatus((prev) => {
         const next = { ...prev };
         for (const job of data.uploadJobs ?? []) {
@@ -287,8 +316,9 @@ export default function BookDetailPage() {
       setZipFile(null);
       setZipUpload((prev) => ({ ...prev, active: false, percent: 100 }));
       await loadBook(token);
+      toast.success('ZIP 업로드 완료');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'ZIP 업로드 실패');
+      showError(err instanceof Error ? err.message : 'ZIP 업로드 실패');
       setZipUpload((prev) => ({ ...prev, active: false }));
     }
   }
@@ -309,8 +339,9 @@ export default function BookDetailPage() {
       setImageFiles([]);
       setImageUpload((prev) => ({ ...prev, active: false, percent: 100 }));
       await loadBook(token);
+      toast.success(`${imageFiles.length}개 이미지 업로드 완료`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : '이미지 업로드 실패');
+      showError(err instanceof Error ? err.message : '이미지 업로드 실패');
       setImageUpload((prev) => ({ ...prev, active: false }));
     }
   }
@@ -319,8 +350,13 @@ export default function BookDetailPage() {
     const token = getAccessToken();
     if (!token || !query.trim()) return;
 
-    const data = await apiFetch<SearchResult[]>(`/books/${id}/search?query=${encodeURIComponent(query)}&mode=${searchMode}`, token);
-    setResults(data);
+    try {
+      const data = await apiFetch<SearchResult[]>(`/books/${id}/search?query=${encodeURIComponent(query)}&mode=${searchMode}`, token);
+      setResults(data);
+      toast.success(`${data.length}개 결과`);
+    } catch (err) {
+      showError(err instanceof Error ? err.message : '검색 실패');
+    }
   }
 
   async function runStructureRebuild() {
@@ -332,9 +368,13 @@ export default function BookDetailPage() {
     try {
       const result = await apiFetch<{ accepted: boolean; modelId: string; task?: LlmTask }>(`/books/${id}/restructure`, token, { method: 'POST' });
       await loadBook(token);
-      setRestructureMessage(result.task?.message ?? `LLM 구조 정리를 시작했습니다. 모델 ${result.modelId}`);
+      const message = result.task?.message ?? `LLM 구조 정리를 시작했습니다. 모델 ${result.modelId}`;
+      setRestructureMessage(message);
+      toast.success(message);
     } catch (err) {
-      setRestructureMessage(err instanceof Error ? err.message : 'LLM 구조 정리 실패');
+      const message = err instanceof Error ? err.message : 'LLM 구조 정리 실패';
+      setRestructureMessage(message);
+      toast.error(message);
     } finally {
       setRestructureLoading(false);
     }
@@ -349,9 +389,13 @@ export default function BookDetailPage() {
     try {
       const result = await apiFetch<{ accepted: boolean; modelId: string; task?: LlmTask }>(`/books/${id}/repair-markdown`, token, { method: 'POST' });
       await loadBook(token);
-      setRepairMessage(result.task?.message ?? `LLM 수식/Markdown 복구를 시작했습니다. 모델 ${result.modelId}`);
+      const message = result.task?.message ?? `LLM 수식/Markdown 복구를 시작했습니다. 모델 ${result.modelId}`;
+      setRepairMessage(message);
+      toast.success(message);
     } catch (err) {
-      setRepairMessage(err instanceof Error ? err.message : 'LLM 수식/Markdown 복구 실패');
+      const message = err instanceof Error ? err.message : 'LLM 수식/Markdown 복구 실패';
+      setRepairMessage(message);
+      toast.error(message);
     } finally {
       setRepairLoading(false);
     }
@@ -360,16 +404,19 @@ export default function BookDetailPage() {
   async function restoreMarkdownRepair() {
     const token = getAccessToken();
     if (!token || !book?.repairRollbackAvailable) return;
-    if (!window.confirm('가장 최근의 LLM 수식/Markdown 복구 이전 상태로 되돌릴까요?')) return;
 
     setRestoreLoading(true);
     setRestoreMessage(null);
     try {
       const result = await apiFetch<{ accepted: boolean; task?: LlmTask }>(`/books/${id}/restore-markdown-repair`, token, { method: 'POST' });
       await loadBook(token);
-      setRestoreMessage(result.task?.message ?? '복원 작업을 시작했습니다.');
+      const message = result.task?.message ?? '복원 작업을 시작했습니다.';
+      setRestoreMessage(message);
+      toast.success(message);
     } catch (err) {
-      setRestoreMessage(err instanceof Error ? err.message : '복원 실패');
+      const message = err instanceof Error ? err.message : '복원 실패';
+      setRestoreMessage(message);
+      toast.error(message);
     } finally {
       setRestoreLoading(false);
     }
@@ -378,31 +425,21 @@ export default function BookDetailPage() {
   async function removeBook() {
     const token = getAccessToken();
     if (!token || !book || deleting) return;
-    if (!window.confirm(`'${book.title}' 책을 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return;
 
     setDeleting(true);
     try {
       await apiFetch<{ deleted: boolean; id: string }>(`/books/${book.id}`, token, { method: 'DELETE' });
+      toast.success(`'${book.title}' 책 삭제 완료`);
       router.push('/books');
     } catch (err) {
-      setError(err instanceof Error ? err.message : '책 삭제 실패');
+      showError(err instanceof Error ? err.message : '책 삭제 실패');
       setDeleting(false);
     }
   }
 
-  async function runJobAction(jobId: string, action: 'pause' | 'cancel' | 'restart' | 'delete') {
+  async function runJobAction(jobId: string, action: JobAction) {
     const token = getAccessToken();
     if (!token || !book) return;
-
-    const needConfirm =
-      action === 'delete'
-        ? '이 작업을 삭제할까요? 연결된 이미지/Markdown 산출물도 함께 삭제됩니다.'
-        : action === 'cancel'
-          ? '이 작업을 취소할까요?'
-          : action === 'restart'
-            ? '이 작업을 재시작할까요?'
-            : '이 작업을 일시정지할까요?';
-    if (!window.confirm(needConfirm)) return;
 
     const previousStatus = optimisticJobStatus[jobId];
     const nextStatus = action === 'pause' ? 'PAUSE_REQUESTED' : action === 'cancel' ? 'CANCEL_REQUESTED' : action === 'restart' ? 'RESTARTING' : 'DELETING';
@@ -425,7 +462,9 @@ export default function BookDetailPage() {
           delete next[jobId];
           return next;
         });
-        setExpandedQueueJobs((prev) => ({ ...prev, [jobId]: false }));
+        if (activeQueueJobId === jobId) {
+          setActiveQueueJobId(null);
+        }
         setOptimisticJobStatus((prev) => {
           const next = { ...prev };
           delete next[jobId];
@@ -438,12 +477,21 @@ export default function BookDetailPage() {
         });
       } else {
         await loadBook(token);
-        if (expandedQueueJobs[jobId]) {
+        if (activeQueueJobId === jobId) {
           await loadJobPages(token, jobId);
         }
       }
+      toast.success(
+        action === 'pause'
+          ? '일시정지 요청을 전송했습니다.'
+          : action === 'cancel'
+            ? '취소 요청을 전송했습니다.'
+            : action === 'restart'
+              ? '재시작 요청을 전송했습니다.'
+              : '작업 삭제를 시작했습니다.'
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : `작업 ${action} 실패`);
+      showError(err instanceof Error ? err.message : `작업 ${action} 실패`);
       setOptimisticJobStatus((prev) => {
         const next = { ...prev };
         if (previousStatus) next[jobId] = previousStatus;
@@ -463,8 +511,8 @@ export default function BookDetailPage() {
   function toggleQueue(jobId: string) {
     const token = getAccessToken();
     if (!token) return;
-    const nextOpened = !expandedQueueJobs[jobId];
-    setExpandedQueueJobs((prev) => ({ ...prev, [jobId]: nextOpened }));
+    const nextOpened = activeQueueJobId !== jobId;
+    setActiveQueueJobId(nextOpened ? jobId : null);
     if (nextOpened) void loadJobPages(token, jobId);
   }
 
@@ -493,7 +541,19 @@ export default function BookDetailPage() {
                 <Button asChild variant="secondary">
                   <Link href="/books">목록으로</Link>
                 </Button>
-                <Button variant="destructive" onClick={removeBook} disabled={deleting}>
+                <Button
+                  variant="destructive"
+                  onClick={() =>
+                    requestConfirmation({
+                      title: '책 삭제',
+                      description: `'${book.title}' 책을 삭제할까요? 이 작업은 되돌릴 수 없습니다.`,
+                      confirmLabel: '삭제',
+                      confirmVariant: 'destructive',
+                      action: removeBook
+                    })
+                  }
+                  disabled={deleting}
+                >
                   <Trash2 className="mr-2 size-4" />
                   {deleting ? '삭제 중...' : '책 삭제'}
                 </Button>
@@ -616,7 +676,19 @@ export default function BookDetailPage() {
                   <WandSparkles className="mr-2 size-4" />
                   {repairLoading || repairTask?.state === 'RUNNING' ? 'LLM 수식 복구 중...' : 'LLM 수식/Markdown 복구 실행'}
                 </Button>
-                <Button variant="secondary" onClick={restoreMarkdownRepair} disabled={restoreLoading || anyLlmTaskRunning || !book.repairRollbackAvailable}>
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    requestConfirmation({
+                      title: '복구 롤백',
+                      description: '가장 최근의 LLM 수식/Markdown 복구 이전 상태로 되돌릴까요?',
+                      confirmLabel: '되돌리기',
+                      confirmVariant: 'outline',
+                      action: restoreMarkdownRepair
+                    })
+                  }
+                  disabled={restoreLoading || anyLlmTaskRunning || !book.repairRollbackAvailable}
+                >
                   <RotateCcw className="mr-2 size-4" />
                   {restoreLoading || restoreTask?.state === 'RUNNING' ? '복원 중...' : 'LaTeX 복구 이전으로 되돌리기'}
                 </Button>
@@ -697,21 +769,72 @@ export default function BookDetailPage() {
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Button variant="secondary" size="sm" disabled={isBusy || !['PENDING', 'PROCESSING'].includes(effectiveStatus)} onClick={() => runJobAction(job.id, 'pause')}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={isBusy || !['PENDING', 'PROCESSING'].includes(effectiveStatus)}
+                        onClick={() =>
+                          requestConfirmation({
+                            title: '작업 일시정지',
+                            description: '이 작업을 일시정지할까요?',
+                            confirmLabel: '일시정지',
+                            confirmVariant: 'outline',
+                            action: () => runJobAction(job.id, 'pause')
+                          })
+                        }
+                      >
                         <Pause className="mr-2 size-4" />일시정지
                       </Button>
-                      <Button variant="secondary" size="sm" disabled={isBusy || ['COMPLETED', 'PARTIAL_SUCCESS', 'CANCELED', 'CANCEL_REQUESTED'].includes(effectiveStatus)} onClick={() => runJobAction(job.id, 'cancel')}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={isBusy || ['COMPLETED', 'PARTIAL_SUCCESS', 'CANCELED', 'CANCEL_REQUESTED'].includes(effectiveStatus)}
+                        onClick={() =>
+                          requestConfirmation({
+                            title: '작업 취소',
+                            description: '이 작업을 취소할까요?',
+                            confirmLabel: '취소',
+                            confirmVariant: 'destructive',
+                            action: () => runJobAction(job.id, 'cancel')
+                          })
+                        }
+                      >
                         <SquareX className="mr-2 size-4" />취소
                       </Button>
-                      <Button variant="secondary" size="sm" disabled={isBusy || ['PENDING', 'PROCESSING', 'PAUSE_REQUESTED', 'CANCEL_REQUESTED'].includes(effectiveStatus)} onClick={() => runJobAction(job.id, 'restart')}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={isBusy || ['PENDING', 'PROCESSING', 'PAUSE_REQUESTED', 'CANCEL_REQUESTED'].includes(effectiveStatus)}
+                        onClick={() =>
+                          requestConfirmation({
+                            title: '작업 재시작',
+                            description: '이 작업을 재시작할까요?',
+                            confirmLabel: '재시작',
+                            action: () => runJobAction(job.id, 'restart')
+                          })
+                        }
+                      >
                         <Play className="mr-2 size-4" />재시작
                       </Button>
-                      <Button variant="secondary" size="sm" disabled={isBusy || ['PROCESSING', 'PAUSE_REQUESTED', 'CANCEL_REQUESTED', 'DELETING'].includes(effectiveStatus)} onClick={() => runJobAction(job.id, 'delete')}>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={isBusy || ['PROCESSING', 'PAUSE_REQUESTED', 'CANCEL_REQUESTED', 'DELETING'].includes(effectiveStatus)}
+                        onClick={() =>
+                          requestConfirmation({
+                            title: '작업 삭제',
+                            description: '이 작업을 삭제할까요? 연결된 이미지/Markdown 산출물도 함께 삭제됩니다.',
+                            confirmLabel: '작업 삭제',
+                            confirmVariant: 'destructive',
+                            action: () => runJobAction(job.id, 'delete')
+                          })
+                        }
+                      >
                         <Trash2 className="mr-2 size-4" />삭제
                       </Button>
-                      <Button variant="secondary" size="sm" onClick={() => toggleQueue(job.id)} disabled={isBusy}>
-                        {expandedQueueJobs[job.id] ? <PanelBottomClose className="mr-2 size-4" /> : <PanelBottomOpen className="mr-2 size-4" />}
-                        {expandedQueueJobs[job.id] ? '실시간 OCR 큐 접기' : '실시간 OCR 큐 펼치기'}
+                      <Button variant="outline" size="sm" onClick={() => toggleQueue(job.id)} disabled={isBusy}>
+                        <PanelBottomOpen className="mr-2 size-4" />
+                        {activeQueueJobId === job.id ? '실시간 OCR 큐 닫기' : '실시간 OCR 큐 열기'}
                       </Button>
                     </div>
                   </div>
@@ -722,54 +845,80 @@ export default function BookDetailPage() {
                     {job.finishedAt ? ` / 종료: ${new Date(job.finishedAt).toLocaleString()}` : ''}
                   </p>
                 </CardHeader>
-                {expandedQueueJobs[job.id] ? (
-                  <CardContent className="space-y-4 pt-0">
-                    <Separator className="bg-white/8" />
-                    <ScrollArea className="h-[760px] pr-4">
-                      <div className="space-y-4">
-                        {(pagesByJob[job.id] ?? []).map((page) => (
-                          <Card key={page.id} className="border-white/8 bg-card/80 shadow-none">
-                            <CardHeader className="space-y-2">
-                              <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <Badge variant="secondary">#{page.pageOrder}</Badge>
-                                  <StatusBadge status={page.status} />
-                                </div>
-                                <p className="text-xs text-muted-foreground">{page.sourcePath}</p>
-                              </div>
-                            </CardHeader>
-                            <CardContent className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-                              <div className="space-y-3">
-                                {page.imageKey ? (
-                                  <QueueImage path={`/books/${book.id}/jobs/${job.id}/pages/${page.pageOrder}/image`} alt={`page-${page.pageOrder}`} />
-                                ) : (
-                                  <p className="text-sm text-muted-foreground">이미지 준비 중...</p>
-                                )}
-                              </div>
-                              <div className="ocr-preview min-w-0">
-                                <MarkdownRenderer
-                                  markdown={
-                                    page.status === 'PROCESSING'
-                                      ? `${page.text?.trim() ?? ''}\n\n_실시간 스트리밍 중..._`
-                                      : page.text?.trim()
-                                        ? page.text
-                                        : 'OCR 대기 중...'
-                                  }
-                                />
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                        {(pagesByJob[job.id] ?? []).length === 0 ? <p className="text-sm text-muted-foreground">아직 페이지가 준비되지 않았습니다.</p> : null}
-                      </div>
-                    </ScrollArea>
-                  </CardContent>
-                ) : null}
               </Card>
             );
           })}
         </CardContent>
       </Card>
+      <Sheet open={!!activeQueueJobId} onOpenChange={(open) => { if (!open) setActiveQueueJobId(null); }}>
+        <SheetContent side="right" className="w-full border-white/10 bg-card/96 p-0 sm:max-w-4xl">
+          {activeQueueJob ? (
+            <>
+              <SheetHeader className="space-y-4 border-b border-white/8 px-6 py-5">
+                <SheetTitle>실시간 OCR 큐</SheetTitle>
+                <SheetDescription className="break-all">
+                  job {activeQueueJob.id} · {optimisticJobStatus[activeQueueJob.id] ?? activeQueueJob.status}
+                </SheetDescription>
+                <ProgressRow
+                  label="작업 진행률"
+                  value={activeQueueJob.totalPages > 0 ? Math.round((activeQueueJob.processedPages / activeQueueJob.totalPages) * 100) : 0}
+                  meta={`${activeQueueJob.processedPages}/${activeQueueJob.totalPages} 페이지 · 실패 ${activeQueueJob.failedPages}`}
+                />
+              </SheetHeader>
+              <ScrollArea className="h-[calc(100vh-13rem)] px-6 py-5">
+                <div className="space-y-4">
+                  {(pagesByJob[activeQueueJob.id] ?? []).map((page) => (
+                    <Card key={page.id} className="border-white/8 bg-card/80 shadow-none">
+                      <CardHeader className="space-y-2">
+                        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="secondary">#{page.pageOrder}</Badge>
+                            <StatusBadge status={page.status} />
+                          </div>
+                          <p className="text-xs text-muted-foreground">{page.sourcePath}</p>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+                        <div className="space-y-3">
+                          {page.imageKey ? (
+                            <QueueImage path={`/books/${book.id}/jobs/${activeQueueJob.id}/pages/${page.pageOrder}/image`} alt={`page-${page.pageOrder}`} />
+                          ) : (
+                            <p className="text-sm text-muted-foreground">이미지 준비 중...</p>
+                          )}
+                        </div>
+                        <div className="ocr-preview min-w-0">
+                          <MarkdownRenderer
+                            markdown={
+                              page.status === 'PROCESSING'
+                                ? `${page.text?.trim() ?? ''}\n\n_실시간 스트리밍 중..._`
+                                : page.text?.trim()
+                                  ? page.text
+                                  : 'OCR 대기 중...'
+                            }
+                          />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                  {(pagesByJob[activeQueueJob.id] ?? []).length === 0 ? <p className="text-sm text-muted-foreground">아직 페이지가 준비되지 않았습니다.</p> : null}
+                </div>
+              </ScrollArea>
+            </>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+      <ConfirmDialog
+        open={!!confirmState}
+        onOpenChange={(open) => {
+          if (!open && !confirmPending) setConfirmState(null);
+        }}
+        title={confirmState?.title ?? ''}
+        description={confirmState?.description ?? ''}
+        confirmLabel={confirmState?.confirmLabel ?? '확인'}
+        confirmVariant={confirmState?.confirmVariant}
+        pending={confirmPending}
+        onConfirm={handleConfirm}
+      />
     </AppShell>
   );
 }

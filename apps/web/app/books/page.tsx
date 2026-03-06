@@ -4,15 +4,17 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut, Plus, Settings2, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api';
 import { clearSession, getAccessToken, getUser } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
+import { ConfirmDialog } from '@/app/components/confirm-dialog';
 import { ProgressRow } from '@/app/components/progress-row';
 import { StatusBadge } from '@/app/components/status-badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@book2md/ui/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
+import { Input } from '@book2md/ui/components/ui/input';
+import { Badge } from '@book2md/ui/components/ui/badge';
 
 
 type Book = {
@@ -36,6 +38,9 @@ export default function BooksPage() {
   const [title, setTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [deletingBookId, setDeletingBookId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Book | null>(null);
 
   useEffect(() => {
     const token = getAccessToken();
@@ -53,7 +58,8 @@ export default function BooksPage() {
 
   async function createBook() {
     const token = getAccessToken();
-    if (!token || !title.trim()) return;
+    if (!token || !title.trim() || creating) return;
+    setCreating(true);
     try {
       const book = await apiFetch<Book>('/books', token, {
         method: 'POST',
@@ -61,21 +67,32 @@ export default function BooksPage() {
       });
       setBooks((prev) => [{ ...book, uploadJobs: book.uploadJobs ?? [] }, ...prev]);
       setTitle('');
+      toast.success(`'${book.title}' 책 생성 완료`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : '책 생성 실패');
+      const message = err instanceof Error ? err.message : '책 생성 실패';
+      setError(message);
+      toast.error(message);
+    } finally {
+      setCreating(false);
     }
   }
 
-  async function deleteBook(id: string, title: string) {
+  async function deleteBook() {
     const token = getAccessToken();
-    if (!token) return;
-    if (!window.confirm(`'${title}' 책을 삭제할까요? 이 작업은 되돌릴 수 없습니다.`)) return;
+    if (!token || !deleteTarget || deletingBookId) return;
+    setDeletingBookId(deleteTarget.id);
 
     try {
-      await apiFetch<{ deleted: boolean; id: string }>(`/books/${id}`, token, { method: 'DELETE' });
-      setBooks((prev) => prev.filter((book) => book.id !== id));
+      await apiFetch<{ deleted: boolean; id: string }>(`/books/${deleteTarget.id}`, token, { method: 'DELETE' });
+      setBooks((prev) => prev.filter((book) => book.id !== deleteTarget.id));
+      toast.success(`'${deleteTarget.title}' 책 삭제 완료`);
+      setDeleteTarget(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : '책 삭제 실패');
+      const message = err instanceof Error ? err.message : '책 삭제 실패';
+      setError(message);
+      toast.error(message);
+    } finally {
+      setDeletingBookId(null);
     }
   }
 
@@ -120,11 +137,11 @@ export default function BooksPage() {
           <CardTitle>새 책 생성</CardTitle>
           <CardDescription>책을 생성한 뒤 상세 화면에서 ZIP 또는 이미지 업로드를 시작합니다.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3 sm:flex-row">
+          <CardContent className="flex flex-col gap-3 sm:flex-row">
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 공학수학 1" />
-          <Button onClick={createBook} type="button" className="sm:w-auto">
+          <Button onClick={createBook} type="button" className="sm:w-auto" disabled={creating || !title.trim()}>
             <Plus className="mr-2 size-4" />
-            생성
+            {creating ? '생성 중...' : '생성'}
           </Button>
         </CardContent>
       </Card>
@@ -162,15 +179,27 @@ export default function BooksPage() {
                 <Button asChild>
                   <Link href={`/books/${book.id}`}>상세 보기</Link>
                 </Button>
-                <Button variant="secondary" onClick={() => deleteBook(book.id, book.title)}>
+                <Button variant="secondary" onClick={() => setDeleteTarget(book)} disabled={deletingBookId === book.id}>
                   <Trash2 className="mr-2 size-4" />
-                  삭제
+                  {deletingBookId === book.id ? '삭제 중...' : '삭제'}
                 </Button>
               </CardContent>
             </Card>
           );
         })}
       </section>
+      <ConfirmDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !deletingBookId) setDeleteTarget(null);
+        }}
+        title="책 삭제"
+        description={deleteTarget ? `'${deleteTarget.title}' 책을 삭제할까요? 이 작업은 되돌릴 수 없습니다.` : ''}
+        confirmLabel="삭제"
+        confirmVariant="destructive"
+        pending={deletingBookId !== null}
+        onConfirm={deleteBook}
+      />
     </AppShell>
   );
 }

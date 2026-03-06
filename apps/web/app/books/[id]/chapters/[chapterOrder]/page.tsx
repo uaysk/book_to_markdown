@@ -9,12 +9,12 @@ import { getAccessToken } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
 import { MarkdownRenderer } from '@/app/components/markdown-renderer';
 import { StatusBadge } from '@/app/components/status-badge';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
-import { cn } from '@/lib/utils';
+import { Badge } from '@book2md/ui/components/ui/badge';
+import { Button } from '@book2md/ui/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
+import { ScrollArea } from '@book2md/ui/components/ui/scroll-area';
+import { Separator } from '@book2md/ui/components/ui/separator';
+import { cn } from '@book2md/ui/lib/utils';
 
 type Chapter = {
   id: string;

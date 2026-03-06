@@ -1,0 +1,228 @@
+# Project Notes
+
+## Git Recovery
+- This directory is now a git repository.
+- Current branch: `master`
+- Known recovery points:
+  - `f82ce37` `chore: snapshot current state before shadcn migration`
+  - `dd56af2` `feat(web): migrate frontend to shadcn ui`
+- Fast rollback examples:
+  - pre-shadcn state: `git checkout f82ce37`
+  - current shadcn state: `git checkout dd56af2`
+
+## Frontend Architecture
+- `apps/web` is now shadcn/ui-based.
+- Shared shadcn primitives were moved into a real workspace package:
+  - `packages/ui`
+- shadcn CLI was initialized against `apps/web`, not repo root.
+  - Root monorepo detection failed.
+  - Working initialization path was `npx shadcn@latest init -c apps/web -t next -y -d --force`.
+- If more shadcn components are needed, use:
+  - `npx shadcn@latest add <component> -c apps/web -y`
+- Current shared UI package layout:
+  - `packages/ui/components/ui/*`
+  - `packages/ui/lib/utils.ts`
+  - `packages/ui/styles/globals.css`
+- Important note:
+  - running `shadcn add` with the current alias config may incorrectly generate files under `apps/web/@book2md/ui/...`
+  - if that happens, move the generated files into `packages/ui/components/ui/*` manually
+- App-level UI helpers added in:
+  - `apps/web/app/components/app-shell.tsx`
+  - `apps/web/app/components/progress-row.tsx`
+  - `apps/web/app/components/status-badge.tsx`
+  - `apps/web/app/components/markdown-renderer.tsx`
+  - `apps/web/app/components/confirm-dialog.tsx`
+
+## Frontend Setup Details
+- `apps/web` uses Tailwind v4 + shadcn CSS variables.
+- Important config files:
+  - `apps/web/components.json`
+  - `apps/web/postcss.config.mjs`
+  - `apps/web/tsconfig.json`
+  - `apps/web/app/globals.css`
+  - `apps/web/app/layout.tsx`
+- Import alias is configured as `@/* -> apps/web/*`.
+- Shared package imports are used via:
+  - `@book2md/ui/components/ui/...`
+  - `@book2md/ui/lib/utils`
+  - `@book2md/ui/styles/globals.css`
+- `layout.tsx` forces dark theme with `<html className="dark">`.
+- Font variables were renamed to avoid colliding with shadcn theme tokens:
+  - display font: `--font-display`
+  - code font: `--font-code`
+- Legacy global `.card`, `.row`, `.secondary` style assumptions should not be reintroduced.
+  - New work should prefer shadcn components + Tailwind utility classes.
+- `apps/web/next.config.ts` includes:
+  - `transpilePackages: ['@book2md/ui']`
+  - `webpackBuildWorker: false`
+
+## Verified Frontend Pages
+- Reworked pages:
+  - `apps/web/app/login/page.tsx`
+  - `apps/web/app/books/page.tsx`
+  - `apps/web/app/books/[id]/page.tsx`
+  - `apps/web/app/books/[id]/chapters/[chapterOrder]/page.tsx`
+  - `apps/web/app/admin/settings/page.tsx`
+- Local build verified with:
+  - `npm run build -w @book2md/web`
+- Full container rebuild verified with:
+  - `docker compose up --build -d`
+- Browser-verified screenshots from the latest run:
+  - `/tmp/books-page-verified.png`
+  - `/tmp/books-delete-dialog-verified.png`
+  - `/tmp/book-detail-verified.png`
+  - `/tmp/book-detail-queue-sheet-verified.png`
+  - `/tmp/admin-settings-verified.png`
+
+## Browserless / UI Verification
+- Browserless Chrome was previously verified working.
+- Browserless CDP endpoint used successfully:
+  - `http://172.30.1.14:3002`
+- From browserless container, app should be accessed through:
+  - `http://172.30.1.1:3000`
+- Do not use `localhost:3000` from browserless container.
+- The Codex MCP config had been updated earlier to use the browserless endpoint, but a fresh session may be required for MCP server list refresh.
+
+## Auth / Seed Defaults
+- Current seed defaults in `scripts/seed.ts`:
+  - admin email: `admin@example.com`
+  - admin password: `admin1234`
+- Environment overrides exist:
+  - `SEED_ADMIN_EMAIL`
+  - `SEED_ADMIN_PASSWORD`
+
+## OCR / LLM Request Serialization
+- Model requests are intentionally serialized globally across API and worker.
+- Relevant lock services:
+  - `apps/api/src/system/model-request-lock.service.ts`
+  - `apps/worker/src/model/model-request-lock.service.ts`
+- OCR, embedding, model listing/probe, and API-side LLM repair/restructure calls all route through those locks.
+- This is a deliberate throughput tradeoff to protect fragile OCR/VLM backends.
+
+## Model Discovery / Probe Behavior
+- `/system/models/openai` returns the full OpenAI-compatible model list.
+- VLM probing is manual, not automatic.
+- Admin probe endpoint:
+  - `POST /admin/system/models/probe-vlm`
+- Admin page behavior:
+  - model list is shown first
+  - `VLM 모델` label appears only after probe results are cached
+- Default OCR model resolution is handled by `SystemService.resolveDefaultOcrModel()`.
+
+## OCR Prompt / Rendering Notes
+- OCR prompt in worker was strengthened to reduce:
+  - wrapping whole pages in code fences
+  - malformed LaTeX delimiters
+  - false heading promotion for examples/exercises/notes
+- OCR worker prompt location:
+  - `apps/worker/src/model/ocr-client.service.ts`
+- Markdown reader uses KaTeX via:
+  - `react-markdown`
+  - `remark-math`
+  - `rehype-katex`
+- Markdown renderer file:
+  - `apps/web/app/components/markdown-renderer.tsx`
+- Renderer still includes normalization for OCR oddities such as fenced markdown and bare LaTeX environments.
+
+## LLM Post-processing Features
+- Book detail page supports three separate manual actions:
+  - `LLM 수식/Markdown 복구 실행`
+  - `LaTeX 복구 이전으로 되돌리기`
+  - `LLM 구조 정리 실행`
+- These are manual by design; they do not run automatically.
+- API endpoints:
+  - `POST /books/:id/repair-markdown`
+  - `POST /books/:id/restore-markdown-repair`
+  - `POST /books/:id/restructure`
+- Book detail payload now includes:
+  - `llmTasks.repair`
+  - `llmTasks.restore`
+  - `llmTasks.restructure`
+  - `repairRollbackAvailable`
+- The frontend polls `/books/:id` and uses those fields to render progress bars.
+
+## LLM Repair Behavior
+- Markdown/LaTeX repair no longer sends full page content to the LLM.
+- It now extracts only suspicious/broken math segments and sends those segments as JSON.
+- Repair response is also JSON and patched back into the original markdown.
+- Key implementation area:
+  - `apps/api/src/books/books.service.ts`
+- Important helper concepts in that file:
+  - `extractMathRepairSegments()`
+  - `looksBrokenMathSegment()`
+  - `applyMathSegmentRepairs()`
+  - `normalizeMarkdownForRepair()`
+- This reduces prose drift and unnecessary model token usage.
+
+## Repair Rollback Behavior
+- Before applying a real markdown repair change, API stores a snapshot of original page texts in S3.
+- Snapshot event type:
+  - `MARKDOWN_REPAIR_SNAPSHOT_CREATED`
+- Restore completion event type:
+  - `MARKDOWN_RESTORE_COMPLETED`
+- LLM/restore progress events are stored as job events:
+  - `LLM_REPAIR_STATUS`
+  - `LLM_RESTORE_STATUS`
+  - `LLM_STRUCTURE_STATUS`
+- Snapshot storage path pattern:
+  - `book/{bookId}/repair-backups/{sourceJobId}/{timestamp}.json`
+- The restore button is disabled unless `repairRollbackAvailable === true`.
+- That means a prior repair must have actually produced a stored snapshot.
+
+## Structure Rebuild Behavior
+- Structure rebuild is asynchronous and progress-backed.
+- It does not automatically run markdown repair.
+- Current flow is roughly:
+  - load completed OCR pages
+  - extract draft outline with LLM
+  - resolve real start pages with LLM
+  - build structured book documents
+  - persist page/chapter/full markdown
+- This is triggered only from the manual UI button or endpoint above.
+
+## Current Storage / Chapter Model Notes
+- Chapters are stored as page-level markdown inside chapter directories.
+- Current pattern:
+  - body pages: `book/{bookId}/chapters/{major}/{sub}/page-0001.md`
+  - body chapter index: `book/{bookId}/chapters/{major}/{sub}/index.md`
+  - front matter pages: `book/{bookId}/front-matter/{order}-{slug}/page-0001.md`
+  - front matter index: `book/{bookId}/front-matter/{order}-{slug}/index.md`
+- Chapter reader renders page-by-page when page markdown exists.
+
+## Job / Queue UI Notes
+- Book detail page includes:
+  - upload progress
+  - OCR job list
+  - per-job controls: pause, cancel, restart, delete
+  - shadcn `Sheet`-based real-time OCR queue
+- Destructive and confirmable actions now use `ConfirmDialog` instead of `window.confirm`.
+- Immediate user feedback now uses `sonner` toast notifications across login, books list, book detail, and admin settings.
+- Job queue panel polls page data at a faster interval than the main book detail poll.
+- Queue images are loaded through authenticated blob fetch, not direct unauthenticated `<img src>`.
+
+## Build / Runtime Commands Used Repeatedly
+- Frontend build:
+  - `npm run build -w @book2md/web`
+- API build:
+  - `npm run build -w @book2md/api`
+- Worker build:
+  - `npm run build -w @book2md/worker`
+- Full stack container refresh:
+  - `docker compose up --build -d api worker web`
+  - `docker compose up --build -d`
+- Web-only refresh:
+  - `docker compose up --build -d web`
+
+## Cautions
+- `apps/web/node_modules` exists locally; do not assume frontend dependency state is pristine.
+- The project contains generated verification screenshots in the repo root from earlier work.
+- `docker compose up --build` also rebuilds `api` because the web image shares workspace install context.
+- Docker workspace install now requires these manifests to be copied before `npm install`:
+  - `package.json`
+  - `package-lock.json`
+  - `packages/ui/package.json`
+- Web Docker image currently uses `node:22-slim`.
+  - `node:22-alpine` caused `next build` to crash with `SIGSEGV` during static page generation.
+- API and worker runtime images now need app-local `node_modules` copied in addition to root `node_modules`.
+  - Otherwise runtime can fail with missing workspace/local deps such as `reflect-metadata` or `next`.
+- If browser snapshots appear blank on authenticated pages, first verify login state and then inspect accessibility snapshot rather than relying on plain text matching alone.

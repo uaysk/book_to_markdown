@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "rtl": false,
+  "aliases": {
+    "components": "@book2md/ui/components/ui",
+    "utils": "@book2md/ui/lib/utils",
+    "ui": "@book2md/ui/components/ui",
+    "lib": "@book2md/ui/lib",
+    "hooks": "@book2md/ui/hooks"
+  },
+  "registries": {}
+}

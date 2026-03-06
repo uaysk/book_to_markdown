@@ -3,14 +3,15 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpenText, ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api';
 import { setSession } from '@/lib/auth';
 import { AppShell } from '@/app/components/app-shell';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@book2md/ui/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
+import { Input } from '@book2md/ui/components/ui/input';
+import { Label } from '@book2md/ui/components/ui/label';
+import { Tabs, TabsList, TabsTrigger } from '@book2md/ui/components/ui/tabs';
 
 
 type AuthResponse = {
@@ -37,9 +38,12 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password })
       });
       setSession(data.accessToken, data.user);
+      toast.success(mode === 'login' ? '로그인 완료' : '회원가입 완료');
       router.push('/books');
     } catch (err) {
-      setError(err instanceof Error ? err.message : '요청 실패');
+      const message = err instanceof Error ? err.message : '요청 실패';
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }

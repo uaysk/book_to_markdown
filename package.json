@@ -6,7 +6,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @book2md/shared && npm run build -w @book2md/api && npm run build -w @book2md/worker && npm run build -w @book2md/web",
+    "build": "npm run build -w @book2md/shared && npm run build -w @book2md/ui && npm run build -w @book2md/api && npm run build -w @book2md/worker && npm run build -w @book2md/web",
     "dev": "concurrently \"npm run start:dev -w @book2md/api\" \"npm run start:dev -w @book2md/worker\" \"npm run dev -w @book2md/web\"",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",

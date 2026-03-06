@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Cpu, SearchCheck, Settings2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api';
 import { getAccessToken, getUser } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@book2md/ui/components/ui/badge';
+import { Button } from '@book2md/ui/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@book2md/ui/components/ui/select';
 
 
 type User = { role: 'USER' | 'ADMIN' };
@@ -58,23 +59,37 @@ export default function AdminSettingsPage() {
   async function save() {
     const token = getAccessToken();
     if (!token || !selectedModel) return;
-    await apiFetch<{ ocrDefaultModel: string }>('/admin/system/settings/ocr-model', token, {
-      method: 'PUT',
-      body: JSON.stringify({ modelId: selectedModel })
-    });
-    setMessage('OCR 기본 모델 저장 완료');
-    setSettings((prev) => (prev ? { ...prev, ocrDefaultModel: selectedModel } : prev));
+    try {
+      await apiFetch<{ ocrDefaultModel: string }>('/admin/system/settings/ocr-model', token, {
+        method: 'PUT',
+        body: JSON.stringify({ modelId: selectedModel })
+      });
+      setMessage('OCR 기본 모델 저장 완료');
+      setSettings((prev) => (prev ? { ...prev, ocrDefaultModel: selectedModel } : prev));
+      toast.success('OCR 기본 모델 저장 완료');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'OCR 기본 모델 저장 실패';
+      setLoadError(message);
+      toast.error(message);
+    }
   }
 
   async function saveEmbeddingModel() {
     const token = getAccessToken();
     if (!token || !selectedEmbeddingModel) return;
-    await apiFetch<{ embeddingModel: string }>('/admin/system/settings/embedding-model', token, {
-      method: 'PUT',
-      body: JSON.stringify({ modelId: selectedEmbeddingModel })
-    });
-    setSettings((prev) => (prev ? { ...prev, embeddingModel: selectedEmbeddingModel } : prev));
-    setMessage('임베딩 모델 저장 완료');
+    try {
+      await apiFetch<{ embeddingModel: string }>('/admin/system/settings/embedding-model', token, {
+        method: 'PUT',
+        body: JSON.stringify({ modelId: selectedEmbeddingModel })
+      });
+      setSettings((prev) => (prev ? { ...prev, embeddingModel: selectedEmbeddingModel } : prev));
+      setMessage('임베딩 모델 저장 완료');
+      toast.success('임베딩 모델 저장 완료');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '임베딩 모델 저장 실패';
+      setLoadError(message);
+      toast.error(message);
+    }
   }
 
   async function probeVlmModels() {
@@ -89,8 +104,10 @@ export default function AdminSettingsPage() {
       });
       await reload(token);
       setMessage(`VLM 검증 완료: ${result.vlmCount}개`);
+      toast.success(`VLM 검증 완료: ${result.vlmCount}개`);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'VLM 검증 실패');
+      toast.error(err instanceof Error ? err.message : 'VLM 검증 실패');
     } finally {
       setProbing(false);
     }

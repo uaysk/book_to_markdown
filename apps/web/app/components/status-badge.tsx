@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@book2md/ui/components/ui/badge';
 
 const STATUS_CLASS: Record<string, string> = {
   COMPLETED: 'bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/15',
