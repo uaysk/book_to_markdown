@@ -1,5 +1,7 @@
 FROM node:22-slim AS builder
 WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm install -g npm@11.11.0
 
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
@@ -10,7 +12,7 @@ COPY packages/ui/package.json packages/ui/package.json
 RUN npm install
 
 COPY . .
-RUN npm run build -w @book2md/web
+RUN i=0; until [ "$i" -ge 3 ]; do npm run build -w @book2md/web && break; i=$((i+1)); echo "retrying next build ($i/3)"; done; [ "$i" -lt 3 ]
 
 FROM node:22-slim AS runner
 WORKDIR /app

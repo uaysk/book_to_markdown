@@ -200,6 +200,24 @@
 - Job queue panel polls page data at a faster interval than the main book detail poll.
 - Queue images are loaded through authenticated blob fetch, not direct unauthenticated `<img src>`.
 
+## Frontend Styling / Layout Fixes
+- `packages/ui/styles/globals.css` must include Tailwind `@source` entries for shared UI components and the web app.
+  - Current required entries:
+    - `@source "../components";`
+    - `@source "../../apps/web/app";`
+    - `@source "../../apps/web/lib";`
+- Without those `@source` directives, shared shadcn classes from `packages/ui` may silently disappear in production builds.
+- Shared button color contrast is now reinforced in plain CSS via `[data-slot="button"][data-variant=...]` selectors.
+  - This avoids bright-background / white-text regressions on `Button asChild` links after production builds.
+- Layout clipping fix:
+  - `AppShell` uses `min-h-dvh` instead of `min-h-screen`.
+  - `html` and `body` both explicitly set vertical scrolling and hidden horizontal overflow.
+  - `body` also resets `margin: 0` and uses `min-height: 100dvh`.
+- Keep Docker base images on current Node 22 unless there is a verified blocker.
+- Current Docker stabilization detail:
+  - builder images run `npm install -g npm@11.11.0` before workspace install to avoid lockfile/segfault issues seen with the default npm in this environment.
+
+
 ## Build / Runtime Commands Used Repeatedly
 - Frontend build:
   - `npm run build -w @book2md/web`
