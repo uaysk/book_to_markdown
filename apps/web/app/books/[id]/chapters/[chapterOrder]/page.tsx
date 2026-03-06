@@ -8,12 +8,7 @@ import { apiFetch } from '@/lib/api';
 import { getAccessToken } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
 import { MarkdownRenderer } from '@/app/components/markdown-renderer';
-import { StatusBadge } from '@/app/components/status-badge';
-import { Badge } from '@book2md/ui/components/ui/badge';
-import { Button } from '@book2md/ui/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
-import { Separator } from '@book2md/ui/components/ui/separator';
-import { cn } from '@book2md/ui/lib/utils';
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Separator, cn } from '@book2md/ui';
 
 type Chapter = {
   id: string;
@@ -47,7 +42,7 @@ function ChapterLink({ bookId, chapter, active }: { bookId: string; chapter: Cha
     <Link href={`/books/${bookId}/chapters/${chapter.chapterOrder}`}>
       <div
         className={cn(
-          'flex items-start gap-2.5 rounded-2xl border border-white/8 px-2.5 py-2.5 transition-colors',
+          'flex items-start gap-2.5 rounded-2xl border border-white/8 px-2.5 py-2.5',
           active ? 'bg-white/10 text-foreground' : 'bg-white/4 text-muted-foreground hover:bg-white/7 hover:text-foreground'
         )}
       >
@@ -81,10 +76,10 @@ function ChapterNav({
   return (
     <Card
       className={cn(
-        'relative overflow-hidden border-transparent bg-white/6 backdrop-blur-xl shadow-xl shadow-black/20 transition-[width,height,opacity,transform,border-radius] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        'relative overflow-hidden border-transparent bg-white/6 backdrop-blur-xl shadow-xl shadow-black/20',
         sidebarCollapsed
-          ? 'pointer-events-none h-11 w-11 -translate-x-6 translate-y-3 scale-75 rounded-[22px] opacity-0'
-          : 'h-auto w-full translate-x-0 translate-y-0 scale-100 rounded-3xl opacity-100'
+          ? 'hidden'
+          : 'h-auto w-full rounded-3xl'
       )}
     >
       <Button
@@ -165,42 +160,37 @@ export default function ChapterReaderPage() {
   const nextChapter = currentIndex >= 0 ? chapters[currentIndex + 1] ?? null : null;
   const prevChapter = currentIndex > 0 ? chapters[currentIndex - 1] ?? null : null;
   const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+  const desktopNavLeft = 'max(2rem, calc((100vw - 80rem) / 2 + 2rem))';
+  const collapsedButtonLeft = desktopNavLeft;
 
   return (
     <AppShell>
       <div className="relative">
         <div className="hidden lg:block">
-          <div
-            className={cn(
-              'relative grid items-start gap-6 transition-[grid-template-columns] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-              sidebarCollapsed ? 'grid-cols-[0px_minmax(0,1fr)]' : 'grid-cols-[288px_minmax(0,1fr)]'
-            )}
-          >
-            <div className="relative min-h-0 overflow-visible">
-              <div className="sticky top-8 w-[288px]">
-                <ChapterNav
-                  detail={detail}
-                  currentChapter={currentChapter}
-                  sidebarCollapsed={sidebarCollapsed}
-                  onToggle={toggleSidebar}
-                />
-              </div>
+          {!sidebarCollapsed ? (
+            <div className="fixed top-8 z-20 w-[288px]" style={{ left: desktopNavLeft }}>
+              <ChapterNav
+                detail={detail}
+                currentChapter={currentChapter}
+                sidebarCollapsed={false}
+                onToggle={toggleSidebar}
+              />
             </div>
+          ) : (
+            <Button
+              variant="secondary"
+              size="icon"
+              className="fixed top-8 z-20 size-11 rounded-2xl border-0 bg-white/6 text-foreground shadow-none hover:bg-white/12"
+              style={{ left: collapsedButtonLeft }}
+              onClick={toggleSidebar}
+              aria-label="목차 열기"
+            >
+              <PanelLeftOpen className="size-4" />
+            </Button>
+          )}
 
-            <div className="relative min-w-0">
-              {sidebarCollapsed ? (
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="absolute left-0 top-0 z-20 size-11 -translate-x-[calc(100%+16px)] rounded-2xl border-0 bg-white/6 text-foreground shadow-none transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/12"
-                  onClick={toggleSidebar}
-                  aria-label="목차 열기"
-                >
-                  <PanelLeftOpen className="size-4" />
-                </Button>
-              ) : null}
-
-              <Card className="min-w-0 border-white/10 bg-card/92 shadow-2xl shadow-black/20">
+          <div className={cn('relative min-w-0', sidebarCollapsed ? 'ml-[60px]' : 'ml-[312px]')}>
+            <Card className="min-w-0 border-white/10 bg-card/92 shadow-2xl shadow-black/20">
                 <CardHeader className="space-y-5">
                   <SectionHeading
                     eyebrow={currentChapter.chapterType === 'FRONT_MATTER' ? 'Front Matter' : `Chapter ${currentChapter.chapterOrder}`}
@@ -212,7 +202,6 @@ export default function ChapterReaderPage() {
                     }
                     actions={
                       <>
-                        <StatusBadge status={currentChapter.hasContent === false ? 'OCR_MISSING' : 'READY'} />
                         <Button asChild variant="secondary">
                           <Link href={`/books/${detail.id}`}>목차로</Link>
                         </Button>
@@ -236,7 +225,6 @@ export default function ChapterReaderPage() {
                     }
                   />
                   <div className="flex flex-wrap gap-2">
-                    <Badge variant="secondary">{currentChapter.markdownKey}</Badge>
                     <Badge variant="secondary">페이지 {detail.pages.length}</Badge>
                   </div>
                 </CardHeader>
@@ -249,7 +237,6 @@ export default function ChapterReaderPage() {
                             <CardTitle className="text-lg tracking-tight">Page {page.pageOrder}</CardTitle>
                             <Badge variant="secondary">{page.sourcePath}</Badge>
                           </div>
-                          {page.markdownKey ? <p className="text-xs text-muted-foreground">{page.markdownKey}</p> : null}
                         </CardHeader>
                         <CardContent>
                           <MarkdownRenderer markdown={page.markdown || 'OCR 결과가 비어 있습니다.'} />
@@ -263,8 +250,7 @@ export default function ChapterReaderPage() {
                     </>
                   )}
                 </CardContent>
-              </Card>
-            </div>
+            </Card>
           </div>
         </div>
 
@@ -274,7 +260,7 @@ export default function ChapterReaderPage() {
             size="icon-sm"
             className={cn(
               'mb-4 rounded-full border-0 bg-white/6 shadow-none hover:bg-white/12',
-              sidebarCollapsed ? 'inline-flex opacity-100' : 'hidden opacity-0'
+              sidebarCollapsed ? 'inline-flex' : 'hidden'
             )}
             onClick={toggleSidebar}
             aria-label="목차 열기"
@@ -300,7 +286,6 @@ export default function ChapterReaderPage() {
                 }
                 actions={
                   <>
-                    <StatusBadge status={currentChapter.hasContent === false ? 'OCR_MISSING' : 'READY'} />
                     <Button asChild variant="secondary">
                       <Link href={`/books/${detail.id}`}>목차로</Link>
                     </Button>
@@ -324,7 +309,6 @@ export default function ChapterReaderPage() {
                 }
               />
               <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary">{currentChapter.markdownKey}</Badge>
                 <Badge variant="secondary">페이지 {detail.pages.length}</Badge>
               </div>
             </CardHeader>
@@ -337,7 +321,6 @@ export default function ChapterReaderPage() {
                         <CardTitle className="text-lg tracking-tight">Page {page.pageOrder}</CardTitle>
                         <Badge variant="secondary">{page.sourcePath}</Badge>
                       </div>
-                      {page.markdownKey ? <p className="text-xs text-muted-foreground">{page.markdownKey}</p> : null}
                     </CardHeader>
                     <CardContent>
                       <MarkdownRenderer markdown={page.markdown || 'OCR 결과가 비어 있습니다.'} />

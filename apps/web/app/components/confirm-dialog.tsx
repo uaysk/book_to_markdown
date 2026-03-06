@@ -1,15 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@book2md/ui/components/ui/dialog';
-import { Button } from '@book2md/ui/components/ui/button';
+import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@book2md/ui';
 
 type ConfirmDialogProps = {
   open: boolean;

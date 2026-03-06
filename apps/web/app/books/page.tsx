@@ -4,17 +4,13 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut, Plus, Settings2, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, toast } from '@book2md/ui';
 import { apiFetch } from '@/lib/api';
 import { clearSession, getAccessToken, getUser } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
 import { ConfirmDialog } from '@/app/components/confirm-dialog';
 import { ProgressRow } from '@/app/components/progress-row';
 import { StatusBadge } from '@/app/components/status-badge';
-import { Button } from '@book2md/ui/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
-import { Input } from '@book2md/ui/components/ui/input';
-import { Badge } from '@book2md/ui/components/ui/badge';
 
 
 type Book = {

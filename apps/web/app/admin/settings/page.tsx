@@ -4,14 +4,10 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Cpu, SearchCheck, Settings2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, toast } from '@book2md/ui';
 import { apiFetch } from '@/lib/api';
 import { getAccessToken, getUser } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
-import { Badge } from '@book2md/ui/components/ui/badge';
-import { Button } from '@book2md/ui/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@book2md/ui/components/ui/select';
 
 
 type User = { role: 'USER' | 'ADMIN' };

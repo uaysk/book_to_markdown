@@ -17,7 +17,7 @@ import {
   RotateCcw,
   PanelBottomOpen
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, ScrollArea, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Tabs, TabsList, TabsTrigger, toast } from '@book2md/ui';
 import { apiFetch, apiFetchBlob, apiUpload } from '@/lib/api';
 import { getAccessToken } from '@/lib/auth';
 import { AppShell, SectionHeading } from '@/app/components/app-shell';
@@ -25,13 +25,6 @@ import { ConfirmDialog } from '@/app/components/confirm-dialog';
 import { MarkdownRenderer } from '@/app/components/markdown-renderer';
 import { ProgressRow } from '@/app/components/progress-row';
 import { StatusBadge } from '@/app/components/status-badge';
-import { Badge } from '@book2md/ui/components/ui/badge';
-import { Button } from '@book2md/ui/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
-import { Input } from '@book2md/ui/components/ui/input';
-import { ScrollArea } from '@book2md/ui/components/ui/scroll-area';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@book2md/ui/components/ui/sheet';
-import { Tabs, TabsList, TabsTrigger } from '@book2md/ui/components/ui/tabs';
 
 type Chapter = {
   id: string;

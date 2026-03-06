@@ -14,8 +14,8 @@
   "rtl": false,
   "aliases": {
     "components": "@/components",
-    "utils": "@book2md/ui/lib/utils",
-    "ui": "@book2md/ui/components/ui",
+    "utils": "@book2md/ui",
+    "ui": "@book2md/ui",
     "lib": "@/lib",
     "hooks": "@/hooks"
   },

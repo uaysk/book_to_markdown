@@ -33,6 +33,20 @@
   - `apps/web/app/components/markdown-renderer.tsx`
   - `apps/web/app/components/confirm-dialog.tsx`
 
+## UI Package Exports
+- `@book2md/ui` now has a root export surface via `packages/ui/index.ts`.
+- Prefer imports like:
+  - `import { Button, Card, Input, cn, toast, Toaster } from '@book2md/ui'`
+- New package entrypoints:
+  - `@book2md/ui`
+  - `@book2md/ui/components`
+  - `@book2md/ui/styles`
+  - `@book2md/ui/utils`
+- Avoid adding new imports from:
+  - `@book2md/ui/components/ui/*`
+  - `@book2md/ui/lib/utils`
+  unless a temporary compatibility path is strictly needed.
+
 ## Frontend Setup Details
 - `apps/web` uses Tailwind v4 + shadcn CSS variables.
 - Important config files:
@@ -217,6 +231,16 @@
 - Current Docker stabilization detail:
   - builder images run `npm install -g npm@11.11.0` before workspace install to avoid lockfile/segfault issues seen with the default npm in this environment.
 
+
+## Docker / npm Stability Notes
+- Workspace installs are now expected to use `npm ci` in Docker builders.
+- `package-lock.json` was freshly regenerated after removing stale `node_modules` and the previous lockfile.
+- `apps/api` and `apps/worker` Docker images were moved from `node:22-alpine` to `node:22-slim`.
+  - Reason: fresh installs on alpine were intermittently crashing during `prisma generate`.
+- `openssl` is explicitly installed in api/worker builder and runner stages.
+  - Reason: Prisma emitted OpenSSL detection warnings on slim without it.
+- Workspace-local `apps/*/node_modules` are no longer copied in Docker runtime images.
+  - With the current `npm ci` workspace layout, only root `node_modules` is guaranteed to exist.
 
 ## Build / Runtime Commands Used Repeatedly
 - Frontend build:

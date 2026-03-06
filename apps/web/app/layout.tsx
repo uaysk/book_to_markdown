@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Space_Grotesk, IBM_Plex_Mono } from 'next/font/google';
 import 'katex/dist/katex.min.css';
-import '@book2md/ui/styles/globals.css';
-import { Toaster } from '@book2md/ui/components/ui/sonner';
+import '@book2md/ui/styles';
+import { Toaster } from '@book2md/ui';
 import './globals.css';
 
 const headingFont = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' });

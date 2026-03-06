@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { cn } from '@book2md/ui/lib/utils';
+import { cn } from '@book2md/ui';
 
 export function AppShell({ children, className }: { children: ReactNode; className?: string }) {
   return (

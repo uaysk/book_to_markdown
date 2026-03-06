@@ -1,4 +1,4 @@
-import { Progress } from '@book2md/ui/components/ui/progress';
+import { Progress } from '@book2md/ui';
 
 export function ProgressRow({
   label,

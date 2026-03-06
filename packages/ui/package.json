@@ -4,12 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
+    ".": "./index.ts",
+    "./components": "./components/ui/index.ts",
+    "./styles": "./styles/globals.css",
     "./styles/globals.css": "./styles/globals.css",
+    "./utils": "./lib/utils.ts",
     "./lib/utils": "./lib/utils.ts",
     "./components/ui/*": "./components/ui/*.tsx"
   },
   "files": [
     "components",
+    "index.ts",
     "lib",
     "styles"
   ],

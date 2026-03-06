@@ -3,15 +3,10 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpenText, ShieldCheck } from 'lucide-react';
-import { toast } from 'sonner';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label, Tabs, TabsList, TabsTrigger, toast } from '@book2md/ui';
 import { apiFetch } from '@/lib/api';
 import { setSession } from '@/lib/auth';
 import { AppShell } from '@/app/components/app-shell';
-import { Button } from '@book2md/ui/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@book2md/ui/components/ui/card';
-import { Input } from '@book2md/ui/components/ui/input';
-import { Label } from '@book2md/ui/components/ui/label';
-import { Tabs, TabsList, TabsTrigger } from '@book2md/ui/components/ui/tabs';
 
 
 type AuthResponse = {
