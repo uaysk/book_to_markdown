@@ -1,0 +1,20 @@
+import type { Metadata } from 'next';
+import { Space_Grotesk, IBM_Plex_Mono } from 'next/font/google';
+import 'katex/dist/katex.min.css';
+import './globals.css';
+
+const headingFont = Space_Grotesk({ subsets: ['latin'], variable: '--font-heading' });
+const monoFont = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono' });
+
+export const metadata: Metadata = {
+  title: 'Book OCR to Markdown',
+  description: 'VLM OCR pipeline dashboard'
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ko">
+      <body className={`${headingFont.variable} ${monoFont.variable}`}>{children}</body>
+    </html>
+  );
+}

@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum UploadJobStatus {
+  PENDING
+  PROCESSING
+  PAUSED
+  CANCELED
+  PARTIAL_SUCCESS
+  COMPLETED
+  FAILED
+}
+
+enum ChapterType {
+  FRONT_MATTER
+  BODY
+}
+
+model User {
+  id           String          @id @default(uuid())
+  email        String          @unique
+  passwordHash String
+  role         UserRole        @default(USER)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  books        Book[]
+  updatedKeys  SystemSetting[] @relation("UpdatedBy")
+}
+
+model Book {
+  id           String            @id @default(uuid())
+  title        String
+  ownerId      String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  owner        User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  uploadJobs   BookUploadJob[]
+  pages        BookPage[]
+  chapters     BookChapter[]
+  fullDocument BookFullDocument?
+  chunks       BookChunk[]
+}
+
+model BookUploadJob {
+  id             String          @id @default(uuid())
+  bookId         String
+  type           String
+  sourceKey      String
+  status         UploadJobStatus @default(PENDING)
+  totalPages     Int             @default(0)
+  processedPages Int             @default(0)
+  failedPages    Int             @default(0)
+  errorCode      String?
+  queueJobId     String?
+  pauseRequested Boolean         @default(false)
+  cancelRequested Boolean        @default(false)
+  restartFromJobId String?
+  createdAt      DateTime        @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  book           Book            @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  pages          BookPage[]
+  events         JobEvent[]
+  producedChapters BookChapter[]      @relation("JobChapters")
+  producedFullDocuments BookFullDocument[] @relation("JobFullDocuments")
+
+  @@index([bookId, createdAt])
+}
+
+model BookPage {
+  id         String   @id @default(uuid())
+  jobId      String
+  bookId     String
+  pageOrder  Int
+  sourcePath String
+  imageKey   String?
+  markdownKey String?
+  text       String?
+  status     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  job        BookUploadJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([bookId, pageOrder])
+  @@unique([jobId, pageOrder])
+}
+
+model BookChapter {
+  id          String   @id @default(uuid())
+  bookId      String
+  sourceJobId String?
+  chapterOrder Int
+  chapterType ChapterType @default(BODY)
+  slug        String
+  title       String
+  hasContent  Boolean  @default(true)
+  markdownKey String
+  markdown    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  sourceJob   BookUploadJob? @relation("JobChapters", fields: [sourceJobId], references: [id], onDelete: SetNull)
+  chunks      BookChunk[]
+
+  @@index([bookId, chapterOrder])
+  @@index([sourceJobId])
+  @@unique([bookId, chapterOrder])
+}
+
+model BookFullDocument {
+  id          String   @id @default(uuid())
+  bookId       String   @unique
+  sourceJobId  String?
+  markdownKey String
+  markdown    String
+  updatedAt   DateTime @updatedAt
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  sourceJob   BookUploadJob? @relation("JobFullDocuments", fields: [sourceJobId], references: [id], onDelete: SetNull)
+
+  @@index([sourceJobId])
+}
+
+model BookChunk {
+  id            String   @id @default(uuid())
+  bookId         String
+  chapterId      String
+  chunkOrder     Int
+  content        String
+  embedding      Json?
+  tsv            Unsupported("tsvector")?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  book           Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  chapter        BookChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([bookId, chapterId])
+}
+
+model JobEvent {
+  id        String   @id @default(uuid())
+  jobId      String
+  type      String
+  payload   Json?
+  createdAt DateTime @default(now())
+  job       BookUploadJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt])
+}
+
+model SystemSetting {
+  key       String   @id
+  valueJson Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+  updater   User?    @relation("UpdatedBy", fields: [updatedBy], references: [id], onDelete: SetNull)
+}
+
+model ModelCapabilitiesCache {
+  modelId    String   @id
+  isVlm      Boolean
+  source     String
+  checkedAt  DateTime
+  ttlUntil   DateTime
+}
