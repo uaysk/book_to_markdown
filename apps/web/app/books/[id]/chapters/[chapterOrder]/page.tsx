@@ -192,7 +192,7 @@ export default function ChapterReaderPage() {
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="absolute left-0 top-6 z-20 size-11 -translate-x-[calc(100%+16px)] rounded-2xl border-0 bg-white/6 text-foreground shadow-none transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/12"
+                  className="absolute left-0 top-0 z-20 size-11 -translate-x-[calc(100%+16px)] rounded-2xl border-0 bg-white/6 text-foreground shadow-none transition-[transform,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/12"
                   onClick={toggleSidebar}
                   aria-label="목차 열기"
                 >
