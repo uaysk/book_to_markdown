@@ -1,0 +1,29 @@
+{
+  "name": "@book2md/database",
+  "private": true,
+  "version": "0.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "prisma:generate": "prisma generate --schema ../../prisma/schema.prisma",
+    "prisma:generate:retry": "node ../../scripts/run-with-retry.mjs 5 2000 prisma generate --schema ../../prisma/schema.prisma",
+    "build:once": "npm run prisma:generate:retry && tsc -p tsconfig.json && node ./scripts/copy-prisma-assets.mjs",
+    "build": "node ../../scripts/run-with-retry.mjs 5 2000 npm run build:once"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.4.2",
+    "@prisma/client": "^7.4.2"
+  },
+  "devDependencies": {
+    "prisma": "^7.4.2"
+  }
+}

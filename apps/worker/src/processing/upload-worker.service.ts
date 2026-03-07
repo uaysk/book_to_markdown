@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
+import { ChapterType, Prisma, UploadJobStatus } from '@book2md/database';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { ChapterType, Prisma, UploadJobStatus } from '@prisma/client';
 import { Job, Queue, Worker } from 'bullmq';
 import AdmZip from 'adm-zip';
 import naturalCompare from 'natural-compare-lite';

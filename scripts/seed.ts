@@ -1,10 +1,10 @@
 import { config } from 'dotenv';
-import { PrismaClient } from '@prisma/client';
+import { createConfiguredPrismaClient } from '@book2md/database';
 
-config();
+config({ quiet: true });
 
 async function main() {
-  const prisma = new PrismaClient();
+  const prisma = createConfiguredPrismaClient(process.env.DATABASE_URL!);
 
   await prisma.$executeRawUnsafe(
     `CREATE INDEX IF NOT EXISTS book_chunks_tsv_idx ON "BookChunk" USING GIN (tsv)`

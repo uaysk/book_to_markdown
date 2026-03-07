@@ -127,12 +127,20 @@ export default function LoginPage() {
             <form onSubmit={submit} className="space-y-5">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" placeholder="admin@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="admin@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
+                  autoComplete={bootstrap?.bootstrapRequired || mode === 'register' ? 'new-password' : 'current-password'}
                   placeholder="password (8+)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

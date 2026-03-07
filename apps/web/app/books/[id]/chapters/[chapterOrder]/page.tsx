@@ -51,7 +51,7 @@ function splitChapterTitle(title: string) {
 }
 
 function ChapterLink({ bookId, chapter, active }: { bookId: string; chapter: Chapter; active: boolean }) {
-  const navigate = useSafeNavigate();
+  const navigate = useSafeNavigate({ hardFallback: false });
   const href = `/books/${bookId}/chapters/${chapter.chapterOrder}`;
 
   function navigateToChapter() {
@@ -235,6 +235,16 @@ export default function ChapterReaderPage() {
       .catch((err) => setError(err instanceof Error ? err.message : '챕터 조회 실패'));
   }, [id, chapterOrder, router]);
 
+  useEffect(() => {
+    if (!detail?.chapters?.length) {
+      return;
+    }
+
+    for (const chapter of detail.chapters) {
+      router.prefetch(`/books/${detail.id}/chapters/${chapter.chapterOrder}`);
+    }
+  }, [detail, router]);
+
   if (!detail) {
     return (
       <AppShell>
@@ -295,15 +305,15 @@ export default function ChapterReaderPage() {
                     }
                     actions={
                       <>
-                        <NavButton href={`/books/${detail.id}`} variant="secondary">목차로</NavButton>
+                        <NavButton href={`/books/${detail.id}`} variant="secondary" hardFallback={false}>목차로</NavButton>
                         {prevChapter ? (
-                          <NavButton href={`/books/${detail.id}/chapters/${prevChapter.chapterOrder}`} variant="secondary">
+                          <NavButton href={`/books/${detail.id}/chapters/${prevChapter.chapterOrder}`} variant="secondary" hardFallback={false}>
                             <ChevronLeft className="mr-2 size-4" />
                             이전 챕터
                           </NavButton>
                         ) : null}
                         {nextChapter ? (
-                          <NavButton href={`/books/${detail.id}/chapters/${nextChapter.chapterOrder}`}>
+                          <NavButton href={`/books/${detail.id}/chapters/${nextChapter.chapterOrder}`} hardFallback={false}>
                             다음 챕터
                             <ChevronRight className="ml-2 size-4" />
                           </NavButton>

@@ -2,7 +2,7 @@ import { DeleteObjectsCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/c
 import { config } from 'dotenv';
 import { Client } from 'pg';
 
-config();
+config({ quiet: true });
 
 async function resetDb() {
   if (!process.env.DATABASE_URL) {

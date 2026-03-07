@@ -32,3 +32,45 @@ export interface VlmModel {
   source: 'hint' | 'probe' | 'cache';
   checkedAt: string;
 }
+
+export function assertRequiredEnv(keys: readonly string[], source: NodeJS.ProcessEnv = process.env) {
+  for (const key of keys) {
+    if (!source[key]) {
+      throw new Error(`Missing required environment variable: ${key}`);
+    }
+  }
+}
+
+export function readRequiredEnv(key: string, source: NodeJS.ProcessEnv = process.env) {
+  const value = source[key];
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${key}`);
+  }
+  return value;
+}
+
+export function readOptionalEnv(key: string, source: NodeJS.ProcessEnv = process.env) {
+  const value = source[key];
+  return value && value.length > 0 ? value : undefined;
+}
+
+export function readNumberEnv(key: string, fallback: number, source: NodeJS.ProcessEnv = process.env) {
+  const raw = source[key];
+  if (raw == null || raw.trim() === '') {
+    return fallback;
+  }
+
+  const value = Number(raw);
+  if (!Number.isFinite(value)) {
+    throw new Error(`Invalid numeric environment variable: ${key}`);
+  }
+
+  return value;
+}
+
+export function readCsvEnv(key: string, fallback: string, source: NodeJS.ProcessEnv = process.env) {
+  return (source[key] ?? fallback)
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+}

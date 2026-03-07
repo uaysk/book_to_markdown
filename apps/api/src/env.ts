@@ -1,5 +1,6 @@
 import { config } from 'dotenv';
-config();
+import { assertRequiredEnv, readCsvEnv, readNumberEnv, readOptionalEnv, readRequiredEnv } from '@book2md/shared';
+config({ quiet: true });
 
 const required = [
   'DATABASE_URL',
@@ -15,31 +16,25 @@ const required = [
   'JWT_REFRESH_SECRET'
 ];
 
-for (const key of required) {
-  if (!process.env[key]) {
-    throw new Error(`Missing required environment variable: ${key}`);
-  }
-}
+assertRequiredEnv(required);
 
 export const env = {
-  databaseUrl: process.env.DATABASE_URL!,
-  redisUrl: process.env.REDIS_URL!,
-  s3Endpoint: process.env.S3_ENDPOINT!,
-  s3Bucket: process.env.S3_BUCKET!,
-  s3AccessKey: process.env.S3_ACCESS_KEY!,
-  s3SecretKey: process.env.S3_SECRET_KEY!,
-  ocrBaseUrl: process.env.OCR_BASE_URL!,
-  ocrApiKey: process.env.OCR_API_KEY,
-  ocrDefaultModel: process.env.OCR_DEFAULT_MODEL,
-  embedBaseUrl: process.env.EMBED_BASE_URL!,
-  embedApiKey: process.env.EMBED_API_KEY,
-  embeddingModel: process.env.EMBEDDING_MODEL!,
-  modelRequestConcurrency: Number(process.env.MODEL_REQUEST_CONCURRENCY ?? 1),
-  jwtAccessSecret: process.env.JWT_ACCESS_SECRET!,
-  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET!,
-  maxZipSizeBytes: Number(process.env.MAX_ZIP_SIZE_BYTES ?? 10 * 1024 * 1024 * 1024),
-  maxImageSizeBytes: Number(process.env.MAX_IMAGE_SIZE_BYTES ?? 20 * 1024 * 1024),
-  allowedImageMime: (process.env.ALLOWED_IMAGE_MIME ?? 'image/png,image/jpeg,image/webp')
-    .split(',')
-    .map((s) => s.trim())
+  databaseUrl: readRequiredEnv('DATABASE_URL'),
+  redisUrl: readRequiredEnv('REDIS_URL'),
+  s3Endpoint: readRequiredEnv('S3_ENDPOINT'),
+  s3Bucket: readRequiredEnv('S3_BUCKET'),
+  s3AccessKey: readRequiredEnv('S3_ACCESS_KEY'),
+  s3SecretKey: readRequiredEnv('S3_SECRET_KEY'),
+  ocrBaseUrl: readRequiredEnv('OCR_BASE_URL'),
+  ocrApiKey: readOptionalEnv('OCR_API_KEY'),
+  ocrDefaultModel: readOptionalEnv('OCR_DEFAULT_MODEL'),
+  embedBaseUrl: readRequiredEnv('EMBED_BASE_URL'),
+  embedApiKey: readOptionalEnv('EMBED_API_KEY'),
+  embeddingModel: readRequiredEnv('EMBEDDING_MODEL'),
+  modelRequestConcurrency: readNumberEnv('MODEL_REQUEST_CONCURRENCY', 1),
+  jwtAccessSecret: readRequiredEnv('JWT_ACCESS_SECRET'),
+  jwtRefreshSecret: readRequiredEnv('JWT_REFRESH_SECRET'),
+  maxZipSizeBytes: readNumberEnv('MAX_ZIP_SIZE_BYTES', 10 * 1024 * 1024 * 1024),
+  maxImageSizeBytes: readNumberEnv('MAX_IMAGE_SIZE_BYTES', 20 * 1024 * 1024),
+  allowedImageMime: readCsvEnv('ALLOWED_IMAGE_MIME', 'image/png,image/jpeg,image/webp')
 };

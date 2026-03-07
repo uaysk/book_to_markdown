@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { ModelCapabilitiesCache, Prisma } from '@prisma/client';
+import { ModelCapabilitiesCache, Prisma } from '@book2md/database';
 import { SystemSettingsResponse, VlmModel } from '@book2md/shared';
 import { env } from '../env';
 import { PrismaService } from '../prisma.service';

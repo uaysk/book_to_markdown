@@ -6,29 +6,31 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @book2md/shared && npm run build -w @book2md/ui && npm run build -w @book2md/api && npm run build -w @book2md/worker && npm run build -w @book2md/web",
-    "dev": "concurrently \"npm run start:dev -w @book2md/api\" \"npm run start:dev -w @book2md/worker\" \"npm run dev -w @book2md/web\"",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate deploy",
-    "prisma:push": "prisma db push",
-    "db:seed": "tsx scripts/seed.ts",
-    "reset:external": "tsx scripts/reset-external-data.ts"
+    "build": "npm run build -w @book2md/shared && npm run build -w @book2md/database && npm run build -w @book2md/ui && npm run build -w @book2md/api && npm run build -w @book2md/worker && npm run build -w @book2md/web",
+    "dev": "npm run build -w @book2md/shared && npm run build -w @book2md/database && concurrently \"npm run start:dev -w @book2md/api\" \"npm run start:dev -w @book2md/worker\" \"npm run dev -w @book2md/web\"",
+    "prisma:generate": "npm run prisma:generate -w @book2md/database",
+    "prisma:migrate": "npm exec -w @book2md/database prisma -- migrate deploy --schema ../../prisma/schema.prisma",
+    "prisma:push": "npm exec -w @book2md/database prisma -- db push --schema ../../prisma/schema.prisma",
+    "db:seed": "npm run build -w @book2md/database && tsx scripts/seed.ts",
+    "reset:external": "tsx scripts/reset-external-data.ts",
+    "smoke:api:regressions": "node scripts/smoke-api-regressions.mjs",
+    "smoke:runtime": "node scripts/smoke-runtime.mjs",
+    "smoke:browser:auth": "node scripts/smoke-authenticated-browser.mjs"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/multer": "^1.4.12",
-    "@types/node": "^22.13.10",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^22.19.15",
     "@types/passport-jwt": "^4.0.1",
-    "concurrently": "^9.1.2",
-    "prisma": "^6.4.1",
-    "tsx": "^4.19.3",
-    "typescript": "^5.8.2"
+    "concurrently": "^9.2.1",
+    "playwright-core": "^1.58.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1003.0",
-    "@prisma/client": "^6.4.1",
-    "bcryptjs": "^3.0.2",
-    "dotenv": "^16.4.7",
-    "pg": "^8.13.3"
+    "@aws-sdk/client-s3": "^3.1004.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.3.1",
+    "pg": "^8.20.0"
   }
 }

@@ -1,8 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Prisma } from '@book2md/database';
 import { JwtService } from '@nestjs/jwt';
 import { UserRole } from '@book2md/shared';
 import bcrypt from 'bcryptjs';
-import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()
