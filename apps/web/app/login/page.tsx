@@ -11,6 +11,7 @@ import { AppShell } from '@/app/components/app-shell';
 
 type AuthResponse = {
   accessToken: string;
+  refreshToken: string;
   user: { id: string; email: string; role: 'USER' | 'ADMIN' };
 };
 
@@ -56,7 +57,7 @@ export default function LoginPage() {
         method: 'POST',
         body: JSON.stringify({ email, password })
       });
-      setSession(data.accessToken, data.user);
+      setSession(data.accessToken, data.refreshToken, data.user);
       toast.success(
         mode === 'login'
           ? '로그인 완료'

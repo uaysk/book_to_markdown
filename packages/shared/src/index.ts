@@ -33,6 +33,18 @@ export interface VlmModel {
   checkedAt: string;
 }
 
+export {
+  LATEX_BLOCK_CLOSE,
+  LATEX_BLOCK_OPEN,
+  LATEX_INLINE_CLOSE,
+  LATEX_INLINE_OPEN,
+  extractLatexMaskedSegments,
+  hasLatexMask,
+  maskLatexMarkdown,
+  renderMaskedLatexMarkdown,
+  stripLatexMaskTokens
+} from './latex-mask';
+
 export function assertRequiredEnv(keys: readonly string[], source: NodeJS.ProcessEnv = process.env) {
   for (const key of keys) {
     if (!source[key]) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { renderMaskedLatexMarkdown } from '@book2md/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
@@ -27,8 +28,8 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
       return;
     }
 
-    const text = root.textContent ?? '';
-    if (/\\begin\{|\\end\{|\\[A-Za-z]+/.test(text)) {
+    const text = extractVisibleTextWithoutMathSource(root);
+    if (hasVisibleRawLatex(text)) {
       setMathIssue('일부 LaTeX 토큰이 그대로 남아 있습니다.');
       return;
     }
@@ -60,16 +61,68 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
   );
 }
 
+function extractVisibleTextWithoutMathSource(root: HTMLElement) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let text = '';
+
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const parent = node.parentElement;
+    if (!parent) {
+      continue;
+    }
+
+    if (
+      parent.closest('.katex-mathml') ||
+      parent.closest('annotation') ||
+      parent.closest('.sr-only') ||
+      parent.getAttribute('aria-hidden') === 'true'
+    ) {
+      continue;
+    }
+
+    text += node.textContent ?? '';
+  }
+
+  return text;
+}
+
+function hasVisibleRawLatex(text: string) {
+  return (
+    /\\(?:begin|end)\{/.test(text) ||
+    /\\[\[\]()]/.test(text) ||
+    /(^|[^\w\\])\\[A-Za-z]+(?:\*?)(?=\b|[^A-Za-z])/u.test(text) ||
+    /(?<!\\)\$\$/.test(text) ||
+    /(?<!\\)\$(?!\$)/.test(text) ||
+    /[A-Za-z0-9)}\]]\s*[_^]\s*\{?[A-Za-z0-9(\\]/.test(text)
+  );
+}
+
 function normalizeMathMarkdown(markdown: string) {
-  let normalized = markdown.replace(/\r\n/g, '\n');
+  let normalized = renderMaskedLatexMarkdown(markdown.replace(/\r\n/g, '\n'));
 
   normalized = stripMarkdownCodeFence(normalized);
   normalized = promoteTaggedInlineMath(normalized);
-  normalized = wrapBareAlignedRows(normalized);
+  normalized = mapOutsideDisplayMath(normalized, wrapStandaloneRawMathLines);
+  normalized = mapOutsideDisplayMath(normalized, wrapInlineMathLikeSegmentsInProse);
+  normalized = mapOutsideDisplayMath(normalized, wrapBlankSeparatedAlignedPairs);
+  normalized = mapOutsideDisplayMath(normalized, wrapBareAlignedRows);
   normalized = wrapBareLatexEnvironmentBlocks(normalized);
-  normalized = wrapBareDisplayMath(normalized);
+  normalized = mapOutsideDisplayMath(normalized, wrapBareDisplayMath);
 
   return normalized;
+}
+
+function mapOutsideDisplayMath(markdown: string, transform: (segment: string) => string) {
+  const blocks: string[] = [];
+  const placeholderPrefix = '@@DISPLAY_BLOCK_PRESERVE_';
+  const masked = markdown.replace(/\$\$[\s\S]*?\$\$/g, (block) => {
+    const index = blocks.push(block) - 1;
+    return `${placeholderPrefix}${index}@@`;
+  });
+
+  const transformed = transform(masked);
+  return transformed.replace(new RegExp(`${placeholderPrefix}(\\d+)@@`, 'g'), (_match, index: string) => blocks[Number(index)] ?? '');
 }
 
 function stripMarkdownCodeFence(markdown: string) {
@@ -169,6 +222,58 @@ function wrapBareDisplayMath(markdown: string) {
   return nextLines.join('\n');
 }
 
+function wrapInlineMathLikeSegmentsInProse(markdown: string) {
+  return markdown
+    .split('\n')
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.includes('$') || trimmed.includes('\\text{') || isMarkdownStructuralLine(trimmed) || !/[가-힣]/.test(line)) {
+        return line;
+      }
+
+      return line.replace(/([A-Za-z0-9()[\]{}_^=+\-*/.,:;<>|~\\\s]+)/g, (segment) => {
+        const leadingWhitespace = segment.match(/^\s*/)?.[0] ?? '';
+        const trailingWhitespace = segment.match(/\s*$/)?.[0] ?? '';
+        const core = segment.trim();
+
+        if (!shouldWrapInlineMathFragment(core)) {
+          return segment;
+        }
+
+        return `${leadingWhitespace}$${core}$${trailingWhitespace}`;
+      });
+    })
+    .join('\n');
+}
+
+function wrapStandaloneRawMathLines(markdown: string) {
+  return markdown
+    .split('\n')
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.includes('$') || isMarkdownStructuralLine(trimmed)) {
+        return line;
+      }
+
+      const withoutTextBlocks = trimmed.replace(/\\text\{[^}\n]*\}/g, '').replace(/[{}]/g, '');
+      if (/[가-힣]/.test(withoutTextBlocks)) {
+        return line;
+      }
+
+      if (!/\\[A-Za-z]+/.test(trimmed)) {
+        return line;
+      }
+
+      if (!/[=<>:^_(),]|\\(?:to|rightarrow|ni|in|circ|quad|qquad|tag|times|mathbb|operatorname)\b/.test(trimmed)) {
+        return line;
+      }
+
+      const leadingWhitespace = line.match(/^\s*/)?.[0] ?? '';
+      return `${leadingWhitespace}$$\n${trimmed}\n$$`;
+    })
+    .join('\n');
+}
+
 function promoteTaggedInlineMath(markdown: string) {
   return markdown.replace(/\$([^$\n]*\\tag\{[^}]+\}[^$\n]*)\$/g, (_match, body: string) => `\n$$\n${body.trim()}\n$$\n`);
 }
@@ -212,14 +317,50 @@ function wrapBareAlignedRows(markdown: string) {
   return output.join('\n');
 }
 
+function wrapBlankSeparatedAlignedPairs(markdown: string) {
+  return markdown.replace(
+    /(^|\n)([^\n가-힣]*?(?:^|[^\\])&[^\n]*\\\\)\n\s*\n([^\n가-힣]*?(?:^|[^\\])&[^\n]*)(?=\n|$)/g,
+    (_match, prefix: string, first: string, second: string) => {
+      return `${prefix}$$\n\\begin{aligned}\n${first.trim()}\n${second.trim()}\n\\end{aligned}\n$$`;
+    }
+  );
+}
+
 function looksLikeAlignedRow(line: string) {
   if (!line || line.includes('$$') || /^\\begin\{/.test(line) || /^\\end\{/.test(line)) {
     return false;
   }
 
-  if (!/^(?:&|=\s*&)/.test(line)) {
+  if (!/(^|[^\\])&/.test(line)) {
     return false;
   }
 
   return /\\[A-Za-z]+|[=(){}_^]/.test(line);
+}
+
+function isMarkdownStructuralLine(trimmed: string) {
+  return (
+    /^#{1,6}\s/.test(trimmed) ||
+    /^>\s/.test(trimmed) ||
+    /^[-*+]\s/.test(trimmed) ||
+    /^\d+\.\s/.test(trimmed) ||
+    /^\|/.test(trimmed) ||
+    /^```/.test(trimmed)
+  );
+}
+
+function shouldWrapInlineMathFragment(text: string) {
+  if (!text || text.includes('$') || text.length > 180) {
+    return false;
+  }
+
+  if (!/\\[A-Za-z]+|[A-Za-z0-9)}\]]\s*[_^]\s*\{?[A-Za-z0-9(\\]/.test(text)) {
+    return false;
+  }
+
+  if (!/[A-Za-z]/.test(text)) {
+    return false;
+  }
+
+  return /\\[A-Za-z]+|[=<>:^_(){}[\],]/.test(text);
 }

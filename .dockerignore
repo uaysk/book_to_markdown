@@ -2,4 +2,12 @@ node_modules
 **/node_modules
 .git
 .next
+**/.next
+dist
+**/dist
+coverage
+**/coverage
+**/.turbo
+**/.cache
+**/*.tsbuildinfo
 npm-debug.log*

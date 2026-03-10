@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { maskLatexMarkdown } from '@book2md/shared';
 import { env } from '../env';
 import { ModelRequestLockService } from './model-request-lock.service';
 
@@ -103,14 +104,15 @@ export class OcrClientService {
                   '- Use # / ## headings only for actual page titles or section titles that are visually prominent.',
                   '- Do not promote example labels, exercise labels, theorem labels, summaries, notes, or worked examples to headings unless they are clearly the real section title.',
                   '- Preserve mathematical expressions as valid LaTeX.',
-                  '- Inline math should use $...$ when possible.',
-                  '- Display math should use $$...$$ and balanced delimiters.',
+                  '- Never output raw $...$, $$...$$, \\(...\\), or \\[...\\] delimiters in the final page text.',
+                  '- Wrap inline math as @@LATEX_INLINE_START@@...@@LATEX_INLINE_END@@.',
+                  '- Wrap display math as @@LATEX_BLOCK_START@@ on its own line, then the LaTeX body, then @@LATEX_BLOCK_END@@ on its own line.',
                   '- Keep aligned/align/equation/cases/matrix environments valid and self-contained.',
-                  '- If a derivation uses alignment markers like & and line breaks like \\\\, output it as a complete $$\\begin{aligned}...\\end{aligned}$$ block.',
-                  '- Never output bare alignment rows that start with & without wrapping them in an aligned/align environment.',
+                  '- If a derivation uses alignment markers like & and line breaks like \\\\, output it inside one @@LATEX_BLOCK_START@@ ... @@LATEX_BLOCK_END@@ block.',
+                  '- Never output bare alignment rows that start with & outside a block marker.',
                   '- Do not split inline variables or short formulas onto their own lines when they belong to surrounding prose.',
                   '- Keep function notation such as f(x), Im(f), f(X), x_1, y_2 as intact expressions.',
-                  '- If a display equation contains \\tag{...}, keep it inside display math, not inline math.',
+                  '- If a display equation contains \\tag{...}, keep it inside a block marker, not an inline marker.',
                   '- Do not add explanations, guesses, or missing text.'
                 ].join('\n')
               },
@@ -119,7 +121,7 @@ export class OcrClientService {
                 content: [
                   {
                     type: 'text',
-                    text: 'OCR this page. Output Markdown only, with valid LaTeX math and no surrounding code fences.'
+                    text: 'OCR this page. Output Markdown only. Math must use the @@LATEX_*@@ markers and must not use raw dollar delimiters.'
                   },
                   {
                     type: 'image_url',
@@ -142,7 +144,7 @@ export class OcrClientService {
       const contentType = res.headers.get('content-type') ?? '';
       if (!res.body || contentType.includes('application/json')) {
         const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-        const content = json.choices?.[0]?.message?.content?.trim() ?? '';
+        const content = normalizeOcrMarkdownOutput(json.choices?.[0]?.message?.content ?? '');
         if (content) {
           await onPartial?.(content);
         }
@@ -188,12 +190,12 @@ export class OcrClientService {
             }
 
             accumulated += delta;
-            await onPartial?.(accumulated);
+            await onPartial?.(normalizeOcrMarkdownOutput(accumulated));
           }
         }
       }
 
-      const finalText = accumulated.trim();
+      const finalText = normalizeOcrMarkdownOutput(accumulated);
       if (finalText && finalText !== accumulated) {
         await onPartial?.(finalText);
       }
@@ -217,4 +219,11 @@ function mergeSignals(timeoutSignal: AbortSignal, externalSignal?: AbortSignal) 
     return timeoutSignal;
   }
   return AbortSignal.any([timeoutSignal, externalSignal]);
+}
+
+function normalizeOcrMarkdownOutput(content: string) {
+  const trimmed = content.trim();
+  const fenced = trimmed.match(/^```(?:markdown|md|latex|tex|math)?\n([\s\S]*?)\n```$/i);
+  const unfenced = fenced ? fenced[1].trim() : trimmed;
+  return maskLatexMarkdown(unfenced);
 }

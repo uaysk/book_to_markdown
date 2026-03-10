@@ -16,7 +16,16 @@ type ModelRow = { id: string; isVlm: boolean };
 type Health = {
   status: 'ok' | 'degraded';
   database: { ok: boolean };
-  queue: { ok: boolean; counts?: { active?: number; waiting?: number; failed?: number } };
+  queue: {
+    ok: boolean;
+    counts?: {
+      active?: number;
+      waiting?: number;
+      failed?: number;
+      upload?: { active?: number; waiting?: number; failed?: number };
+      embedding?: { active?: number; waiting?: number; failed?: number };
+    };
+  };
   worker: { ok: boolean; ageMs?: number | null; seenAt?: string | null };
 };
 
@@ -187,6 +196,12 @@ export default function AdminSettingsPage() {
                     <Badge variant="secondary">{health.status === 'ok' ? 'System OK' : 'System Degraded'}</Badge>
                     <Badge variant="secondary">DB {health.database.ok ? '정상' : '장애'}</Badge>
                     <Badge variant="secondary">Queue A:{health.queue.counts?.active ?? 0} W:{health.queue.counts?.waiting ?? 0}</Badge>
+                    <Badge variant="secondary">
+                      OCR A:{health.queue.counts?.upload?.active ?? 0} W:{health.queue.counts?.upload?.waiting ?? 0}
+                    </Badge>
+                    <Badge variant="secondary">
+                      Embed A:{health.queue.counts?.embedding?.active ?? 0} W:{health.queue.counts?.embedding?.waiting ?? 0}
+                    </Badge>
                     <Badge variant="secondary">Worker {health.worker.ok ? '정상' : '끊김'}{typeof health.worker.ageMs === 'number' ? ` · ${Math.round(health.worker.ageMs / 1000)}s` : ''}</Badge>
                   </div>
                 ) : null}
@@ -200,6 +215,8 @@ export default function AdminSettingsPage() {
             <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
               <span>worker 마지막 heartbeat: {health.worker.seenAt ? new Date(health.worker.seenAt).toLocaleString() : '없음'}</span>
               <span>queue failed: {health.queue.counts?.failed ?? 0}</span>
+              <span>ocr failed: {health.queue.counts?.upload?.failed ?? 0}</span>
+              <span>embed failed: {health.queue.counts?.embedding?.failed ?? 0}</span>
             </div>
           </CardContent>
         ) : null}

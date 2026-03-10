@@ -54,8 +54,15 @@ export function useBookDetailController() {
   const [repairLoading, setRepairLoading] = useState(false);
   const [repairStopping, setRepairStopping] = useState(false);
   const [repairMessage, setRepairMessage] = useState<string | null>(null);
+  const [embeddingLoading, setEmbeddingLoading] = useState(false);
+  const [embeddingMessage, setEmbeddingMessage] = useState<string | null>(null);
   const [restoreLoading, setRestoreLoading] = useState(false);
   const [restoreMessage, setRestoreMessage] = useState<string | null>(null);
+  const [dismissedTaskProgress, setDismissedTaskProgress] = useState<Record<'repair' | 'restore' | 'restructure', string | null>>({
+    repair: null,
+    restore: null,
+    restructure: null
+  });
   const [imageUpload, setImageUpload] = useState<UploadProgressState>({
     active: false,
     label: '이미지 업로드',
@@ -97,11 +104,18 @@ export function useBookDetailController() {
   const repairTask = book?.llmTasks?.repair ?? null;
   const restructureTask = book?.llmTasks?.restructure ?? null;
   const restoreTask = book?.llmTasks?.restore ?? null;
+  const embeddingTask = book?.embeddingTask ?? null;
   const anyLlmTaskRunning =
     repairTask?.state === 'RUNNING' ||
     restructureTask?.state === 'RUNNING' ||
     restoreTask?.state === 'RUNNING';
   const activeUpload = zipUpload.active ? zipUpload : imageUpload.active ? imageUpload : null;
+  const repairTaskKey = createTaskProgressKey(repairTask);
+  const restoreTaskKey = createTaskProgressKey(restoreTask);
+  const restructureTaskKey = createTaskProgressKey(restructureTask);
+  const showRepairTaskProgress = shouldShowTaskProgress(repairTask, dismissedTaskProgress.repair, repairTaskKey);
+  const showRestoreTaskProgress = shouldShowTaskProgress(restoreTask, dismissedTaskProgress.restore, restoreTaskKey);
+  const showRebuildTaskProgress = shouldShowTaskProgress(restructureTask, dismissedTaskProgress.restructure, restructureTaskKey);
 
   useEffect(() => {
     const token = getAccessToken();
@@ -217,6 +231,18 @@ export function useBookDetailController() {
       return next;
     });
   }, [book?.uploadJobs, seenRecoveryToasts]);
+
+  useEffect(() => {
+    setDismissedTaskProgress((prev) => resetDismissedTaskProgress(prev, repairTask, 'repair'));
+  }, [repairTaskKey, repairTask?.state]);
+
+  useEffect(() => {
+    setDismissedTaskProgress((prev) => resetDismissedTaskProgress(prev, restoreTask, 'restore'));
+  }, [restoreTaskKey, restoreTask?.state]);
+
+  useEffect(() => {
+    setDismissedTaskProgress((prev) => resetDismissedTaskProgress(prev, restructureTask, 'restructure'));
+  }, [restructureTaskKey, restructureTask?.state]);
 
   function showError(message: string) {
     setError(message);
@@ -428,6 +454,33 @@ export function useBookDetailController() {
       toast.error(message);
     } finally {
       setRestructureLoading(false);
+    }
+  }
+
+  async function runPageEmbedding() {
+    const token = getAccessToken();
+    if (!token) {
+      return;
+    }
+
+    setEmbeddingLoading(true);
+    setEmbeddingMessage(null);
+    try {
+      const result = await apiFetch<{ accepted: boolean; modelId?: string; task?: LlmTask }>(
+        `/books/${id}/embeddings`,
+        token,
+        { method: 'POST' }
+      );
+      await loadBook(token);
+      const message = result.task?.message ?? `페이지 임베딩 생성을 시작했습니다.${result.modelId ? ` 모델 ${result.modelId}` : ''}`;
+      setEmbeddingMessage(message);
+      toast.success(message);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '페이지 임베딩 생성 실패';
+      setEmbeddingMessage(message);
+      toast.error(message);
+    } finally {
+      setEmbeddingLoading(false);
     }
   }
 
@@ -670,6 +723,20 @@ export function useBookDetailController() {
     setActiveQueueJobId(null);
   }
 
+  function dismissTaskProgress(taskType: 'repair' | 'restore' | 'restructure') {
+    const taskKey =
+      taskType === 'repair' ? repairTaskKey : taskType === 'restore' ? restoreTaskKey : restructureTaskKey;
+
+    if (!taskKey) {
+      return;
+    }
+
+    setDismissedTaskProgress((prev) => ({
+      ...prev,
+      [taskType]: taskKey
+    }));
+  }
+
   return {
     activeQueueJob,
     activeQueueJobId,
@@ -683,6 +750,9 @@ export function useBookDetailController() {
     confirmPending,
     confirmState,
     deleting,
+    embeddingLoading,
+    embeddingMessage,
+    embeddingTask,
     error,
     expandedMajors,
     firstChapter,
@@ -703,6 +773,9 @@ export function useBookDetailController() {
     repairSheetOpen,
     repairStopping,
     repairTask,
+    showRepairTaskProgress,
+    showRestoreTaskProgress,
+    showRebuildTaskProgress,
     requestConfirmation,
     restoreLoading,
     restoreMessage,
@@ -732,9 +805,56 @@ export function useBookDetailController() {
     restoreMarkdownRepair,
     runJobAction,
     runMarkdownRepair,
+    runPageEmbedding,
     runStructureRebuild,
     setAllQueueImages,
     setAllQueueOutputs,
-    stopMarkdownRepair
+    stopMarkdownRepair,
+    dismissTaskProgress
   };
+}
+
+function createTaskProgressKey(task: LlmTask | null) {
+  if (!task || task.state === 'IDLE') {
+    return null;
+  }
+
+  return JSON.stringify({
+    state: task.state,
+    processed: task.processed,
+    total: task.total,
+    label: task.label,
+    message: task.message ?? '',
+    updatedAt: task.updatedAt ?? ''
+  });
+}
+
+function shouldShowTaskProgress(task: LlmTask | null, dismissedKey: string | null, taskKey: string | null) {
+  if (!task || task.state === 'IDLE' || !taskKey) {
+    return false;
+  }
+
+  if (task.state === 'RUNNING') {
+    return true;
+  }
+
+  return dismissedKey !== taskKey;
+}
+
+function resetDismissedTaskProgress(
+  prev: Record<'repair' | 'restore' | 'restructure', string | null>,
+  task: LlmTask | null,
+  taskType: 'repair' | 'restore' | 'restructure'
+) {
+  if (!task || task.state === 'IDLE' || task.state === 'RUNNING') {
+    if (prev[taskType] == null) {
+      return prev;
+    }
+    return {
+      ...prev,
+      [taskType]: null
+    };
+  }
+
+  return prev;
 }

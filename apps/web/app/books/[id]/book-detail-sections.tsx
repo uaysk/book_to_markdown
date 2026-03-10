@@ -16,7 +16,8 @@ import {
   Search,
   Trash2,
   WandSparkles,
-  PanelBottomOpen
+  PanelBottomOpen,
+  X
 } from 'lucide-react';
 import {
   Badge,
@@ -42,7 +43,7 @@ import { NavButton } from '@/app/components/nav-button';
 import { ProgressRow } from '@/app/components/progress-row';
 import { StatusBadge } from '@/app/components/status-badge';
 import type { BodyChapterGroup, Chapter, Job, JobAction, JobPage, LlmTask, RepairPage, SearchResult, UploadProgressState } from './book-detail.types';
-import { taskPercent } from './book-detail.utils';
+import { estimateJobRemainingLabel, taskPercent } from './book-detail.utils';
 import { ChapterLink } from './chapter-link';
 import { QueueImage } from './queue-image';
 
@@ -57,6 +58,7 @@ type BookOverviewCardProps = {
 export function BookOverviewCard({ title, latestJob, latestJobStatus, deleting, onRequestDelete }: BookOverviewCardProps) {
   const latestJobPercent =
     latestJob && latestJob.totalPages > 0 ? Math.round((latestJob.processedPages / latestJob.totalPages) * 100) : 0;
+  const latestJobEta = estimateJobRemainingLabel(latestJob);
 
   return (
     <Card className="border-white/10 bg-white/6 shadow-2xl shadow-black/20 backdrop-blur-xl">
@@ -91,7 +93,7 @@ export function BookOverviewCard({ title, latestJob, latestJobStatus, deleting, 
             <ProgressRow
               label="OCR 작업 진행"
               value={latestJobPercent}
-              meta={`${latestJob.processedPages}/${latestJob.totalPages} 페이지 처리`}
+              meta={[`${latestJob.processedPages}/${latestJob.totalPages} 페이지 처리`, latestJobEta].filter(Boolean).join(' · ')}
             />
           </>
         ) : null}
@@ -212,7 +214,7 @@ export function SearchCard({
         <CardTitle className="flex items-center gap-2">
           <Search className="size-5" /> 검색
         </CardTitle>
-        <CardDescription>키워드 검색과 의미검색을 같은 결과 영역에서 전환합니다.</CardDescription>
+        <CardDescription>의미검색은 페이지 임베딩 생성 후 사용할 수 있습니다.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Tabs value={searchMode} onValueChange={(value) => onSearchModeChange(value as 'keyword' | 'semantic')}>
@@ -259,17 +261,25 @@ type BookOutlineCardProps = {
   repairTask: LlmTask | null;
   restructureTask: LlmTask | null;
   restoreTask: LlmTask | null;
+  embeddingTask: LlmTask | null;
+  showRepairTaskProgress: boolean;
+  showRestoreTaskProgress: boolean;
+  showRebuildTaskProgress: boolean;
   anyLlmTaskRunning: boolean;
+  embeddingLoading: boolean;
   repairLoading: boolean;
   repairStopping: boolean;
   restoreLoading: boolean;
   restructureLoading: boolean;
+  embeddingMessage: string | null;
   repairRollbackAvailable: boolean;
   repairMessage: string | null;
   restoreMessage: string | null;
   restructureMessage: string | null;
+  onRunPageEmbedding: () => void;
   onRunMarkdownRepair: () => void;
   onStopMarkdownRepair: () => void;
+  onDismissTaskProgress: (taskType: 'repair' | 'restore' | 'restructure') => void;
   onShowRepairSheet: () => void;
   onRequestRestore: () => void;
   onRunStructureRebuild: () => void;
@@ -286,28 +296,41 @@ export function BookOutlineCard({
   repairTask,
   restructureTask,
   restoreTask,
+  embeddingTask,
+  showRepairTaskProgress,
+  showRestoreTaskProgress,
+  showRebuildTaskProgress,
   anyLlmTaskRunning,
+  embeddingLoading,
   repairLoading,
   repairStopping,
   restoreLoading,
   restructureLoading,
+  embeddingMessage,
   repairRollbackAvailable,
   repairMessage,
   restoreMessage,
   restructureMessage,
+  onRunPageEmbedding,
   onRunMarkdownRepair,
   onStopMarkdownRepair,
+  onDismissTaskProgress,
   onShowRepairSheet,
   onRequestRestore,
   onRunStructureRebuild
 }: BookOutlineCardProps) {
+  const showEmbeddingProgress =
+    !!embeddingTask &&
+    (embeddingTask.state !== 'IDLE' || !!embeddingTask.message || embeddingTask.total > 0 || !!embeddingTask.updatedAt);
+  const embeddingProgressTask = showEmbeddingProgress ? embeddingTask : null;
+
   return (
     <Card className="border-white/10 bg-card/92 shadow-xl shadow-black/20">
       <CardHeader className="space-y-5">
         <SectionHeading
           eyebrow="Reading Flow"
           title="챕터 목차"
-          description="챕터 재구성과 수식 복구는 자동이 아니라 수동 실행입니다. 이전 OCR에 사용한 같은 모델을 그대로 사용합니다."
+          description="수식 복구, 구조 정리, 페이지 임베딩은 자동이 아니라 각각 수동 실행입니다. 수식 복구와 구조 정리는 현재 설정된 LLM 모델을 사용하고, 별도 LLM 모델이 없으면 OCR 기본 모델을 사용합니다."
           actions={
             <>
               <Button variant="secondary" onClick={onRunMarkdownRepair} disabled={repairLoading || anyLlmTaskRunning}>
@@ -338,6 +361,14 @@ export function BookOutlineCard({
                 <RefreshCcw className="mr-2 size-4" />
                 {restructureLoading || restructureTask?.state === 'RUNNING' ? 'LLM 구조 정리 중...' : 'LLM 구조 정리 실행'}
               </Button>
+              <Button
+                variant="secondary"
+                onClick={onRunPageEmbedding}
+                disabled={embeddingLoading || embeddingTask?.state === 'RUNNING'}
+              >
+                <RefreshCcw className="mr-2 size-4" />
+                {embeddingLoading || embeddingTask?.state === 'RUNNING' ? '페이지 임베딩 생성 중...' : '페이지 임베딩 생성'}
+              </Button>
               {firstChapter ? (
                 <NavButton href={`/books/${bookId}/chapters/${firstChapter.chapterOrder}`}>
                   <BookOpen className="mr-2 size-4" />
@@ -348,28 +379,79 @@ export function BookOutlineCard({
           }
         />
         <div className="space-y-3">
-          {repairTask && repairTask.state !== 'IDLE' ? (
+          {repairTask && showRepairTaskProgress ? (
             <ProgressRow
               label={`수식/Markdown 복구: ${repairTask.label}`}
               value={taskPercent(repairTask)}
               meta={`${repairTask.processed}/${Math.max(repairTask.total, 1)} ${repairTask.message ?? ''}`.trim()}
+              trailing={
+                repairTask.state !== 'RUNNING' ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon-sm"
+                    className="size-7 rounded-full"
+                    onClick={() => onDismissTaskProgress('repair')}
+                    aria-label="수식 복구 진행 바 닫기"
+                  >
+                    <X className="size-4" />
+                  </Button>
+                ) : null
+              }
             />
           ) : null}
-          {restoreTask && restoreTask.state !== 'IDLE' ? (
+          {restoreTask && showRestoreTaskProgress ? (
             <ProgressRow
               label={`복원: ${restoreTask.label}`}
               value={taskPercent(restoreTask)}
               meta={`${restoreTask.processed}/${Math.max(restoreTask.total, 1)} ${restoreTask.message ?? ''}`.trim()}
+              trailing={
+                restoreTask.state !== 'RUNNING' ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon-sm"
+                    className="size-7 rounded-full"
+                    onClick={() => onDismissTaskProgress('restore')}
+                    aria-label="복원 진행 바 닫기"
+                  >
+                    <X className="size-4" />
+                  </Button>
+                ) : null
+              }
             />
           ) : null}
-          {restructureTask && restructureTask.state !== 'IDLE' ? (
+          {restructureTask && showRebuildTaskProgress ? (
             <ProgressRow
               label={`구조 정리: ${restructureTask.label}`}
               value={taskPercent(restructureTask)}
               meta={`${restructureTask.processed}/${Math.max(restructureTask.total, 1)} ${restructureTask.message ?? ''}`.trim()}
+              trailing={
+                restructureTask.state !== 'RUNNING' ? (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon-sm"
+                    className="size-7 rounded-full"
+                    onClick={() => onDismissTaskProgress('restructure')}
+                    aria-label="구조 정리 진행 바 닫기"
+                  >
+                    <X className="size-4" />
+                  </Button>
+                ) : null
+              }
+            />
+          ) : null}
+          {embeddingProgressTask ? (
+            <ProgressRow
+              label={`페이지 임베딩: ${embeddingProgressTask.label}`}
+              value={taskPercent(embeddingProgressTask)}
+              meta={`${embeddingProgressTask.processed}/${Math.max(embeddingProgressTask.total, 1)} ${embeddingProgressTask.message ?? ''}`.trim()}
             />
           ) : null}
         </div>
+        {embeddingTask?.modelId ? <p className="text-sm text-muted-foreground">임베딩 모델: {embeddingTask.modelId}</p> : null}
+        {embeddingMessage ? <p className="text-sm text-muted-foreground">{embeddingMessage}</p> : null}
         {repairMessage ? <p className="text-sm text-muted-foreground">{repairMessage}</p> : null}
         {restoreMessage ? <p className="text-sm text-muted-foreground">{restoreMessage}</p> : null}
         {restructureMessage ? <p className="text-sm text-muted-foreground">{restructureMessage}</p> : null}
@@ -470,6 +552,7 @@ export function BookJobsCard({
           const effectiveStatus = optimisticJobStatus[job.id] ?? job.status;
           const isBusy = jobActionLoading !== null;
           const percent = job.totalPages > 0 ? Math.round((job.processedPages / job.totalPages) * 100) : 0;
+          const jobEta = estimateJobRemainingLabel({ ...job, status: effectiveStatus });
 
           return (
             <Card key={job.id} className="border-white/8 bg-white/4 shadow-none">
@@ -524,7 +607,11 @@ export function BookJobsCard({
                     </Button>
                   </div>
                 </div>
-                <ProgressRow label="작업 진행률" value={percent} meta={jobFeedback[job.id]} />
+                <ProgressRow
+                  label="작업 진행률"
+                  value={percent}
+                  meta={[`${job.processedPages}/${job.totalPages} 페이지 · 실패 ${job.failedPages}`, jobEta, jobFeedback[job.id]].filter(Boolean).join(' · ')}
+                />
                 {job.latestRecovery ? (
                   <p className="text-xs text-amber-200">
                     자동 복구: {new Date(job.latestRecovery.at).toLocaleString()} · {job.latestRecovery.fromStatus ?? 'PROCESSING'} 상태가{' '}
@@ -585,6 +672,8 @@ export function JobQueueSheet({
   onToggleQueueImage,
   onToggleQueueOutput
 }: JobQueueSheetProps) {
+  const activeQueueJobEta = estimateJobRemainingLabel(activeQueueJob ? { ...activeQueueJob, status: activeQueueJobStatus ?? activeQueueJob.status } : null);
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex h-full w-full flex-col border-white/10 bg-card/96 p-0 sm:max-w-4xl">
@@ -598,7 +687,12 @@ export function JobQueueSheet({
               <ProgressRow
                 label="작업 진행률"
                 value={activeQueueJob.totalPages > 0 ? Math.round((activeQueueJob.processedPages / activeQueueJob.totalPages) * 100) : 0}
-                meta={`${activeQueueJob.processedPages}/${activeQueueJob.totalPages} 페이지 · 실패 ${activeQueueJob.failedPages}`}
+                meta={[
+                  `${activeQueueJob.processedPages}/${activeQueueJob.totalPages} 페이지 · 실패 ${activeQueueJob.failedPages}`,
+                  activeQueueJobEta
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               />
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="secondary" size="sm" onClick={() => onSetAllQueueImages(true)}>
@@ -619,8 +713,8 @@ export function JobQueueSheet({
               <div className="space-y-4 pb-6">
                 {pages.map((page) => (
                   <Card key={page.id} className="border-white/8 bg-card/80 shadow-none">
-                    <CardHeader className="space-y-2 py-4">
-                      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                    <CardHeader className="space-y-1.5 px-4 py-3">
+                      <div className="flex flex-col gap-1.5 md:flex-row md:items-center md:justify-between">
                         <div className="min-w-0 flex flex-wrap items-center gap-2">
                           <Badge variant="secondary">#{page.pageOrder}</Badge>
                           <StatusBadge status={page.status} />
@@ -628,12 +722,24 @@ export function JobQueueSheet({
                         </div>
                         <div className="flex flex-wrap items-center justify-end gap-2">
                           {page.imageKey ? (
-                            <Button type="button" variant="secondary" size="sm" onClick={() => onToggleQueueImage(page.id)}>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              className="h-8 px-2.5 text-xs"
+                              onClick={() => onToggleQueueImage(page.id)}
+                            >
                               {visibleQueueImages[page.id] ? <EyeOff className="mr-2 size-4" /> : <Eye className="mr-2 size-4" />}
                               {visibleQueueImages[page.id] ? '이미지 숨기기' : '이미지 보기'}
                             </Button>
                           ) : null}
-                          <Button type="button" variant="secondary" size="sm" onClick={() => onToggleQueueOutput(page.id)}>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="h-8 px-2.5 text-xs"
+                            onClick={() => onToggleQueueOutput(page.id)}
+                          >
                             {visibleQueueOutputs[page.id] ? '출력 숨기기' : '출력 보기'}
                           </Button>
                         </div>
@@ -644,10 +750,10 @@ export function JobQueueSheet({
                     </CardHeader>
                     {visibleQueueImages[page.id] || visibleQueueOutputs[page.id] ? (
                       <CardContent
-                        className={`grid gap-4 ${visibleQueueImages[page.id] && visibleQueueOutputs[page.id] ? 'lg:grid-cols-[280px_minmax(0,1fr)]' : ''}`}
+                        className={`grid gap-3 px-4 pb-4 pt-0 ${visibleQueueImages[page.id] && visibleQueueOutputs[page.id] ? 'lg:grid-cols-[240px_minmax(0,1fr)]' : ''}`}
                       >
                         {visibleQueueImages[page.id] ? (
-                          <div className="space-y-3">
+                          <div className="space-y-2">
                             {page.imageKey ? (
                               <QueueImage
                                 path={`/books/${bookId}/jobs/${activeQueueJob.id}/pages/${page.pageOrder}/image`}
@@ -659,7 +765,7 @@ export function JobQueueSheet({
                           </div>
                         ) : null}
                         {visibleQueueOutputs[page.id] ? (
-                          <div className="ocr-preview min-w-0">
+                          <div className="ocr-preview min-w-0 text-sm">
                             <MarkdownRenderer
                               markdown={
                                 page.status === 'PROCESSING'

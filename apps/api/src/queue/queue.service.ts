@@ -11,6 +11,9 @@ export class QueueService implements OnModuleDestroy {
   private readonly queue = new Queue('book-upload-jobs', {
     connection: { url: env.redisUrl }
   });
+  private readonly embeddingQueue = new Queue('book-embedding-jobs', {
+    connection: { url: env.redisUrl }
+  });
   private readonly cleanupQueue = new Queue('s3-cleanup-jobs', {
     connection: { url: env.redisUrl }
   });
@@ -41,8 +44,33 @@ export class QueueService implements OnModuleDestroy {
   }
 
   async getHealthSnapshot() {
-    const counts = await this.queue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused');
-    return counts;
+    const [upload, embedding] = await Promise.all([
+      this.queue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused'),
+      this.embeddingQueue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused')
+    ]);
+
+    const counts = {
+      waiting: upload.waiting + embedding.waiting,
+      active: upload.active + embedding.active,
+      completed: upload.completed + embedding.completed,
+      failed: upload.failed + embedding.failed,
+      delayed: upload.delayed + embedding.delayed,
+      paused: upload.paused + embedding.paused
+    };
+
+    return {
+      ...counts,
+      upload,
+      embedding
+    };
+  }
+
+  async enqueueEmbedding(payload: Record<string, unknown>) {
+    const job = await this.embeddingQueue.add('process-book-embedding', payload, {
+      removeOnComplete: 200,
+      removeOnFail: 200
+    });
+    return job.id?.toString() ?? null;
   }
 
   async enqueueS3Cleanup(keys: string[]) {
@@ -68,6 +96,7 @@ export class QueueService implements OnModuleDestroy {
 
   async onModuleDestroy() {
     await this.queue.close();
+    await this.embeddingQueue.close();
     await this.cleanupQueue.close();
   }
 }

@@ -324,8 +324,6 @@
   - Reason: fresh installs on alpine were intermittently crashing during `prisma generate`.
 - `openssl` is explicitly installed in api/worker builder and runner stages.
   - Reason: Prisma emitted OpenSSL detection warnings on slim without it.
-- Workspace-local `apps/*/node_modules` are no longer copied in Docker runtime images.
-  - With the current `npm ci` workspace layout, only root `node_modules` is guaranteed to exist.
 - Current builder stabilization for `node:22-slim`:
   - keep Node image version on `node:22-slim`
   - set builder env:
@@ -344,6 +342,44 @@
     - `npm run build -w @book2md/api`
     - `npm run build -w @book2md/worker`
   - without this, containers can run stale local `dist` output even when source files changed.
+- Image-size optimization now depends on keeping service-specific runtime stages.
+  - `apps/api` and `apps/worker` use a separate `prod-deps` stage with:
+    - `npm ci --omit=dev --workspace ... --include-workspace-root=false`
+  - Do not revert runner stages to copying the builder's full workspace `node_modules`.
+  - That older pattern inflated each runtime image by roughly `800MB+` because web/Next dependencies leaked into api/worker images.
+- Current api/worker runtime copy rules:
+  - copy filtered root `node_modules` from `prod-deps`
+  - copy built package outputs only:
+    - `packages/database/dist`
+    - `packages/shared/dist`
+  - `apps/api/node_modules` is still copied because api currently has nested runtime deps there
+  - `apps/worker/node_modules` is not currently needed in the runtime image
+- Web image optimization rules:
+  - `apps/web/next.config.ts` must keep:
+    - `output: 'standalone'`
+    - `outputFileTracingRoot`
+    - `transpilePackages: ['@book2md/shared', '@book2md/ui']`
+  - `apps/web/Dockerfile` runner should copy only:
+    - `.next/standalone`
+    - `.next/static`
+    - `public`
+  - Do not reintroduce full root `node_modules` or full `.next` copies into the web runner image.
+- Shared-package build rule for Docker:
+  - because `.dockerignore` now excludes `dist`, Docker builders must build `@book2md/shared` inside the container before building `api`, `worker`, or `web`
+  - do not rely on host-side `packages/shared/dist` being present in build context
+- `.dockerignore` should continue excluding generated build artifacts such as:
+  - `**/dist`
+  - `**/.next`
+  - `**/coverage`
+  - `**/.turbo`
+  - `**/.cache`
+  - `**/*.tsbuildinfo`
+- Last verified image-size pass:
+  - `docker compose build api worker web`
+  - resulting images were approximately:
+    - `book_to_markdown-web:latest` `303MB`
+    - `book_to_markdown-api:latest` `525MB`
+    - `book_to_markdown-worker:latest` `490MB`
 
 ## Build / Runtime Commands Used Repeatedly
 - Frontend build:
@@ -385,6 +421,8 @@
   - `packages/ui/package.json`
 - Web Docker image currently uses `node:22-slim`.
   - `node:22-alpine` caused `next build` to crash with `SIGSEGV` during static page generation.
-- API and worker runtime images now need app-local `node_modules` copied in addition to root `node_modules`.
-  - Otherwise runtime can fail with missing workspace/local deps such as `reflect-metadata` or `next`.
+- Do not assume every runtime image needs app-local `apps/*/node_modules`.
+  - `apps/api` currently still copies `apps/api/node_modules`
+  - `apps/worker` currently does not
+  - if runtime failures appear after future dependency changes, inspect the service-specific runtime tree before reintroducing broad copies
 - If browser snapshots appear blank on authenticated pages, first verify login state and then inspect accessibility snapshot rather than relying on plain text matching alone.

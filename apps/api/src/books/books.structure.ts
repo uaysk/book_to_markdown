@@ -19,6 +19,7 @@ export function buildStructuredBookDocuments(
   tocPageOrders: number[]
 ): StructuredBookDocuments {
   const excludedPages = new Set(tocPageOrders);
+  const tocPages = [...pages].filter((page) => excludedPages.has(page.pageOrder)).sort((a, b) => a.pageOrder - b.pageOrder);
   const sortedPages = [...pages].filter((page) => !excludedPages.has(page.pageOrder)).sort((a, b) => a.pageOrder - b.pageOrder);
   const sortedOutline = [...outline];
   const chapters: StructuredChapterDocument[] = [];
@@ -45,10 +46,21 @@ export function buildStructuredBookDocuments(
 
     if (entry.chapterType === ChapterType.FRONT_MATTER) {
       frontMatterOrder += 1;
+      const frontMatterStartPage = entry.startPage;
+      const tocFrontMatter = isTocFrontMatterTitle(entry.title) ? tocPages : [];
+      const leadingFrontMatterPages =
+        frontMatterStartPage == null
+          ? []
+          : sortedPages.filter(
+              (page) =>
+                page.pageOrder > consumedUntil &&
+                page.pageOrder < frontMatterStartPage &&
+                (nextRealStart == null || page.pageOrder < nextRealStart)
+            );
       const trimmedFrontMatterPages =
         chapterPages.length > 0 && nextBodyEntry ? trimTrailingMajorIntroPages(chapterPages, nextBodyEntry.majorTitle) : chapterPages;
       const fallbackFrontMatterPages =
-        entry.startPage == null
+        frontMatterStartPage == null
           ? sortedPages.filter(
               (page) =>
                 page.pageOrder > consumedUntil &&
@@ -57,7 +69,13 @@ export function buildStructuredBookDocuments(
             )
           : [];
       const slug = makeSlug(entry.title, `front-${frontMatterOrder}`);
-      const pageDocs = (trimmedFrontMatterPages.length > 0 ? trimmedFrontMatterPages : fallbackFrontMatterPages).map<StructuredPageDocument>((page) => ({
+      const assignedFrontMatterPages =
+        tocFrontMatter.length > 0
+          ? tocFrontMatter
+          : trimmedFrontMatterPages.length > 0
+            ? [...leadingFrontMatterPages, ...trimmedFrontMatterPages]
+            : fallbackFrontMatterPages;
+      const pageDocs = assignedFrontMatterPages.map<StructuredPageDocument>((page) => ({
         ...page,
         majorOrder: 0,
         majorTitle: 'front-matter',
@@ -310,20 +328,23 @@ export function extractOutlineFromLocalToc(pages: PageOcrOutput[]): OutlineDraft
       .map((line) => normalizeTitle(line.replace(/^#{1,6}\s+/, '')))
       .filter(Boolean);
 
-    for (const line of lines) {
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
       if (/^(차례|contents?)$/i.test(line)) {
         continue;
       }
 
       const majorMatch = line.match(/^(\d+)\s*장\s+(.+?)$/);
       if (majorMatch) {
-        currentMajorTitle = splitTocLocator(majorMatch[2]).title;
+        const locator = readTocLocator(lines, index, majorMatch[2]);
+        currentMajorTitle = locator.title;
+        index = locator.nextIndex;
         continue;
       }
 
       const subMatch = line.match(/^(\d+)\.(\d+)\s+(.+?)$/);
       if (subMatch && currentMajorTitle) {
-        const locator = splitTocLocator(subMatch[3]);
+        const locator = readTocLocator(lines, index, subMatch[3]);
         const subTitle = locator.title;
         if (!subTitle) {
           continue;
@@ -338,6 +359,7 @@ export function extractOutlineFromLocalToc(pages: PageOcrOutput[]): OutlineDraft
           subTitle,
           tocLocator: locator.page
         });
+        index = locator.nextIndex;
       }
     }
   }
@@ -358,6 +380,10 @@ export function extractOutlineFromLocalToc(pages: PageOcrOutput[]): OutlineDraft
         frontMatter.push({ title });
       }
     }
+  }
+
+  if (tocPageOrders.length > 0 && !frontMatter.some((entry) => isTocFrontMatterTitle(entry.title))) {
+    frontMatter.push({ title: '차례' });
   }
 
   return {
@@ -602,4 +628,26 @@ function splitTocLocator(input: string) {
     title: normalizeTitle(match[1]),
     page
   };
+}
+
+function readTocLocator(lines: string[], index: number, rawTitle: string) {
+  const inline = splitTocLocator(rawTitle);
+  if (inline.page != null) {
+    return { ...inline, nextIndex: index };
+  }
+
+  const nextLine = normalizeTitle(lines[index + 1] ?? '');
+  if (/^\d+$/.test(nextLine)) {
+    return {
+      title: inline.title,
+      page: Number(nextLine),
+      nextIndex: index + 1
+    };
+  }
+
+  return { ...inline, nextIndex: index };
+}
+
+function isTocFrontMatterTitle(title: string) {
+  return /^(차례|contents?)$/i.test(normalizeTitle(title));
 }

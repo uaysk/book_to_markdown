@@ -1,22 +1,16 @@
-import { clearSession } from './auth';
+import { clearSession, getRefreshToken, getUser, updateSessionTokens } from './auth';
 import { API_BASE_URL } from './config';
 
+type RefreshedSession = {
+  accessToken: string;
+  refreshToken: string;
+  user: { id: string; email: string; role: 'USER' | 'ADMIN' };
+};
+
+let refreshPromise: Promise<RefreshedSession | null> | null = null;
+
 export async function apiFetch<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
-  if (!headers.has('Content-Type') && !(init?.body instanceof FormData)) {
-    headers.set('Content-Type', 'application/json');
-  }
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-
-  const res = await fetchWithRetry(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers,
-    cache: 'no-store'
-  });
-
-  handleUnauthorized(res.status, token);
+  const res = await authorizedFetch(path, token, init);
 
   if (!res.ok) {
     const text = await res.text();
@@ -27,18 +21,7 @@ export async function apiFetch<T>(path: string, token?: string, init?: RequestIn
 }
 
 export async function apiFetchBlob(path: string, token?: string, init?: RequestInit): Promise<Blob> {
-  const headers = new Headers(init?.headers);
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-
-  const res = await fetchWithRetry(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers,
-    cache: 'no-store'
-  });
-
-  handleUnauthorized(res.status, token);
+  const res = await authorizedFetch(path, token, init);
 
   if (!res.ok) {
     const text = await res.text();
@@ -53,6 +36,50 @@ export function apiUpload<T>(
   token: string,
   body: FormData,
   onProgress?: (progress: { loaded: number; total: number; percent: number }) => void
+): Promise<T> {
+  return uploadWithRefresh<T>(path, token, body, onProgress, true);
+}
+
+async function authorizedFetch(path: string, token?: string, init?: RequestInit) {
+  const response = await sendAuthorizedRequest(path, token, init);
+  if (response.status !== 401 || !token) {
+    if (response.status === 401) {
+      handleUnauthorized();
+    }
+    return response;
+  }
+
+  const refreshed = await refreshSession();
+  if (!refreshed) {
+    handleUnauthorized();
+    return response;
+  }
+
+  return sendAuthorizedRequest(path, refreshed.accessToken, init);
+}
+
+async function sendAuthorizedRequest(path: string, token?: string, init?: RequestInit) {
+  const headers = new Headers(init?.headers);
+  if (!headers.has('Content-Type') && !(init?.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  return fetchWithRetry(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers,
+    cache: 'no-store'
+  });
+}
+
+function uploadWithRefresh<T>(
+  path: string,
+  token: string,
+  body: FormData,
+  onProgress: ((progress: { loaded: number; total: number; percent: number }) => void) | undefined,
+  allowRefreshRetry: boolean
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -74,9 +101,24 @@ export function apiUpload<T>(
     };
 
     xhr.onerror = () => reject(new Error('업로드 요청 실패'));
-    xhr.onload = () => {
+    xhr.onload = async () => {
+      if (xhr.status === 401 && allowRefreshRetry) {
+        const refreshed = await refreshSession();
+        if (refreshed) {
+          try {
+            resolve(await uploadWithRefresh<T>(path, refreshed.accessToken, body, onProgress, false));
+            return;
+          } catch (error) {
+            reject(error);
+            return;
+          }
+        }
+      }
+
       if (xhr.status === 401) {
-        handleUnauthorized(xhr.status, token);
+        handleUnauthorized();
+        reject(new Error('인증이 만료되었습니다. 다시 로그인해 주세요.'));
+        return;
       }
 
       if (xhr.status >= 200 && xhr.status < 300) {
@@ -95,8 +137,48 @@ export function apiUpload<T>(
   });
 }
 
-function handleUnauthorized(status: number, token?: string) {
-  if (status !== 401 || !token || typeof window === 'undefined') {
+async function refreshSession(): Promise<RefreshedSession | null> {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  if (refreshPromise) {
+    return refreshPromise;
+  }
+
+  const refreshToken = getRefreshToken();
+  const user = getUser<RefreshedSession['user']>();
+  if (!refreshToken || !user) {
+    return null;
+  }
+
+  refreshPromise = fetch(`${API_BASE_URL}/auth/refresh`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ refreshToken }),
+    cache: 'no-store'
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        return null;
+      }
+
+      const session = (await res.json()) as RefreshedSession;
+      updateSessionTokens(session.accessToken, session.refreshToken);
+      return session;
+    })
+    .catch(() => null)
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
+}
+
+function handleUnauthorized() {
+  if (typeof window === 'undefined') {
     return;
   }
 

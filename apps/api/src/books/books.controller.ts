@@ -115,4 +115,9 @@ export class BooksController {
   restructureBook(@Req() req: { user: AuthUser }, @Param('id') id: string) {
     return this.booksService.rebuildBookStructure(req.user, id);
   }
+
+  @Post(':id/embeddings')
+  runPageEmbedding(@Req() req: { user: AuthUser }, @Param('id') id: string) {
+    return this.booksService.runPageEmbedding(req.user, id);
+  }
 }

@@ -7,7 +7,6 @@ import naturalCompare from 'natural-compare-lite';
 import slugify from 'slugify';
 import { env } from '../env';
 import { PrismaService } from '../prisma.service';
-import { EmbeddingClientService } from '../model/embedding-client.service';
 import { OcrClientService } from '../model/ocr-client.service';
 import { S3Service } from '../storage/s3.service';
 
@@ -62,6 +61,8 @@ interface StructuredBookDocuments {
 export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
   private static readonly PAGE_ABORT_RETRY_LIMIT = 2;
   private static readonly HEARTBEAT_RETRY_DELAYS_MS = [150, 500, 1000] as const;
+  private static readonly MAX_STALE_AUTO_RESUME_ATTEMPTS = 3;
+  private static readonly STALE_JOB_CUTOFF_MS = 90_000;
   private readonly logger = new Logger(UploadWorkerService.name);
   private readonly instanceId = randomUUID();
   private worker: Worker | null = null;
@@ -75,8 +76,7 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly s3Service: S3Service,
-    private readonly ocrClient: OcrClientService,
-    private readonly embeddingClient: EmbeddingClientService
+    private readonly ocrClient: OcrClientService
   ) {}
 
   async onModuleInit() {
@@ -170,21 +170,23 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
       }
 
       const pages = await this.loadPages(payload, dbJob);
-      const existingPages = payload.resume
-        ? await this.prisma.bookPage.findMany({
-            where: { jobId: payload.jobId },
-            orderBy: { pageOrder: 'asc' },
-            select: {
-              pageOrder: true,
-              sourcePath: true,
-              imageKey: true,
-              text: true,
-              status: true
-            }
-          })
-        : [];
+      const existingPages = await this.prisma.bookPage.findMany({
+        where: { jobId: payload.jobId },
+        orderBy: { pageOrder: 'asc' },
+        select: {
+          pageOrder: true,
+          sourcePath: true,
+          imageKey: true,
+          text: true,
+          status: true
+        }
+      });
 
-      const canResume = payload.resume && existingPages.length === pages.length && existingPages.length > 0;
+      const resumeRequested =
+        payload.resume ||
+        dbJob.status === UploadJobStatus.PROCESSING ||
+        (dbJob.status === UploadJobStatus.PENDING && existingPages.length > 0);
+      const canResume = resumeRequested && existingPages.length === pages.length && existingPages.length > 0;
       const pageIndexesToProcess: number[] = [];
       let processedPages = 0;
       let failedPages = 0;
@@ -491,42 +493,7 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
         if (!chapter.hasContent) {
           continue;
         }
-
-        const paragraphs = chapter.markdown
-          .split(/\n{2,}/)
-          .map((p) => p.trim())
-          .filter((p) => p.length > 0);
-
-        let chunkOrder = 1;
-        for (const paragraph of paragraphs) {
-          let embedding: number[] | null = null;
-          try {
-            embedding = await this.embeddingClient.embed(paragraph, embeddingModel);
-          } catch (error) {
-            await this.event(payload.jobId, 'EMBEDDING_FAILED', {
-              chapterOrder: chapter.chapterOrder,
-              chunkOrder,
-              error: String(error)
-            });
-          }
-
-          await this.prisma.bookChunk.create({
-            data: {
-              bookId: dbJob.bookId,
-              chapterId: created.id,
-              chunkOrder,
-              content: paragraph,
-              embedding: embedding ?? undefined
-            }
-          });
-          chunkOrder += 1;
-        }
       }
-
-      await this.prisma.$executeRawUnsafe(
-        `UPDATE "BookChunk" SET tsv = to_tsvector('simple', coalesce(content, '')) WHERE "bookId" = $1`,
-        dbJob.bookId
-      );
 
       const fullMarkdown = structuredBook.fullMarkdown;
       const fullKey = `book/${dbJob.bookId}/full/book.md`;
@@ -561,6 +528,15 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
         }
       });
 
+      await this.event(payload.jobId, 'EMBEDDING_STATUS', {
+        state: 'IDLE',
+        label: '페이지 임베딩 대기',
+        processed: 0,
+        total: pageOutputs.length,
+        modelId: embeddingModel,
+        message: '업로드는 완료되었습니다. 페이지 단위 임베딩은 수동으로 실행합니다.'
+      });
+
       await this.event(payload.jobId, 'JOB_FINISHED', {
         status,
         processedPages,
@@ -570,21 +546,7 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
     } catch (error) {
       this.logger.error(`Job ${payload.jobId} crashed`, error instanceof Error ? error.stack : String(error));
       const errorCode = deriveWorkerErrorCode(error);
-      await this.prisma.bookUploadJob.update({
-        where: { id: payload.jobId },
-        data: {
-          status: 'FAILED',
-          errorCode,
-          finishedAt: new Date(),
-          queueJobId: null,
-          pauseRequested: false,
-          cancelRequested: false
-        }
-      });
-      await this.event(payload.jobId, 'JOB_FAILED', {
-        reason: errorCode,
-        error: String(error)
-      });
+      await this.persistJobCrashState(payload.jobId, errorCode, error);
       return;
     } finally {
       this.stopJobControlWatcher(payload.jobId);
@@ -892,7 +854,10 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
         },
         select: {
           id: true,
+          type: true,
+          sourceKey: true,
           status: true,
+          errorCode: true,
           pauseRequested: true,
           cancelRequested: true,
           createdAt: true,
@@ -902,7 +867,7 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
         }
       });
 
-      const cutoffMs = Date.now() - 90_000;
+      const cutoffMs = Date.now() - UploadWorkerService.STALE_JOB_CUTOFF_MS;
 
       for (const candidate of candidates) {
         if (liveJobIds.has(candidate.id)) {
@@ -916,6 +881,11 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
 
         const recoveryCode =
           candidate.status === UploadJobStatus.PENDING ? 'QUEUE_RECOVERY_STALE' : 'WORKER_RECOVERY_STALE';
+
+        if (await this.tryAutoResumeStaleJob(candidate, recoveryCode)) {
+          this.logger.warn(`Auto-resumed stale job ${candidate.id} from status ${candidate.status}`);
+          continue;
+        }
 
         await this.prisma.$transaction(async (tx) => {
           await tx.bookPage.updateMany({
@@ -966,6 +936,158 @@ export class UploadWorkerService implements OnModuleInit, OnModuleDestroy {
     } finally {
       this.recovering = false;
     }
+  }
+
+  private async persistJobCrashState(jobId: string, errorCode: string, error: unknown) {
+    try {
+      await this.prisma.bookUploadJob.update({
+        where: { id: jobId },
+        data: {
+          status: 'FAILED',
+          errorCode,
+          finishedAt: new Date(),
+          queueJobId: null,
+          pauseRequested: false,
+          cancelRequested: false
+        }
+      });
+      await this.event(jobId, 'JOB_FAILED', {
+        reason: errorCode,
+        error: String(error)
+      });
+    } catch (persistError) {
+      this.logger.error(`Failed to persist worker crash state for ${jobId}: ${formatErrorMessage(persistError)}`);
+      await this.prisma.reconnect().catch((reconnectError) => {
+        this.logger.warn(`Worker Prisma reconnect failed after crash persistence error: ${formatErrorMessage(reconnectError)}`);
+      });
+    }
+  }
+
+  private async tryAutoResumeStaleJob(
+    candidate: {
+      id: string;
+      type: string;
+      sourceKey: string;
+      status: UploadJobStatus;
+      errorCode: string | null;
+      pauseRequested: boolean;
+      cancelRequested: boolean;
+      processedPages: number;
+      failedPages: number;
+    },
+    recoveryCode: 'QUEUE_RECOVERY_STALE' | 'WORKER_RECOVERY_STALE'
+  ) {
+    if (!this.queue) {
+      return false;
+    }
+
+    if (candidate.pauseRequested || candidate.cancelRequested) {
+      return false;
+    }
+
+    const previousAttempts = await this.countAutoResumeAttempts(candidate.id);
+    if (previousAttempts >= UploadWorkerService.MAX_STALE_AUTO_RESUME_ATTEMPTS) {
+      return false;
+    }
+
+    const modelId = await this.resolveJobModelId(candidate.id);
+    if (!modelId) {
+      return false;
+    }
+
+    const payload: UploadJobPayload = {
+      jobId: candidate.id,
+      type: candidate.type === 'IMAGES' ? 'IMAGES' : 'ZIP',
+      modelId,
+      resume: true
+    };
+    if (payload.type === 'ZIP') {
+      payload.sourceKey = candidate.sourceKey;
+    } else {
+      payload.sourceKeys = parseSourceKeys(candidate.sourceKey);
+    }
+
+    const queueJob = await this.queue.add('process-upload-job', payload, {
+      removeOnComplete: 200,
+      removeOnFail: 200
+    });
+    const queueJobId = queueJob.id?.toString() ?? null;
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.bookPage.updateMany({
+        where: {
+          jobId: candidate.id,
+          status: {
+            in: ['PENDING', 'PROCESSING', 'FAILED']
+          }
+        },
+        data: {
+          status: 'PENDING'
+        }
+      });
+
+      await tx.bookUploadJob.update({
+        where: { id: candidate.id },
+        data: {
+          status: UploadJobStatus.PENDING,
+          errorCode: null,
+          queueJobId,
+          finishedAt: null,
+          startedAt: null,
+          pauseRequested: false,
+          cancelRequested: false
+        }
+      });
+
+      await tx.jobEvent.create({
+        data: {
+          jobId: candidate.id,
+          type: 'JOB_AUTO_RESUMED',
+          payload: {
+            fromStatus: candidate.status,
+            previousErrorCode: candidate.errorCode,
+            recoveryCode,
+            attempt: previousAttempts + 1,
+            modelId,
+            processedPages: candidate.processedPages,
+            failedPages: candidate.failedPages
+          } as Prisma.JsonObject
+        }
+      });
+    });
+
+    return true;
+  }
+
+  private async countAutoResumeAttempts(jobId: string) {
+    return this.prisma.jobEvent.count({
+      where: {
+        jobId,
+        type: 'JOB_AUTO_RESUMED'
+      }
+    });
+  }
+
+  private async resolveJobModelId(jobId: string) {
+    const events = await this.prisma.jobEvent.findMany({
+      where: {
+        jobId,
+        type: {
+          in: ['JOB_AUTO_RESUMED', 'JOB_RESUMED', 'MODEL_WARMUP_COMPLETED', 'MODEL_WARMUP_STARTED', 'JOB_STARTED', 'JOB_ENQUEUED']
+        }
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { payload: true }
+    });
+
+    for (const event of events) {
+      const payload = event.payload as { modelId?: string } | null;
+      if (payload?.modelId) {
+        return payload.modelId;
+      }
+    }
+
+    return null;
   }
 }
 

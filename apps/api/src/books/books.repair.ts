@@ -1,5 +1,14 @@
 import { randomUUID } from 'crypto';
 
+import {
+  LATEX_BLOCK_CLOSE,
+  LATEX_BLOCK_OPEN,
+  LATEX_INLINE_CLOSE,
+  LATEX_INLINE_OPEN,
+  extractLatexMaskedSegments,
+  maskLatexMarkdown,
+  renderMaskedLatexMarkdown
+} from '@book2md/shared';
 import katex from 'katex';
 
 import type { MathRepairSegment, RepairBatchUnit } from './books.types';
@@ -22,18 +31,28 @@ function shouldRepairMathMarkdown(markdown: string): boolean {
 }
 
 export function normalizeMarkdownForRepair(markdown: string): string {
-  const trimmed = markdown.trim();
-  const fenced = trimmed.match(/^```(?:markdown|md|latex|tex|math)?\n([\s\S]*?)\n```$/i);
-  const unfenced = fenced ? fenced[1].trim() : trimmed;
-  return removeOrphanAlignedDelimiters(
-    normalizeMalformedDisplayMath(
-      normalizeMathEnvironments(
-        collapseSplitAlignedBlocks(
-          wrapBareAlignedRows(
-            stripDisplayFencesAroundProse(
-              promoteTaggedInlineMath(
-                wrapBareInlineLatexLines(
-                  normalizeBrokenInlineMathReferences(unfenced)
+  const canonicalMasked = canonicalizeMaskedMarkdown(markdown);
+  const normalizedRenderable = removeOrphanAlignedDelimiters(
+    wrapBlankSeparatedAlignedPairs(
+      normalizeMalformedDisplayMath(
+        normalizeMathEnvironments(
+          collapseSplitAlignedBlocks(
+            wrapSeparatedAlignedRows(
+              wrapInlineAlignedMathLines(
+                wrapBareAlignedRows(
+                  stripDisplayFencesAroundProse(
+                    stripOrphanMathEnvironmentLinesInsideDisplayBlocks(
+                      promoteTaggedInlineMath(
+                        wrapBareInlineLatexLines(
+                          wrapInlineMathLikeSegmentsInProse(
+                            wrapStandaloneRawMathLines(
+                              normalizeBrokenInlineMathReferences(renderMaskedLatexMarkdown(canonicalMasked))
+                            )
+                          )
+                        )
+                      )
+                    )
+                  )
                 )
               )
             )
@@ -42,6 +61,92 @@ export function normalizeMarkdownForRepair(markdown: string): string {
       )
     )
   );
+  return wrapRemainingBareAlignedPairsInMaskedMarkdown(maskLatexMarkdown(normalizedRenderable));
+}
+
+export interface MaskedMathRepairSegment {
+  id: string;
+  kind: 'inline' | 'block';
+  original: string;
+  content: string;
+  validationIssues: string[];
+}
+
+function canonicalizeMaskedMarkdown(markdown: string) {
+  const trimmed = markdown.trim();
+  const fenced = trimmed.match(/^```(?:markdown|md|latex|tex|math)?\n([\s\S]*?)\n```$/i);
+  const unfenced = normalizePseudoMaskedLatex(fenced ? fenced[1].trim() : trimmed);
+  return maskLatexMarkdown(unfenced);
+}
+
+export function getMaskedMathRepairSegments(markdown: string): MaskedMathRepairSegment[] {
+  const canonicalMasked = normalizeMarkdownForRepair(markdown);
+  return extractLatexMaskedSegments(canonicalMasked)
+    .map((segment, index) => ({
+      id: `masked-seg-${index + 1}`,
+      kind: segment.kind,
+      original: segment.raw,
+      content: segment.body,
+      validationIssues: validateMaskedMathSegment(segment.kind, segment.body)
+    }))
+    .filter((segment) => segment.validationIssues.length > 0);
+}
+
+export function applyMaskedMathSegmentRepairs(
+  markdown: string,
+  segments: MaskedMathRepairSegment[],
+  repairedSegments: Array<{ id?: string | null; kind?: 'inline' | 'block' | null; latex?: string | null }>
+) {
+  const repairs = new Map(
+    repairedSegments
+      .filter((segment): segment is { id: string; kind?: 'inline' | 'block' | null; latex: string } => !!segment?.id && typeof segment.latex === 'string')
+      .map((segment) => [
+        segment.id,
+        createMaskedMathSegment(segment.kind === 'block' ? 'block' : segment.kind === 'inline' ? 'inline' : guessMaskedMathKind(segment.latex), segment.latex)
+      ])
+  );
+
+  let next = markdown;
+  for (const segment of segments) {
+    const repaired = repairs.get(segment.id);
+    if (!repaired || repaired === segment.original) {
+      continue;
+    }
+    next = replaceFirst(next, segment.original, repaired);
+  }
+  return next;
+}
+
+function validateMaskedMathSegment(kind: 'inline' | 'block', content: string) {
+  const issues: string[] = [];
+
+  if (/(?<!\\)\$\$/.test(content) || /(?<!\\)\$(?!\$)/.test(content)) {
+    issues.push('마스크 내부에 raw dollar delimiter가 남아 있습니다.');
+    return issues;
+  }
+
+  try {
+    katex.renderToString(content.trim(), {
+      throwOnError: true,
+      displayMode: kind === 'block'
+    });
+  } catch (error) {
+    issues.push(error instanceof Error ? error.message : String(error));
+  }
+
+  return issues;
+}
+
+function createMaskedMathSegment(kind: 'inline' | 'block', latex: string) {
+  const trimmed = latex.trim();
+  if (kind === 'block') {
+    return `${LATEX_BLOCK_OPEN}\n${trimmed}\n${LATEX_BLOCK_CLOSE}`;
+  }
+  return `${LATEX_INLINE_OPEN}${trimmed}${LATEX_INLINE_CLOSE}`;
+}
+
+function guessMaskedMathKind(latex: string): 'inline' | 'block' {
+  return /\\tag\{|\\begin\{|\\\\|&/.test(latex) || latex.includes('\n') ? 'block' : 'inline';
 }
 
 function extractMathRepairSegments(markdown: string): MathRepairSegment[] {
@@ -333,6 +438,123 @@ function wrapBareInlineLatexLines(markdown: string): string {
     .join('\n');
 }
 
+function wrapInlineMathLikeSegmentsInProse(markdown: string) {
+  return markdown
+    .split('\n')
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.includes('$') || trimmed.includes('\\text{') || isMarkdownStructuralLine(trimmed) || !/[가-힣]/.test(line)) {
+        return line;
+      }
+
+      return line.replace(/([A-Za-z0-9()[\]{}_^=+\-*/.,:;<>|~\\\s]+)/g, (segment) => {
+        const leadingWhitespace = segment.match(/^\s*/)?.[0] ?? '';
+        const trailingWhitespace = segment.match(/\s*$/)?.[0] ?? '';
+        const core = segment.trim();
+
+        if (!shouldWrapInlineMathFragment(core)) {
+          return segment;
+        }
+
+        return `${leadingWhitespace}$${core}$${trailingWhitespace}`;
+      });
+    })
+    .join('\n');
+}
+
+function wrapStandaloneRawMathLines(markdown: string) {
+  return markdown
+    .split('\n')
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.includes('$') || isMarkdownStructuralLine(trimmed)) {
+        return line;
+      }
+
+      const withoutTextBlocks = trimmed.replace(/\\text\{[^}\n]*\}/g, '').replace(/[{}]/g, '');
+      if (/[가-힣]/.test(withoutTextBlocks)) {
+        return line;
+      }
+
+      if (/(^|[^\\])&/.test(trimmed)) {
+        return line;
+      }
+
+      if (!/\\[A-Za-z]+/.test(trimmed)) {
+        return line;
+      }
+
+      if (!/[=<>:^_(),]|\\(?:to|rightarrow|ni|in|circ|quad|qquad|tag|times|mathbb|operatorname)\b/.test(trimmed)) {
+        return line;
+      }
+
+      const leadingWhitespace = line.match(/^\s*/)?.[0] ?? '';
+      return `${leadingWhitespace}$$\n${trimmed}\n$$`;
+    })
+    .join('\n');
+}
+
+function normalizePseudoMaskedLatex(markdown: string) {
+  let next = markdown
+    .replace(/@{4}(LATEX_(?:INLINE|BLOCK)_(?:START|END)@@)/g, '@@$1')
+    .replace(/(@@LATEX_(?:INLINE|BLOCK)_(?:START|END)@@)@+/g, '$1');
+
+  next = next.replace(/@@([^@\n]+)@@/g, (match, body: string) => {
+    const trimmed = body.trim();
+    if (
+      !trimmed ||
+      /^LATEX_(?:INLINE|BLOCK)_(?:START|END)$/.test(trimmed) ||
+      /^DISPLAY_\d+$/.test(trimmed) ||
+      !looksLikePseudoMaskedMath(trimmed)
+    ) {
+      return match;
+    }
+
+    return `${LATEX_INLINE_OPEN}${trimmed}${LATEX_INLINE_CLOSE}`;
+  });
+
+  return next;
+}
+
+function looksLikePseudoMaskedMath(text: string) {
+  if (text.length > 180 || /[#$`]/.test(text)) {
+    return false;
+  }
+
+  if (!/^[A-Za-z0-9\\()[\]{}_^=+\-*/.,:;<>|~\s]+$/.test(text)) {
+    return false;
+  }
+
+  return (
+    looksLikeBareMathNeedingDelimiters(text) ||
+    shouldWrapInlineMathFragment(text) ||
+    /(?:^|[^A-Za-z])[A-Za-z]\s*\^\s*\{?[A-Za-z0-9]/.test(text)
+  );
+}
+
+function normalizeAlignedRowBreaks(inner: string) {
+  return inner.replace(/\\\\\s*(?=(?:[A-Za-z(]|\\(?:[A-Za-z]+|begin|end)|\d))/g, '\\\\\n');
+}
+
+function looksLikeAlignedMathBlock(inner: string) {
+  const trimmed = normalizeAlignedRowBreaks(inner).trim();
+  if (!trimmed || /\\begin\{(?:cases|matrix|pmatrix|bmatrix|vmatrix)\}/.test(trimmed)) {
+    return false;
+  }
+
+  const lines = trimmed
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (lines.length === 0) {
+    return false;
+  }
+
+  const alignedLines = lines.filter((line) => /(^|[^\\])&/.test(line) && /\\[A-Za-z]+|[=(){}_^]/.test(line));
+  return alignedLines.length >= 2 || (alignedLines.length >= 1 && /\\\\/.test(trimmed));
+}
+
 function normalizeMalformedDisplayMath(markdown: string): string {
   let next = normalizeDanglingSingleDollarLines(markdown);
   next = next.replace(/\$\$\s*\n*\$\$/g, '\n');
@@ -343,7 +565,7 @@ function normalizeMalformedDisplayMath(markdown: string): string {
     return `$$\n\\begin{aligned}\n${cleaned}\n\\end{aligned}\n$$`;
   });
   next = next.replace(/\$\$\s*\n([\s\S]*?)\n\$\$/g, (_, inner: string) => {
-    if (!/\\begin\{aligned\}|(^|\n)\s*\$?&|(^|\n)\s*\$?=/.test(inner)) {
+    if (!/\\begin\{aligned\}/.test(inner) && !looksLikeAlignedMathBlock(inner)) {
       return `$$\n${cleanDisplayMathInner(inner)}\n$$`;
     }
     const cleaned = cleanAlignedRows(inner);
@@ -427,7 +649,7 @@ function cleanDisplayMathInner(inner: string): string {
 }
 
 function cleanAlignedRows(inner: string): string {
-  return inner
+  return normalizeAlignedRowBreaks(inner)
     .replace(/\$([^$\n]+)\$/g, '$1')
     .split('\n')
     .map((line) => line.trim())
@@ -449,21 +671,27 @@ function containsMalformedDisplayMath(segment: string): boolean {
   );
 }
 
-function needsMarkdownRepair(markdown: string): boolean {
-  const normalized = normalizeMarkdownForRepair(markdown);
-  if (normalized !== markdown) {
+export function needsMarkdownRepair(markdown: string): boolean {
+  const canonicalMasked = canonicalizeMaskedMarkdown(markdown);
+  if (canonicalMasked !== markdown.trim()) {
     return true;
   }
-  if (extractMathRepairSegments(normalized).length > 0) {
+  const normalized = normalizeMarkdownForRepair(canonicalMasked);
+  if (normalized !== canonicalMasked) {
+    return true;
+  }
+  if (extractMathRepairSegments(renderMaskedLatexMarkdown(normalized)).length > 0) {
     return true;
   }
   return !validateMarkdownMathRenderability(normalized).ok;
 }
 
 export function validateMarkdownMathRenderability(markdown: string): { ok: boolean; issues: string[] } {
+  const canonicalMasked = canonicalizeMaskedMarkdown(markdown);
+  const renderable = renderMaskedLatexMarkdown(canonicalMasked);
   const issues: string[] = [];
-  const displays = [...markdown.matchAll(/\$\$([\s\S]*?)\$\$/g)].map((match) => match[1]);
-  const withoutDisplays = markdown.replace(/\$\$[\s\S]*?\$\$/g, '\n');
+  const displays = [...renderable.matchAll(/\$\$([\s\S]*?)\$\$/g)].map((match) => match[1]);
+  const withoutDisplays = renderable.replace(/\$\$[\s\S]*?\$\$/g, '\n');
   const inlines = [...withoutDisplays.matchAll(/(?<!\$)\$([^$\n]+)\$(?!\$)/g)].map((match) => match[1]);
 
   for (const expr of displays) {
@@ -495,10 +723,142 @@ export function validateMarkdownMathRenderability(markdown: string): { ok: boole
     issues.push('display math 밖에 raw LaTeX 정렬식이 남아 있습니다.');
   }
 
+  if (issues.length === 0) {
+    const rawAlignedIssue = findRawAlignedMathOutsideDisplay(withoutDisplays);
+    if (rawAlignedIssue) {
+      issues.push(rawAlignedIssue);
+    }
+  }
+
+  if (issues.length === 0) {
+    const maskTokenIssue = findBrokenLatexMaskTokens(canonicalMasked);
+    if (maskTokenIssue) {
+      issues.push(maskTokenIssue);
+    }
+  }
+
+  if (issues.length === 0) {
+    const rawLatexIssue = findRawLatexOutsideMath(renderable);
+    if (rawLatexIssue) {
+      issues.push(rawLatexIssue);
+    }
+  }
+
   return {
     ok: issues.length === 0,
     issues
   };
+}
+
+function findRawAlignedMathOutsideDisplay(markdown: string) {
+  const offendingLine = markdown
+    .split('\n')
+    .map((line) => line.trim())
+    .find((line) => {
+      if (!line || isMarkdownStructuralLine(line)) {
+        return false;
+      }
+
+      if (/^\\(?:begin|end)\{(?:aligned|align\*?|gather\*?)\}$/.test(line)) {
+        return true;
+      }
+
+      if (!/(^|[^\\])&/.test(line)) {
+        return false;
+      }
+
+      return /\\\\|\\[A-Za-z]+|[=(){}_^]/.test(line);
+    });
+
+  return offendingLine ? 'display math 밖에 raw LaTeX 정렬식이 남아 있습니다.' : null;
+}
+
+function findBrokenLatexMaskTokens(markdown: string) {
+  const masked = markdown
+    .replace(new RegExp(`${escapeRegExp(LATEX_BLOCK_OPEN)}[\\s\\S]*?${escapeRegExp(LATEX_BLOCK_CLOSE)}`, 'g'), ' ')
+    .replace(new RegExp(`${escapeRegExp(LATEX_INLINE_OPEN)}[\\s\\S]*?${escapeRegExp(LATEX_INLINE_CLOSE)}`, 'g'), ' ');
+
+  return /@@LATEX_(?:INLINE|BLOCK)_(?:START|END)@@/.test(masked) ? '짝이 맞지 않는 LaTeX 마스크 토큰이 남아 있습니다.' : null;
+}
+
+function findRawLatexOutsideMath(markdown: string): string | null {
+  const masked = maskExplicitMath(markdown);
+
+  if (/\\(?:begin|end)\{[^}\n]+\}/.test(masked)) {
+    return '수식 delimiters 밖에 raw LaTeX environment가 남아 있습니다.';
+  }
+
+  if (/\\[\[\]()]/.test(masked)) {
+    return '수식 delimiters 밖에 raw LaTeX delimiter가 남아 있습니다.';
+  }
+
+  if (/(?<!\\)\$\$/.test(masked)) {
+    return '짝이 맞지 않는 $$ display math delimiter가 남아 있습니다.';
+  }
+
+  if (/(?<!\\)\$(?!\$)/.test(masked)) {
+    return '짝이 맞지 않는 $ inline math delimiter가 남아 있습니다.';
+  }
+
+  if (containsRawLatexCommand(masked)) {
+    return '수식 delimiters 밖에 raw LaTeX 명령이 남아 있습니다.';
+  }
+
+  if (containsRawMathNotation(masked)) {
+    return '수식 delimiters 밖에 raw 수식 표기가 남아 있습니다.';
+  }
+
+  return null;
+}
+
+function maskExplicitMath(markdown: string) {
+  let masked = markdown.replace(/```[\s\S]*?```/g, (block) => block.replace(/[^\n]/g, ' '));
+  masked = masked.replace(/\$\$[\s\S]*?\$\$/g, (block) => block.replace(/[^\n]/g, ' '));
+  masked = masked.replace(/(?<!\$)\$([^$\n]+)\$(?!\$)/g, (block) => ' '.repeat(block.length));
+  return masked;
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function containsRawLatexCommand(markdown: string) {
+  return markdown
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .some((line) => !isMarkdownStructuralLine(line) && /(^|[^\w\\])\\[A-Za-z]+(?:\*?)(?=\b|[^A-Za-z])/u.test(line));
+}
+
+function containsRawMathNotation(markdown: string) {
+  return markdown
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .some((line) => {
+      if (isMarkdownStructuralLine(line)) {
+        return false;
+      }
+
+      if (/[A-Za-z0-9)}\]]\s*[_^]\s*\{?[A-Za-z0-9(\\]/.test(line)) {
+        return true;
+      }
+
+      return looksLikeStandaloneMathExpression(line);
+    });
+}
+
+function looksLikeStandaloneMathExpression(text: string) {
+  const trimmed = text.trim();
+  if (!trimmed || trimmed.includes('$') || isMarkdownStructuralLine(trimmed) || /[가-힣]/.test(trimmed)) {
+    return false;
+  }
+
+  if (!/^[\\A-Za-z0-9()[\]{}_^=+\-*/.,:;<>|~\s]+$/.test(trimmed)) {
+    return false;
+  }
+
+  return /[=<>_^]/.test(trimmed) && /[A-Za-z]|\\[A-Za-z]+/.test(trimmed);
 }
 
 function looksLikeBareMathNeedingDelimiters(text: string): boolean {
@@ -507,23 +867,45 @@ function looksLikeBareMathNeedingDelimiters(text: string): boolean {
     return false;
   }
 
+  const hasLatexCommand = /\\[A-Za-z]+/.test(trimmed);
   const hasLatexRelation =
     /\\(?:neq|Longrightarrow|Rightarrow|rightarrow|to|mapsto|in|ni|subseteq?|supseteq?|leq|geq|approx|sim|cong|iff)\b/.test(
       trimmed
     );
   const hasSubOrSup = /[A-Za-z0-9)}\]]\s*[_^]\s*\{?[A-Za-z0-9(\\]/.test(trimmed);
   const hasMathOperators = /[=<>+\-*/()]/.test(trimmed);
+  const hasMathPunctuation = /[:;,|]/.test(trimmed);
   const mostlyMathGlyphs = /^[A-Za-z0-9\\_^{},.=+\-*/()[\]<>|:;!\s]+$/.test(trimmed);
 
   if (hasLatexRelation && (hasSubOrSup || hasMathOperators) && trimmed.length <= 240) {
     return true;
   }
 
-  if (mostlyMathGlyphs && hasSubOrSup && hasMathOperators && /\\[A-Za-z]+/.test(trimmed) && trimmed.length <= 180) {
+  if (mostlyMathGlyphs && hasLatexCommand && (hasMathOperators || hasMathPunctuation) && trimmed.length <= 240) {
+    return true;
+  }
+
+  if (mostlyMathGlyphs && hasSubOrSup && hasMathOperators && trimmed.length <= 180) {
     return true;
   }
 
   return false;
+}
+
+function shouldWrapInlineMathFragment(text: string) {
+  if (!text || text.includes('$') || text.length > 180) {
+    return false;
+  }
+
+  if (!/\\[A-Za-z]+|[A-Za-z0-9)}\]]\s*[_^]\s*\{?[A-Za-z0-9(\\]/.test(text)) {
+    return false;
+  }
+
+  if (!/[A-Za-z]/.test(text)) {
+    return false;
+  }
+
+  return /\\[A-Za-z]+|[=<>:^_(){}[\],]/.test(text);
 }
 
 function isMarkdownStructuralLine(trimmed: string): boolean {
@@ -580,6 +962,99 @@ function wrapBareAlignedRows(markdown: string): string {
   return output.join('\n');
 }
 
+function wrapInlineAlignedMathLines(markdown: string): string {
+  return markdown
+    .split('\n')
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!looksLikeInlineAlignedMathLine(trimmed)) {
+        return line;
+      }
+
+      const leadingWhitespace = line.match(/^\s*/)?.[0] ?? '';
+      const cleaned = cleanAlignedRows(trimmed);
+      return `${leadingWhitespace}$$\n\\begin{aligned}\n${cleaned}\n\\end{aligned}\n$$`;
+    })
+    .join('\n');
+}
+
+function wrapSeparatedAlignedRows(markdown: string): string {
+  const lines = markdown.split('\n');
+  const output: string[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const trimmed = lines[index].trim();
+    if (!looksLikeSeparatedAlignedRow(trimmed)) {
+      output.push(lines[index]);
+      index += 1;
+      continue;
+    }
+
+    const block: string[] = [];
+    let alignedCount = 0;
+    while (index < lines.length) {
+      const current = lines[index].trim();
+      if (!current) {
+        block.push(current);
+        index += 1;
+        continue;
+      }
+      if (!looksLikeSeparatedAlignedRow(current)) {
+        break;
+      }
+      block.push(current);
+      alignedCount += 1;
+      index += 1;
+    }
+
+    if (alignedCount < 2) {
+      output.push(...block);
+      continue;
+    }
+
+    const cleaned = cleanAlignedRows(block.filter(Boolean).join('\n'));
+    if (!cleaned) {
+      continue;
+    }
+
+    output.push('$$');
+    output.push('\\begin{aligned}');
+    output.push(cleaned);
+    output.push('\\end{aligned}');
+    output.push('$$');
+  }
+
+  return output.join('\n');
+}
+
+function wrapBlankSeparatedAlignedPairs(markdown: string): string {
+  return markdown.replace(
+    /(^|\n)([^\n가-힣]*?(?:^|[^\\])&[^\n]*\\\\)\n\s*\n([^\n가-힣]*?(?:^|[^\\])&[^\n]*)(?=\n|$)/g,
+    (_match, prefix: string, first: string, second: string) => {
+      const cleaned = cleanAlignedRows(`${first}\n${second}`);
+      if (!cleaned) {
+        return `${prefix}${first}\n\n${second}`;
+      }
+
+      return `${prefix}$$\n\\begin{aligned}\n${cleaned}\n\\end{aligned}\n$$`;
+    }
+  );
+}
+
+function wrapRemainingBareAlignedPairsInMaskedMarkdown(markdown: string) {
+  return markdown.replace(
+    /(^|\n)([^\n@가-힣]*?(?:^|[^\\])&[^\n]*\\\\)\n\s*\n([^\n@가-힣]*?(?:^|[^\\])&[^\n]*)(?=\n|$)/g,
+    (_match, prefix: string, first: string, second: string) => {
+      const cleaned = cleanAlignedRows(`${first}\n${second}`);
+      if (!cleaned) {
+        return `${prefix}${first}\n\n${second}`;
+      }
+      return `${prefix}${LATEX_BLOCK_OPEN}\n\\begin{aligned}\n${cleaned}\n\\end{aligned}\n${LATEX_BLOCK_CLOSE}`;
+    }
+  );
+}
+
 function normalizeBrokenInlineMathReferences(markdown: string): string {
   const lines = markdown.split('\n');
   const normalized: string[] = [];
@@ -623,11 +1098,31 @@ function looksLikeAlignedRow(line: string) {
     return false;
   }
 
-  if (!/^(?:&|=\s*&)/.test(line)) {
+  if (!/(^|[^\\])&/.test(line)) {
     return false;
   }
 
   return /\\[A-Za-z]+|[=(){}_^]/.test(line);
+}
+
+function looksLikeInlineAlignedMathLine(line: string) {
+  if (!line || isMarkdownStructuralLine(line) || /[가-힣]/.test(line) || /\\begin\{cases\}/.test(line)) {
+    return false;
+  }
+
+  if (!/(^|[^\\])&/.test(line)) {
+    return false;
+  }
+
+  return /\\\\|\\\(|\\\)|[=(){}_^]/.test(line);
+}
+
+function looksLikeSeparatedAlignedRow(line: string) {
+  if (/[가-힣]/.test(line) || /\\begin\{cases\}/.test(line)) {
+    return false;
+  }
+
+  return looksLikeAlignedRow(line) || looksLikeInlineAlignedMathLine(line);
 }
 
 function normalizeDanglingSingleDollarLines(markdown: string): string {
@@ -662,6 +1157,36 @@ function stripDisplayFencesAroundProse(markdown: string): string {
   });
 }
 
+function stripOrphanMathEnvironmentLinesInsideDisplayBlocks(markdown: string) {
+  return markdown.replace(/\$\$\s*\n([\s\S]*?)\n\$\$/g, (block, inner: string) => {
+    const lines = inner.split('\n');
+    const beginCount = lines.filter((line) => /^\\begin\{(?:aligned|align\*?|gather\*?)\}$/.test(line.trim())).length;
+    const endCount = lines.filter((line) => /^\\end\{(?:aligned|align\*?|gather\*?)\}$/.test(line.trim())).length;
+
+    if (beginCount === endCount) {
+      return block;
+    }
+
+    let remainingExtraBegins = Math.max(beginCount - endCount, 0);
+    let remainingExtraEnds = Math.max(endCount - beginCount, 0);
+    const cleaned = lines.filter((line) => {
+      const trimmed = line.trim();
+      if (/^\\begin\{(?:aligned|align\*?|gather\*?)\}$/.test(trimmed) && remainingExtraBegins > 0) {
+        remainingExtraBegins -= 1;
+        return false;
+      }
+      if (/^\\end\{(?:aligned|align\*?|gather\*?)\}$/.test(trimmed) && remainingExtraEnds > 0) {
+        remainingExtraEnds -= 1;
+        return false;
+      }
+      return true;
+    });
+
+    const nextInner = cleaned.join('\n').trim();
+    return nextInner ? `$$\n${nextInner}\n$$` : '';
+  });
+}
+
 function looksLikePureProseBlock(text: string): boolean {
   if (!text) {
     return false;
@@ -676,9 +1201,6 @@ function looksLikePureProseBlock(text: string): boolean {
     return false;
   }
   if (/[=<>_^{}|]/.test(text)) {
-    return false;
-  }
-  if (/\\(?:frac|sqrt|sum|int|lim|sin|cos|tan|sinh|cosh|tanh|varepsilon|delta|alpha|beta|gamma|theta|to|rightarrow|Longrightarrow|operatorname|text)\b/.test(text)) {
     return false;
   }
   return /[가-힣A-Za-z]/.test(text);

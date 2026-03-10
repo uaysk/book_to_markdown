@@ -68,6 +68,7 @@ export type Book = {
   chapters?: Chapter[];
   uploadJobs?: Job[];
   fullDocument?: { markdown: string } | null;
+  embeddingTask?: LlmTask;
   llmTasks?: {
     repair: LlmTask;
     restructure: LlmTask;

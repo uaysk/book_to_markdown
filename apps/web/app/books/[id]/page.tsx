@@ -29,6 +29,10 @@ export default function BookDetailPage() {
     confirmPending,
     confirmState,
     deleting,
+    dismissTaskProgress,
+    embeddingLoading,
+    embeddingMessage,
+    embeddingTask,
     error,
     expandedMajors,
     firstChapter,
@@ -49,6 +53,9 @@ export default function BookDetailPage() {
     repairSheetOpen,
     repairStopping,
     repairTask,
+    showRebuildTaskProgress,
+    showRepairTaskProgress,
+    showRestoreTaskProgress,
     requestConfirmation,
     restoreLoading,
     restoreMessage,
@@ -78,6 +85,7 @@ export default function BookDetailPage() {
     restoreMarkdownRepair,
     runJobAction,
     runMarkdownRepair,
+    runPageEmbedding,
     runStructureRebuild,
     setAllQueueImages,
     setAllQueueOutputs,
@@ -150,17 +158,25 @@ export default function BookDetailPage() {
         repairTask={repairTask}
         restructureTask={restructureTask}
         restoreTask={restoreTask}
+        embeddingTask={embeddingTask}
+        showRepairTaskProgress={showRepairTaskProgress}
+        showRestoreTaskProgress={showRestoreTaskProgress}
+        showRebuildTaskProgress={showRebuildTaskProgress}
         anyLlmTaskRunning={anyLlmTaskRunning}
+        embeddingLoading={embeddingLoading}
         repairLoading={repairLoading}
         repairStopping={repairStopping}
         restoreLoading={restoreLoading}
         restructureLoading={restructureLoading}
+        embeddingMessage={embeddingMessage}
         repairRollbackAvailable={repairRollbackAvailable}
         repairMessage={repairMessage}
         restoreMessage={restoreMessage}
         restructureMessage={restructureMessage}
+        onRunPageEmbedding={runPageEmbedding}
         onRunMarkdownRepair={runMarkdownRepair}
         onStopMarkdownRepair={stopMarkdownRepair}
+        onDismissTaskProgress={dismissTaskProgress}
         onShowRepairSheet={() => setRepairSheetOpen(true)}
         onRequestRestore={() =>
           requestConfirmation({

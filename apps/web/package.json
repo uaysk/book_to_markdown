@@ -7,6 +7,7 @@
     "dev": "next dev -p 3000"
   },
   "dependencies": {
+    "@book2md/shared": "0.0.1",
     "@book2md/ui": "*",
     "@tailwindcss/postcss": "^4.2.1",
     "katex": "^0.16.37",

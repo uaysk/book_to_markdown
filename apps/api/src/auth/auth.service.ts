@@ -3,6 +3,7 @@ import { Prisma } from '@book2md/database';
 import { JwtService } from '@nestjs/jwt';
 import { UserRole } from '@book2md/shared';
 import bcrypt from 'bcryptjs';
+import { env } from '../env';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()
@@ -66,6 +67,28 @@ export class AuthService {
     const isValid = await bcrypt.compare(password, user.passwordHash);
     if (!isValid) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    return this.issueTokens(user.id, user.email, user.role as UserRole);
+  }
+
+  async refresh(refreshToken: string) {
+    let payload: { sub: string; email: string; role: string };
+    try {
+      payload = await this.jwtService.verifyAsync<{ sub: string; email: string; role: string }>(refreshToken, {
+        secret: env.jwtRefreshSecret
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, email: true, role: true }
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('User no longer exists');
     }
 
     return this.issueTokens(user.id, user.email, user.role as UserRole);

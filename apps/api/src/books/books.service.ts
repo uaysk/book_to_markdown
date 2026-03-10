@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { ChapterType, Prisma, UploadJobStatus } from '@book2md/database';
 import { randomUUID } from 'crypto';
-import { UserRole } from '@book2md/shared';
+import { LATEX_BLOCK_CLOSE, LATEX_BLOCK_OPEN, LATEX_INLINE_CLOSE, LATEX_INLINE_OPEN, UserRole } from '@book2md/shared';
 import { env } from '../env';
 import { PrismaService } from '../prisma.service';
 import { QueueService } from '../queue/queue.service';
@@ -61,12 +61,16 @@ import {
   validateStructureAgainstExisting
 } from './books.structure';
 import {
+  applyMaskedMathSegmentRepairs,
+  getMaskedMathRepairSegments,
+  needsMarkdownRepair,
   normalizeMarkdownForRepair,
   throwIfRepairCancelled,
   validateMarkdownMathRenderability
 } from './books.repair';
 
 const MAX_REPAIR_ATTEMPTS = 4;
+const MAX_REPAIR_SEGMENTS_PER_BATCH = 10;
 const STALE_LLM_TASK_MS = 60_000;
 const REPAIR_STREAM_WRITE_INTERVAL_MS = 150;
 const PRISMA_RETRY_ATTEMPTS = 3;
@@ -163,6 +167,7 @@ export class BooksService {
         failureReasons: failureSummaryByJobId.get(job.id) ?? []
       })),
       llmTasks: await this.readLlmTaskStatuses(sourceJob?.id ?? null),
+      embeddingTask: await this.readEmbeddingTaskStatus(sourceJob?.id ?? null),
       repairRollbackAvailable: !!latestRepairSnapshot
     };
   }
@@ -314,6 +319,10 @@ export class BooksService {
     const runId = typeof (latestTaskEvent?.payload as { runId?: unknown } | null)?.runId === 'string'
       ? ((latestTaskEvent?.payload as { runId: string }).runId)
       : null;
+    const taskState = typeof (latestTaskEvent?.payload as { state?: unknown } | null)?.state === 'string'
+      ? ((latestTaskEvent?.payload as { state: string }).state)
+      : null;
+    const hasActiveRun = taskState === 'RUNNING';
 
     const statusEvents = runId ? await this.readJobEventsSafe(sourceJob.id, ['LLM_REPAIR_PAGE_STATUS']) : [];
 
@@ -342,21 +351,84 @@ export class BooksService {
     }
 
     return pages.map((page) => {
-      const normalized = normalizeMarkdownForRepair(page.text?.trim() ?? '');
-      const targeted = !validateMarkdownMathRenderability(normalized).ok;
+      const targeted = needsMarkdownRepair(page.text?.trim() ?? '');
       const status = latestByPageOrder.get(page.pageOrder);
+      const staleTerminalStatus = !hasActiveRun && targeted && (status?.status === 'SKIPPED' || status?.status === 'COMPLETED');
+      const effectiveStatus = staleTerminalStatus ? 'PENDING' : status?.status ?? (targeted ? 'PENDING' : 'SKIPPED');
+      const effectiveMessage = staleTerminalStatus
+        ? '현재 검증 기준으로 재복구 필요'
+        : status?.message ?? (targeted ? '대기 중' : '복구 불필요');
+
       return {
         pageId: page.id,
         pageOrder: page.pageOrder,
         sourcePath: page.sourcePath,
-        status: status?.status ?? (targeted ? 'PENDING' : 'SKIPPED'),
-        attempt: status?.attempt ?? 0,
+        status: effectiveStatus,
+        attempt: staleTerminalStatus ? 0 : status?.attempt ?? 0,
         maxAttempts: status?.maxAttempts ?? MAX_REPAIR_ATTEMPTS,
-        message: status?.message ?? (targeted ? '대기 중' : '복구 불필요'),
+        message: effectiveMessage,
         streamText: status?.streamText,
-        updatedAt: status?.updatedAt
+        updatedAt: staleTerminalStatus ? undefined : status?.updatedAt
       };
     });
+  }
+
+  async runPageEmbedding(user: UserContext, bookId: string) {
+    await this.assertBookWritable(user, bookId);
+
+    const sourceJob = await this.findLatestCompletedSourceJob(bookId);
+    if (!sourceJob) {
+      throw new BadRequestException('페이지 임베딩을 생성할 OCR 결과가 없습니다.');
+    }
+
+    const currentTask = await this.readEmbeddingTaskStatus(sourceJob.id);
+    if (currentTask.state === 'RUNNING') {
+      return {
+        accepted: true,
+        bookId,
+        sourceJobId: sourceJob.id,
+        task: currentTask
+      };
+    }
+
+    const pagesCount = await this.prisma.bookPage.count({
+      where: {
+        jobId: sourceJob.id,
+        status: 'COMPLETED',
+        markdownKey: { not: null },
+        text: { not: null }
+      }
+    });
+    const modelId = await this.systemService.resolveEmbeddingModel();
+
+    await this.writeEmbeddingTaskStatus(sourceJob.id, {
+      state: 'RUNNING',
+      label: '페이지 임베딩 대기 중',
+      processed: 0,
+      total: pagesCount,
+      modelId,
+      message: `${pagesCount}개 페이지를 큐에 등록했습니다.`
+    });
+
+    await this.queueService.enqueueEmbedding({
+      bookId,
+      sourceJobId: sourceJob.id,
+      modelId
+    });
+
+    return {
+      accepted: true,
+      bookId,
+      sourceJobId: sourceJob.id,
+      task: {
+        state: 'RUNNING' as const,
+        label: '페이지 임베딩 대기 중',
+        processed: 0,
+        total: pagesCount,
+        modelId,
+        message: `${pagesCount}개 페이지를 큐에 등록했습니다.`
+      }
+    };
   }
 
   async getJobPageImage(user: UserContext, bookId: string, jobId: string, pageOrder: number) {
@@ -867,7 +939,7 @@ export class BooksService {
       throw new BadRequestException('복구할 OCR 텍스트가 없습니다.');
     }
 
-    const targetedPages = pageOutputs.filter((page) => !validateMarkdownMathRenderability(normalizeMarkdownForRepair(page.markdown)).ok).length;
+    const targetedPages = pageOutputs.filter((page) => needsMarkdownRepair(page.markdown)).length;
     const currentTask = await this.readSingleLlmTaskStatus(sourceJob.id, 'REPAIR');
     if (currentTask.state === 'RUNNING' && this.hasActiveBackgroundOperation(`repair:${sourceJob.id}`)) {
       return {
@@ -1417,7 +1489,7 @@ export class BooksService {
       page,
       originalMarkdown: page.markdown,
       currentMarkdown: normalizeMarkdownForRepair(page.markdown),
-      targeted: !validateMarkdownMathRenderability(normalizeMarkdownForRepair(page.markdown)).ok,
+      targeted: needsMarkdownRepair(page.markdown),
       done: false,
       success: false,
       finalMessage: '복구 실패',
@@ -1592,7 +1664,7 @@ export class BooksService {
       };
 
       try {
-        const repairedMarkdown = await this.repairWholePageMarkdownWithLlm(
+        const repairedMarkdown = await this.repairMaskedMathSegmentsWithLlm(
           modelId,
           state.page,
           state.currentMarkdown,
@@ -1757,7 +1829,12 @@ export class BooksService {
       (entry) => entry.chapterType === ChapterType.BODY && entry.startPage != null
     ).length;
     const hasTocLocators = draft.chapters.some((entry) => entry.tocLocator != null);
-    if (hasTocLocators && localBodyStarts >= 2) {
+    const localDirectResolutionThreshold =
+      draft.chapters.length >= 10
+        ? Math.ceil(draft.chapters.length * 0.6)
+        : Math.max(2, draft.chapters.length - 1);
+
+    if (hasTocLocators && localBodyStarts >= localDirectResolutionThreshold) {
       this.logger.log(`Using TOC locator mapping directly (${localBodyStarts} body starts resolved).`);
       return localPlan;
     }
@@ -2116,7 +2193,7 @@ export class BooksService {
     }, signal);
   }
 
-  private async repairWholePageMarkdownWithLlm(
+  private async repairMaskedMathSegmentsWithLlm(
     modelId: string,
     page: Pick<PageOcrOutput, 'pageOrder' | 'sourcePath'>,
     currentMarkdown: string,
@@ -2124,48 +2201,103 @@ export class BooksService {
     signal: AbortSignal,
     onStreamText?: (text: string) => Promise<void> | void
   ) {
-    const prompt = [
-      'You are repairing OCR markdown for a single textbook page.',
-      'Return only the final corrected page markdown. Do not reveal reasoning, analysis, or scratchpad.',
-      'Your job is to normalize LaTeX syntax and markdown formatting so KaTeX can render all math correctly.',
-      'Preserve the original reading order, headings, prose, and mathematical meaning.',
-      'Do not summarize, shorten, translate, paraphrase, or restructure the page.',
-      'Do not invent missing content.',
-      'Only make minimal edits needed to fix malformed LaTeX, broken inline/display math delimiters, broken aligned environments, and OCR-broken math/prose boundaries.',
-      'If display math contains nested inline $...$, remove the inner dollar delimiters and keep a single valid display block.',
-      'If you see align or align* environments, normalize them into one valid display math block.',
-      'Do not leave raw \\begin{aligned}, \\begin{align}, or leading & rows outside display math.',
-      'Keep inline math like $x \\to a$ only in prose, not inside display math blocks.',
-      'If the page is already fine, return the page markdown unchanged.',
-      'Do not output JSON.',
-      'Do not output reasoning, chain-of-thought, analysis, <think>, or reasoning_content.',
-      'Do not wrap the answer in code fences.',
-      '',
-      `Page: ${page.pageOrder} (${page.sourcePath})`,
-      `Validation issues: ${validationIssues.join(' | ')}`,
-      '',
-      'Original page markdown:',
-      currentMarkdown
-    ].join('\n');
+    const repairTargets = getMaskedMathRepairSegments(currentMarkdown);
+    if (repairTargets.length === 0) {
+      return normalizeMarkdownForRepair(currentMarkdown);
+    }
 
-    const repaired = await this.callOcrModelStreaming(
-      modelId,
-      [
-        {
-          role: 'system',
-          content:
-            'Return only the final corrected markdown page. Final answer only. No reasoning, no chain-of-thought, no analysis, no <think>, no reasoning_content, no markdown fences, no JSON, no explanations.'
+    const batches = this.chunkRepairSegments(repairTargets, MAX_REPAIR_SEGMENTS_PER_BATCH);
+    let nextMarkdown = currentMarkdown;
+
+    for (let batchIndex = 0; batchIndex < batches.length; batchIndex += 1) {
+      throwIfRepairCancelled(signal);
+      const batch = batches[batchIndex];
+      const requestPayload = {
+        page: {
+          pageOrder: page.pageOrder,
+          sourcePath: page.sourcePath
         },
-        {
-          role: 'user',
-          content: prompt
-        }
-      ],
-      signal,
-      onStreamText
-    );
+        maskFormat: {
+          inline: `${LATEX_INLINE_OPEN}...${LATEX_INLINE_CLOSE}`,
+          block: `${LATEX_BLOCK_OPEN}...${LATEX_BLOCK_CLOSE}`
+        },
+        segments: batch.map((segment) => ({
+          id: segment.id,
+          kind: segment.kind,
+          latex: segment.content,
+          issues: segment.validationIssues
+        }))
+      };
 
-    return normalizeMarkdownForRepair(repaired);
+      await onStreamText?.(
+        [
+          `batch ${batchIndex + 1}/${batches.length}`,
+          `page ${page.pageOrder} (${page.sourcePath})`,
+          JSON.stringify(requestPayload, null, 2)
+        ].join('\n\n')
+      );
+
+      const response = await this.callOcrModel(
+        modelId,
+        [
+          {
+            role: 'system',
+            content:
+              'Return strict JSON only. Final answer only. No reasoning, no chain-of-thought, no analysis, no markdown fences, no explanations.'
+          },
+          {
+            role: 'user',
+            content: [
+              'You are repairing masked LaTeX snippets extracted from textbook OCR.',
+              'Return strict JSON only with this schema:',
+              '{"segments":[{"id":"masked-seg-1","kind":"inline","latex":"x \\\\to y"}]}',
+              'Rules:',
+              '- Only repair the provided latex values.',
+              '- Do not add or remove segment ids.',
+              '- Do not output prose, markdown, or code fences.',
+              '- Preserve mathematical meaning.',
+              '- Keep kind unchanged unless the current kind is invalid.',
+              '- Use kind=block when the expression requires display math such as \\\\tag{...}, align/aligned environments, leading &, or multiline derivations.',
+              '- Do not include the outer mask tokens in latex.',
+              '- Do not include raw $...$, $$...$$, \\\\(...\\\\), or \\\\[...\\\\] delimiters around latex.',
+              `Page: ${page.pageOrder} (${page.sourcePath})`,
+              `Page validation issues: ${validationIssues.join(' | ')}`,
+              '',
+              JSON.stringify(requestPayload, null, 2)
+            ].join('\n')
+          }
+        ],
+        signal
+      );
+
+      await onStreamText?.(
+        [
+          `batch ${batchIndex + 1}/${batches.length} response`,
+          response
+        ].join('\n\n')
+      );
+
+      const parsed = parseJsonObject<{ segments?: Array<{ id?: string | null; kind?: 'inline' | 'block' | null; latex?: string | null }> }>(response);
+      const repairedSegments = asObjectArray<{ id?: string | null; kind?: 'inline' | 'block' | null; latex?: string | null }>(
+        parsed?.segments ?? []
+      );
+
+      if (repairedSegments.length === 0) {
+        throw new BadRequestException(`LLM 수식 복구 응답이 비어 있습니다. batch ${batchIndex + 1}/${batches.length}`);
+      }
+
+      nextMarkdown = applyMaskedMathSegmentRepairs(nextMarkdown, batch, repairedSegments);
+    }
+
+    return normalizeMarkdownForRepair(nextMarkdown);
+  }
+
+  private chunkRepairSegments<T>(items: T[], size: number) {
+    const chunks: T[][] = [];
+    for (let index = 0; index < items.length; index += size) {
+      chunks.push(items.slice(index, index + size));
+    }
+    return chunks;
   }
 
   private async readLlmTaskStatuses(
@@ -2186,6 +2318,36 @@ export class BooksService {
     ]);
 
     return { repair, restructure, restore };
+  }
+
+  private async readEmbeddingTaskStatus(sourceJobId: string | null): Promise<LlmTaskStatusView> {
+    if (!sourceJobId) {
+      return defaultLlmTaskStatus('페이지 임베딩 대기');
+    }
+
+    const event = await this.readLatestJobEventSafe(sourceJobId, ['EMBEDDING_STATUS']);
+    if (!event) {
+      return defaultLlmTaskStatus('페이지 임베딩 대기');
+    }
+
+    const payload = (event.payload ?? {}) as {
+      state?: LlmTaskStatusView['state'];
+      label?: string;
+      processed?: number;
+      total?: number;
+      message?: string;
+      modelId?: string;
+    };
+
+    return {
+      state: payload.state ?? 'IDLE',
+      label: payload.label ?? '페이지 임베딩 대기',
+      processed: typeof payload.processed === 'number' ? payload.processed : 0,
+      total: typeof payload.total === 'number' ? payload.total : 0,
+      message: payload.message,
+      modelId: payload.modelId,
+      updatedAt: event.createdAt.toISOString()
+    };
   }
 
   private async readSingleLlmTaskStatus(
@@ -2289,6 +2451,24 @@ export class BooksService {
     payload: Omit<LlmTaskStatusView, 'updatedAt'> & Record<string, unknown>
   ) {
     await this.createJobEvent(sourceJobId, `LLM_${taskType}_STATUS`, payload as Record<string, unknown>);
+  }
+
+  private async writeEmbeddingTaskStatus(
+    sourceJobId: string,
+    payload: Omit<LlmTaskStatusView, 'updatedAt'> & Record<string, unknown>
+  ) {
+    await this.createJobEvent(sourceJobId, 'EMBEDDING_STATUS', payload as Record<string, unknown>);
+  }
+
+  private async invalidateEmbeddingIndex(bookId: string, sourceJobId: string, message: string) {
+    await this.prisma.bookChunk.deleteMany({ where: { bookId } });
+    await this.writeEmbeddingTaskStatus(sourceJobId, {
+      state: 'IDLE',
+      label: '페이지 임베딩 대기',
+      processed: 0,
+      total: 0,
+      message
+    });
   }
 
   private async writeRepairPageStatus(
@@ -2469,6 +2649,8 @@ export class BooksService {
         markdownKey: fullKey
       }
     });
+
+    await this.invalidateEmbeddingIndex(bookId, sourceJobId, '책 본문이 변경되어 페이지 임베딩을 다시 생성해야 합니다.');
   }
 
   private async persistStructuredBook(bookId: string, sourceJobId: string, structuredBook: StructuredBookDocuments) {
@@ -2498,7 +2680,7 @@ export class BooksService {
     for (const chapter of structuredBook.chapters) {
       await this.s3Service.putObject(chapter.markdownKey, chapter.markdown, 'text/markdown');
 
-      const created = await this.prisma.bookChapter.create({
+      await this.prisma.bookChapter.create({
         data: {
           bookId,
           sourceJobId,
@@ -2511,42 +2693,7 @@ export class BooksService {
           markdown: chapter.markdown
         }
       });
-
-      if (!chapter.hasContent) {
-        continue;
-      }
-
-      const paragraphs = chapter.markdown
-        .split(/\n{2,}/)
-        .map((paragraph) => paragraph.trim())
-        .filter((paragraph) => paragraph.length > 0);
-
-      let chunkOrder = 1;
-      for (const paragraph of paragraphs) {
-        let embedding: number[] | null = null;
-        try {
-          embedding = await this.embedQuery(paragraph);
-        } catch (error) {
-          this.logger.warn(`Embedding rebuild failed for ${bookId} chapter ${chapter.chapterOrder}: ${String(error)}`);
-        }
-
-        await this.prisma.bookChunk.create({
-          data: {
-            bookId,
-            chapterId: created.id,
-            chunkOrder,
-            content: paragraph,
-            embedding: embedding ?? undefined
-          }
-        });
-        chunkOrder += 1;
-      }
     }
-
-    await this.prisma.$executeRawUnsafe(
-      `UPDATE "BookChunk" SET tsv = to_tsvector('simple', coalesce(content, '')) WHERE "bookId" = $1`,
-      bookId
-    );
 
     const fullKey = `book/${bookId}/full/book.md`;
     await this.s3Service.putObject(fullKey, structuredBook.fullMarkdown, 'text/markdown');
@@ -2564,6 +2711,8 @@ export class BooksService {
         markdownKey: fullKey
       }
     });
+
+    await this.invalidateEmbeddingIndex(bookId, sourceJobId, '구조가 바뀌어 페이지 임베딩을 다시 생성해야 합니다.');
   }
 
   async searchBook(user: UserContext, bookId: string, query: string, mode: 'keyword' | 'semantic') {

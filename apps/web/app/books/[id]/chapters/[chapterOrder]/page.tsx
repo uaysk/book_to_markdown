@@ -141,10 +141,10 @@ function ChapterNav({
   return (
     <Card
       className={cn(
-        'relative overflow-hidden border-transparent bg-white/6 backdrop-blur-xl shadow-xl shadow-black/20',
+        'relative flex h-full min-h-0 flex-col overflow-hidden border-transparent bg-white/6 backdrop-blur-xl shadow-xl shadow-black/20',
         sidebarCollapsed
           ? 'hidden'
-          : 'h-auto w-full rounded-3xl'
+          : 'w-full rounded-3xl'
       )}
     >
       <Button
@@ -160,7 +160,7 @@ function ChapterNav({
         <p className="text-xs font-medium uppercase tracking-[0.22em] text-muted-foreground">Book Navigator</p>
         <CardTitle className="truncate text-[1.75rem] tracking-tight">{detail.title}</CardTitle>
       </CardHeader>
-      <CardContent className="pb-5 pt-0">
+      <CardContent className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5 pt-0">
         <div className="space-y-5">
           {frontMatterChapters.length > 0 ? (
             <div className="space-y-2.5">
@@ -271,7 +271,7 @@ export default function ChapterReaderPage() {
       <div className="relative">
         <div className="hidden lg:block">
           {!sidebarCollapsed ? (
-            <div className="fixed top-8 z-20 w-[288px]" style={{ left: desktopNavLeft }}>
+            <div className="fixed top-8 bottom-8 z-20 w-[288px]" style={{ left: desktopNavLeft }}>
               <ChapterNav
                 detail={detail}
                 currentChapter={currentChapter}
@@ -366,7 +366,7 @@ export default function ChapterReaderPage() {
           </Button>
 
           {!sidebarCollapsed ? (
-            <div className="mb-6">
+            <div className="mb-6 max-h-[75dvh]">
               <ChapterNav detail={detail} currentChapter={currentChapter} sidebarCollapsed={false} onToggle={toggleSidebar} />
             </div>
           ) : null}
