@@ -58,6 +58,7 @@ export const ModelName = {
   BookChapter: 'BookChapter',
   BookFullDocument: 'BookFullDocument',
   BookChunk: 'BookChunk',
+  BookConceptSnapshot: 'BookConceptSnapshot',
   JobEvent: 'JobEvent',
   SystemSetting: 'SystemSetting',
   ModelCapabilitiesCache: 'ModelCapabilitiesCache'
@@ -176,6 +177,8 @@ export const BookChunkScalarFieldEnum = {
   bookId: 'bookId',
   chapterId: 'chapterId',
   chunkOrder: 'chunkOrder',
+  pageOrder: 'pageOrder',
+  sourcePath: 'sourcePath',
   content: 'content',
   embedding: 'embedding',
   createdAt: 'createdAt',
@@ -183,6 +186,21 @@ export const BookChunkScalarFieldEnum = {
 } as const
 
 export type BookChunkScalarFieldEnum = (typeof BookChunkScalarFieldEnum)[keyof typeof BookChunkScalarFieldEnum]
+
+
+export const BookConceptSnapshotScalarFieldEnum = {
+  id: 'id',
+  bookId: 'bookId',
+  sourceJobId: 'sourceJobId',
+  status: 'status',
+  modelId: 'modelId',
+  embeddingModelId: 'embeddingModelId',
+  payload: 'payload',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookConceptSnapshotScalarFieldEnum = (typeof BookConceptSnapshotScalarFieldEnum)[keyof typeof BookConceptSnapshotScalarFieldEnum]
 
 
 export const JobEventScalarFieldEnum = {

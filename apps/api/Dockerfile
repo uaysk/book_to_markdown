@@ -77,7 +77,7 @@ COPY packages/shared/package.json packages/shared/package.json
 COPY packages/ui/package.json packages/ui/package.json
 RUN i=0; until [ "$i" -ge 3 ]; do npm ci --omit=dev --workspace @book2md/api --workspace @book2md/database --workspace @book2md/shared --include-workspace-root=false \
   && break; i=$((i+1)); echo "retrying npm ci prod deps ($i/3)"; npm cache clean --force; rm -rf /root/.npm/_cacache; sleep 2; done; [ "$i" -lt 3 ] \
-  && rm -rf /app/node_modules/prisma /app/node_modules/.bin /app/node_modules/typescript /app/node_modules/@types /root/.npm
+  && rm -rf /app/node_modules/typescript /app/node_modules/@types /root/.npm
 
 FROM node:22-slim AS runner
 WORKDIR /app

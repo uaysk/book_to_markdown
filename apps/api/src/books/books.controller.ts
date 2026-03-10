@@ -28,6 +28,11 @@ export class BooksController {
     return this.booksService.getBook(req.user, id);
   }
 
+  @Get(':id/concept-cloud')
+  getConceptCloud(@Req() req: { user: AuthUser }, @Param('id') id: string) {
+    return this.booksService.getConceptCloud(req.user, id);
+  }
+
   @Get(':id/chapters/:chapterOrder')
   getBookChapter(
     @Req() req: { user: AuthUser },
@@ -119,5 +124,10 @@ export class BooksController {
   @Post(':id/embeddings')
   runPageEmbedding(@Req() req: { user: AuthUser }, @Param('id') id: string) {
     return this.booksService.runPageEmbedding(req.user, id);
+  }
+
+  @Post(':id/concept-cloud')
+  buildConceptCloud(@Req() req: { user: AuthUser }, @Param('id') id: string) {
+    return this.booksService.buildConceptCloud(req.user, id);
   }
 }

@@ -75,6 +75,11 @@ export type BookFullDocument = Prisma.BookFullDocumentModel
  */
 export type BookChunk = Prisma.BookChunkModel
 /**
+ * Model BookConceptSnapshot
+ * 
+ */
+export type BookConceptSnapshot = Prisma.BookConceptSnapshotModel
+/**
  * Model JobEvent
  * 
  */

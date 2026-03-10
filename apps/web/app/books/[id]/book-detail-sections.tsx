@@ -42,9 +42,21 @@ import { MarkdownRenderer } from '@/app/components/markdown-renderer';
 import { NavButton } from '@/app/components/nav-button';
 import { ProgressRow } from '@/app/components/progress-row';
 import { StatusBadge } from '@/app/components/status-badge';
-import type { BodyChapterGroup, Chapter, Job, JobAction, JobPage, LlmTask, RepairPage, SearchResult, UploadProgressState } from './book-detail.types';
+import type {
+  BodyChapterGroup,
+  Chapter,
+  ConceptCloud,
+  Job,
+  JobAction,
+  JobPage,
+  LlmTask,
+  RepairPage,
+  SearchResult,
+  UploadProgressState
+} from './book-detail.types';
 import { estimateJobRemainingLabel, taskPercent } from './book-detail.utils';
 import { ChapterLink } from './chapter-link';
+import { ConceptCloud3D } from './concept-cloud-3d';
 import { QueueImage } from './queue-image';
 
 type BookOverviewCardProps = {
@@ -245,6 +257,75 @@ export function SearchCard({
             <p className="text-sm text-muted-foreground">검색 결과가 여기에 표시됩니다.</p>
           ) : null}
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+type ConceptCloudCardProps = {
+  bookId: string;
+  conceptCloud: ConceptCloud | null;
+  conceptCloudTask: LlmTask | null;
+  conceptCloudLoading: boolean;
+  conceptCloudMessage: string | null;
+  onRunConceptCloud: () => void;
+};
+
+export function ConceptCloudCard({
+  bookId,
+  conceptCloud,
+  conceptCloudTask,
+  conceptCloudLoading,
+  conceptCloudMessage,
+  onRunConceptCloud
+}: ConceptCloudCardProps) {
+  const showProgress =
+    !!conceptCloudTask &&
+    (conceptCloudTask.state !== 'IDLE' ||
+      !!conceptCloudTask.message ||
+      conceptCloudTask.total > 0 ||
+      !!conceptCloudTask.updatedAt);
+
+  return (
+    <Card className="border-white/10 bg-card/92 shadow-xl shadow-black/20">
+      <CardHeader className="space-y-5">
+        <SectionHeading
+          eyebrow="Concept Map"
+          title="3D 워드 클라우드"
+          description="현재 임베딩 인덱스를 기반으로 LLM이 핵심 개념을 추출하고, 유사 개념은 임베딩으로 병합해 3D 개념 구름으로 배치합니다."
+          actions={
+            <Button
+              variant="secondary"
+              onClick={onRunConceptCloud}
+              disabled={conceptCloudLoading || conceptCloudTask?.state === 'RUNNING'}
+            >
+              <RefreshCcw className="mr-2 size-4" />
+              {conceptCloudLoading || conceptCloudTask?.state === 'RUNNING' ? '개념 맵 생성 중...' : '개념 워드 클라우드 생성'}
+            </Button>
+          }
+        />
+        {showProgress ? (
+          <ProgressRow
+            label={`개념 맵: ${conceptCloudTask?.label ?? '대기 중'}`}
+            value={taskPercent(conceptCloudTask)}
+            meta={`${conceptCloudTask?.processed ?? 0}/${Math.max(conceptCloudTask?.total ?? 1, 1)} ${conceptCloudTask?.message ?? ''}`.trim()}
+          />
+        ) : null}
+        {conceptCloudTask?.modelId ? <p className="text-sm text-muted-foreground">추출 모델: {conceptCloudTask.modelId}</p> : null}
+        {conceptCloud?.embeddingModelId ? <p className="text-sm text-muted-foreground">병합 임베딩 모델: {conceptCloud.embeddingModelId}</p> : null}
+        {conceptCloudMessage ? <p className="text-sm text-muted-foreground">{conceptCloudMessage}</p> : null}
+      </CardHeader>
+      <CardContent>
+        {conceptCloud?.available ? (
+          <ConceptCloud3D bookId={bookId} cloud={conceptCloud} />
+        ) : (
+          <div className="rounded-[2rem] border border-dashed border-white/10 bg-black/10 px-6 py-14 text-center">
+            <p className="text-sm font-medium text-foreground">생성된 개념 워드 클라우드가 아직 없습니다.</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              페이지 임베딩 생성 이후 이 버튼을 실행하면 책의 핵심 개념과 연결 관계를 3D 시각화로 볼 수 있습니다.
+            </p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

@@ -8,6 +8,7 @@ import {
   BookJobsCard,
   BookOutlineCard,
   BookOverviewCard,
+  ConceptCloudCard,
   JobQueueSheet,
   RepairProgressSheet,
   SearchCard,
@@ -28,6 +29,10 @@ export default function BookDetailPage() {
     closeQueue,
     confirmPending,
     confirmState,
+    conceptCloud,
+    conceptCloudLoading,
+    conceptCloudMessage,
+    conceptCloudTask,
     deleting,
     dismissTaskProgress,
     embeddingLoading,
@@ -82,6 +87,7 @@ export default function BookDetailPage() {
     zipFile,
     zipUpload,
     removeBook,
+    runConceptCloud,
     restoreMarkdownRepair,
     runJobAction,
     runMarkdownRepair,
@@ -146,6 +152,14 @@ export default function BookDetailPage() {
         onQueryChange={setQuery}
         onSearchModeChange={setSearchMode}
         onSearch={search}
+      />
+      <ConceptCloudCard
+        bookId={book.id}
+        conceptCloud={conceptCloud}
+        conceptCloudTask={conceptCloudTask}
+        conceptCloudLoading={conceptCloudLoading}
+        conceptCloudMessage={conceptCloudMessage}
+        onRunConceptCloud={runConceptCloud}
       />
       <BookOutlineCard
         bookId={book.id}

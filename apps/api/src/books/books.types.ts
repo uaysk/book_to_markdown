@@ -97,6 +97,58 @@ export interface LlmTaskStatusView {
   updatedAt?: string;
 }
 
+export interface ConceptCloudNodeView {
+  id: string;
+  label: string;
+  aliases: string[];
+  summary: string;
+  size: number;
+  intensity: number;
+  color: string;
+  x: number;
+  y: number;
+  z: number;
+  occurrences: number;
+  chapterCount: number;
+  pageCount: number;
+  chapters: Array<{
+    chapterOrder: number;
+    title: string;
+  }>;
+  relatedPages: Array<{
+    pageOrder: number;
+    sourcePath: string;
+    chapterOrder: number;
+    chapterTitle: string;
+    snippet: string;
+  }>;
+}
+
+export interface ConceptCloudLinkView {
+  source: string;
+  target: string;
+  weight: number;
+  sharedChunks: number;
+}
+
+export interface ConceptCloudView {
+  available: boolean;
+  sourceJobId: string | null;
+  modelId?: string;
+  embeddingModelId?: string;
+  updatedAt?: string;
+  generatedAt?: string;
+  graph: {
+    nodes: ConceptCloudNodeView[];
+    links: ConceptCloudLinkView[];
+    summary: {
+      totalNodes: number;
+      totalLinks: number;
+      totalChunks: number;
+    };
+  };
+}
+
 export interface ChapterPageView {
   id: string;
   pageOrder: number;

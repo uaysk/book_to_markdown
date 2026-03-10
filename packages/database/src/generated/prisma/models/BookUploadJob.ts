@@ -317,6 +317,7 @@ export type BookUploadJobWhereInput = {
   events?: Prisma.JobEventListRelationFilter
   producedChapters?: Prisma.BookChapterListRelationFilter
   producedFullDocuments?: Prisma.BookFullDocumentListRelationFilter
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotListRelationFilter
 }
 
 export type BookUploadJobOrderByWithRelationInput = {
@@ -341,6 +342,7 @@ export type BookUploadJobOrderByWithRelationInput = {
   events?: Prisma.JobEventOrderByRelationAggregateInput
   producedChapters?: Prisma.BookChapterOrderByRelationAggregateInput
   producedFullDocuments?: Prisma.BookFullDocumentOrderByRelationAggregateInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotOrderByRelationAggregateInput
 }
 
 export type BookUploadJobWhereUniqueInput = Prisma.AtLeast<{
@@ -368,6 +370,7 @@ export type BookUploadJobWhereUniqueInput = Prisma.AtLeast<{
   events?: Prisma.JobEventListRelationFilter
   producedChapters?: Prisma.BookChapterListRelationFilter
   producedFullDocuments?: Prisma.BookFullDocumentListRelationFilter
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotListRelationFilter
 }, "id">
 
 export type BookUploadJobOrderByWithAggregationInput = {
@@ -437,6 +440,7 @@ export type BookUploadJobCreateInput = {
   events?: Prisma.JobEventCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterCreateNestedManyWithoutSourceJobInput
   producedFullDocuments?: Prisma.BookFullDocumentCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobUncheckedCreateInput = {
@@ -460,6 +464,7 @@ export type BookUploadJobUncheckedCreateInput = {
   events?: Prisma.JobEventUncheckedCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutSourceJobInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobUpdateInput = {
@@ -483,6 +488,7 @@ export type BookUploadJobUpdateInput = {
   events?: Prisma.JobEventUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUpdateManyWithoutSourceJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobUncheckedUpdateInput = {
@@ -506,6 +512,7 @@ export type BookUploadJobUncheckedUpdateInput = {
   events?: Prisma.JobEventUncheckedUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUncheckedUpdateManyWithoutSourceJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobCreateManyInput = {
@@ -761,6 +768,22 @@ export type BookUploadJobUpdateOneWithoutProducedFullDocumentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BookUploadJobUpdateToOneWithWhereWithoutProducedFullDocumentsInput, Prisma.BookUploadJobUpdateWithoutProducedFullDocumentsInput>, Prisma.BookUploadJobUncheckedUpdateWithoutProducedFullDocumentsInput>
 }
 
+export type BookUploadJobCreateNestedOneWithoutProducedConceptSnapshotsInput = {
+  create?: Prisma.XOR<Prisma.BookUploadJobCreateWithoutProducedConceptSnapshotsInput, Prisma.BookUploadJobUncheckedCreateWithoutProducedConceptSnapshotsInput>
+  connectOrCreate?: Prisma.BookUploadJobCreateOrConnectWithoutProducedConceptSnapshotsInput
+  connect?: Prisma.BookUploadJobWhereUniqueInput
+}
+
+export type BookUploadJobUpdateOneWithoutProducedConceptSnapshotsNestedInput = {
+  create?: Prisma.XOR<Prisma.BookUploadJobCreateWithoutProducedConceptSnapshotsInput, Prisma.BookUploadJobUncheckedCreateWithoutProducedConceptSnapshotsInput>
+  connectOrCreate?: Prisma.BookUploadJobCreateOrConnectWithoutProducedConceptSnapshotsInput
+  upsert?: Prisma.BookUploadJobUpsertWithoutProducedConceptSnapshotsInput
+  disconnect?: Prisma.BookUploadJobWhereInput | boolean
+  delete?: Prisma.BookUploadJobWhereInput | boolean
+  connect?: Prisma.BookUploadJobWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookUploadJobUpdateToOneWithWhereWithoutProducedConceptSnapshotsInput, Prisma.BookUploadJobUpdateWithoutProducedConceptSnapshotsInput>, Prisma.BookUploadJobUncheckedUpdateWithoutProducedConceptSnapshotsInput>
+}
+
 export type BookUploadJobCreateNestedOneWithoutEventsInput = {
   create?: Prisma.XOR<Prisma.BookUploadJobCreateWithoutEventsInput, Prisma.BookUploadJobUncheckedCreateWithoutEventsInput>
   connectOrCreate?: Prisma.BookUploadJobCreateOrConnectWithoutEventsInput
@@ -795,6 +818,7 @@ export type BookUploadJobCreateWithoutBookInput = {
   events?: Prisma.JobEventCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterCreateNestedManyWithoutSourceJobInput
   producedFullDocuments?: Prisma.BookFullDocumentCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobUncheckedCreateWithoutBookInput = {
@@ -817,6 +841,7 @@ export type BookUploadJobUncheckedCreateWithoutBookInput = {
   events?: Prisma.JobEventUncheckedCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutSourceJobInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobCreateOrConnectWithoutBookInput = {
@@ -887,6 +912,7 @@ export type BookUploadJobCreateWithoutPagesInput = {
   events?: Prisma.JobEventCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterCreateNestedManyWithoutSourceJobInput
   producedFullDocuments?: Prisma.BookFullDocumentCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobUncheckedCreateWithoutPagesInput = {
@@ -909,6 +935,7 @@ export type BookUploadJobUncheckedCreateWithoutPagesInput = {
   events?: Prisma.JobEventUncheckedCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutSourceJobInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobCreateOrConnectWithoutPagesInput = {
@@ -947,6 +974,7 @@ export type BookUploadJobUpdateWithoutPagesInput = {
   events?: Prisma.JobEventUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUpdateManyWithoutSourceJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobUncheckedUpdateWithoutPagesInput = {
@@ -969,6 +997,7 @@ export type BookUploadJobUncheckedUpdateWithoutPagesInput = {
   events?: Prisma.JobEventUncheckedUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUncheckedUpdateManyWithoutSourceJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobCreateWithoutProducedChaptersInput = {
@@ -991,6 +1020,7 @@ export type BookUploadJobCreateWithoutProducedChaptersInput = {
   pages?: Prisma.BookPageCreateNestedManyWithoutJobInput
   events?: Prisma.JobEventCreateNestedManyWithoutJobInput
   producedFullDocuments?: Prisma.BookFullDocumentCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobUncheckedCreateWithoutProducedChaptersInput = {
@@ -1013,6 +1043,7 @@ export type BookUploadJobUncheckedCreateWithoutProducedChaptersInput = {
   pages?: Prisma.BookPageUncheckedCreateNestedManyWithoutJobInput
   events?: Prisma.JobEventUncheckedCreateNestedManyWithoutJobInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobCreateOrConnectWithoutProducedChaptersInput = {
@@ -1051,6 +1082,7 @@ export type BookUploadJobUpdateWithoutProducedChaptersInput = {
   pages?: Prisma.BookPageUpdateManyWithoutJobNestedInput
   events?: Prisma.JobEventUpdateManyWithoutJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobUncheckedUpdateWithoutProducedChaptersInput = {
@@ -1073,6 +1105,7 @@ export type BookUploadJobUncheckedUpdateWithoutProducedChaptersInput = {
   pages?: Prisma.BookPageUncheckedUpdateManyWithoutJobNestedInput
   events?: Prisma.JobEventUncheckedUpdateManyWithoutJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobCreateWithoutProducedFullDocumentsInput = {
@@ -1095,6 +1128,7 @@ export type BookUploadJobCreateWithoutProducedFullDocumentsInput = {
   pages?: Prisma.BookPageCreateNestedManyWithoutJobInput
   events?: Prisma.JobEventCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobUncheckedCreateWithoutProducedFullDocumentsInput = {
@@ -1117,6 +1151,7 @@ export type BookUploadJobUncheckedCreateWithoutProducedFullDocumentsInput = {
   pages?: Prisma.BookPageUncheckedCreateNestedManyWithoutJobInput
   events?: Prisma.JobEventUncheckedCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobCreateOrConnectWithoutProducedFullDocumentsInput = {
@@ -1155,6 +1190,7 @@ export type BookUploadJobUpdateWithoutProducedFullDocumentsInput = {
   pages?: Prisma.BookPageUpdateManyWithoutJobNestedInput
   events?: Prisma.JobEventUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobUncheckedUpdateWithoutProducedFullDocumentsInput = {
@@ -1177,6 +1213,115 @@ export type BookUploadJobUncheckedUpdateWithoutProducedFullDocumentsInput = {
   pages?: Prisma.BookPageUncheckedUpdateManyWithoutJobNestedInput
   events?: Prisma.JobEventUncheckedUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUncheckedUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedUpdateManyWithoutSourceJobNestedInput
+}
+
+export type BookUploadJobCreateWithoutProducedConceptSnapshotsInput = {
+  id?: string
+  type: string
+  sourceKey: string
+  status?: $Enums.UploadJobStatus
+  totalPages?: number
+  processedPages?: number
+  failedPages?: number
+  errorCode?: string | null
+  queueJobId?: string | null
+  pauseRequested?: boolean
+  cancelRequested?: boolean
+  restartFromJobId?: string | null
+  createdAt?: Date | string
+  startedAt?: Date | string | null
+  finishedAt?: Date | string | null
+  book: Prisma.BookCreateNestedOneWithoutUploadJobsInput
+  pages?: Prisma.BookPageCreateNestedManyWithoutJobInput
+  events?: Prisma.JobEventCreateNestedManyWithoutJobInput
+  producedChapters?: Prisma.BookChapterCreateNestedManyWithoutSourceJobInput
+  producedFullDocuments?: Prisma.BookFullDocumentCreateNestedManyWithoutSourceJobInput
+}
+
+export type BookUploadJobUncheckedCreateWithoutProducedConceptSnapshotsInput = {
+  id?: string
+  bookId: string
+  type: string
+  sourceKey: string
+  status?: $Enums.UploadJobStatus
+  totalPages?: number
+  processedPages?: number
+  failedPages?: number
+  errorCode?: string | null
+  queueJobId?: string | null
+  pauseRequested?: boolean
+  cancelRequested?: boolean
+  restartFromJobId?: string | null
+  createdAt?: Date | string
+  startedAt?: Date | string | null
+  finishedAt?: Date | string | null
+  pages?: Prisma.BookPageUncheckedCreateNestedManyWithoutJobInput
+  events?: Prisma.JobEventUncheckedCreateNestedManyWithoutJobInput
+  producedChapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutSourceJobInput
+  producedFullDocuments?: Prisma.BookFullDocumentUncheckedCreateNestedManyWithoutSourceJobInput
+}
+
+export type BookUploadJobCreateOrConnectWithoutProducedConceptSnapshotsInput = {
+  where: Prisma.BookUploadJobWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookUploadJobCreateWithoutProducedConceptSnapshotsInput, Prisma.BookUploadJobUncheckedCreateWithoutProducedConceptSnapshotsInput>
+}
+
+export type BookUploadJobUpsertWithoutProducedConceptSnapshotsInput = {
+  update: Prisma.XOR<Prisma.BookUploadJobUpdateWithoutProducedConceptSnapshotsInput, Prisma.BookUploadJobUncheckedUpdateWithoutProducedConceptSnapshotsInput>
+  create: Prisma.XOR<Prisma.BookUploadJobCreateWithoutProducedConceptSnapshotsInput, Prisma.BookUploadJobUncheckedCreateWithoutProducedConceptSnapshotsInput>
+  where?: Prisma.BookUploadJobWhereInput
+}
+
+export type BookUploadJobUpdateToOneWithWhereWithoutProducedConceptSnapshotsInput = {
+  where?: Prisma.BookUploadJobWhereInput
+  data: Prisma.XOR<Prisma.BookUploadJobUpdateWithoutProducedConceptSnapshotsInput, Prisma.BookUploadJobUncheckedUpdateWithoutProducedConceptSnapshotsInput>
+}
+
+export type BookUploadJobUpdateWithoutProducedConceptSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUploadJobStatusFieldUpdateOperationsInput | $Enums.UploadJobStatus
+  totalPages?: Prisma.IntFieldUpdateOperationsInput | number
+  processedPages?: Prisma.IntFieldUpdateOperationsInput | number
+  failedPages?: Prisma.IntFieldUpdateOperationsInput | number
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseRequested?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelRequested?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restartFromJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  book?: Prisma.BookUpdateOneRequiredWithoutUploadJobsNestedInput
+  pages?: Prisma.BookPageUpdateManyWithoutJobNestedInput
+  events?: Prisma.JobEventUpdateManyWithoutJobNestedInput
+  producedChapters?: Prisma.BookChapterUpdateManyWithoutSourceJobNestedInput
+  producedFullDocuments?: Prisma.BookFullDocumentUpdateManyWithoutSourceJobNestedInput
+}
+
+export type BookUploadJobUncheckedUpdateWithoutProducedConceptSnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  bookId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUploadJobStatusFieldUpdateOperationsInput | $Enums.UploadJobStatus
+  totalPages?: Prisma.IntFieldUpdateOperationsInput | number
+  processedPages?: Prisma.IntFieldUpdateOperationsInput | number
+  failedPages?: Prisma.IntFieldUpdateOperationsInput | number
+  errorCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pauseRequested?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cancelRequested?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restartFromJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pages?: Prisma.BookPageUncheckedUpdateManyWithoutJobNestedInput
+  events?: Prisma.JobEventUncheckedUpdateManyWithoutJobNestedInput
+  producedChapters?: Prisma.BookChapterUncheckedUpdateManyWithoutSourceJobNestedInput
+  producedFullDocuments?: Prisma.BookFullDocumentUncheckedUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobCreateWithoutEventsInput = {
@@ -1199,6 +1344,7 @@ export type BookUploadJobCreateWithoutEventsInput = {
   pages?: Prisma.BookPageCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterCreateNestedManyWithoutSourceJobInput
   producedFullDocuments?: Prisma.BookFullDocumentCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobUncheckedCreateWithoutEventsInput = {
@@ -1221,6 +1367,7 @@ export type BookUploadJobUncheckedCreateWithoutEventsInput = {
   pages?: Prisma.BookPageUncheckedCreateNestedManyWithoutJobInput
   producedChapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutSourceJobInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedCreateNestedManyWithoutSourceJobInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedCreateNestedManyWithoutSourceJobInput
 }
 
 export type BookUploadJobCreateOrConnectWithoutEventsInput = {
@@ -1259,6 +1406,7 @@ export type BookUploadJobUpdateWithoutEventsInput = {
   pages?: Prisma.BookPageUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUpdateManyWithoutSourceJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobUncheckedUpdateWithoutEventsInput = {
@@ -1281,6 +1429,7 @@ export type BookUploadJobUncheckedUpdateWithoutEventsInput = {
   pages?: Prisma.BookPageUncheckedUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUncheckedUpdateManyWithoutSourceJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobCreateManyBookInput = {
@@ -1321,6 +1470,7 @@ export type BookUploadJobUpdateWithoutBookInput = {
   events?: Prisma.JobEventUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUpdateManyWithoutSourceJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobUncheckedUpdateWithoutBookInput = {
@@ -1343,6 +1493,7 @@ export type BookUploadJobUncheckedUpdateWithoutBookInput = {
   events?: Prisma.JobEventUncheckedUpdateManyWithoutJobNestedInput
   producedChapters?: Prisma.BookChapterUncheckedUpdateManyWithoutSourceJobNestedInput
   producedFullDocuments?: Prisma.BookFullDocumentUncheckedUpdateManyWithoutSourceJobNestedInput
+  producedConceptSnapshots?: Prisma.BookConceptSnapshotUncheckedUpdateManyWithoutSourceJobNestedInput
 }
 
 export type BookUploadJobUncheckedUpdateManyWithoutBookInput = {
@@ -1373,6 +1524,7 @@ export type BookUploadJobCountOutputType = {
   events: number
   producedChapters: number
   producedFullDocuments: number
+  producedConceptSnapshots: number
 }
 
 export type BookUploadJobCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1380,6 +1532,7 @@ export type BookUploadJobCountOutputTypeSelect<ExtArgs extends runtime.Types.Ext
   events?: boolean | BookUploadJobCountOutputTypeCountEventsArgs
   producedChapters?: boolean | BookUploadJobCountOutputTypeCountProducedChaptersArgs
   producedFullDocuments?: boolean | BookUploadJobCountOutputTypeCountProducedFullDocumentsArgs
+  producedConceptSnapshots?: boolean | BookUploadJobCountOutputTypeCountProducedConceptSnapshotsArgs
 }
 
 /**
@@ -1420,6 +1573,13 @@ export type BookUploadJobCountOutputTypeCountProducedFullDocumentsArgs<ExtArgs e
   where?: Prisma.BookFullDocumentWhereInput
 }
 
+/**
+ * BookUploadJobCountOutputType without action
+ */
+export type BookUploadJobCountOutputTypeCountProducedConceptSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookConceptSnapshotWhereInput
+}
+
 
 export type BookUploadJobSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1443,6 +1603,7 @@ export type BookUploadJobSelect<ExtArgs extends runtime.Types.Extensions.Interna
   events?: boolean | Prisma.BookUploadJob$eventsArgs<ExtArgs>
   producedChapters?: boolean | Prisma.BookUploadJob$producedChaptersArgs<ExtArgs>
   producedFullDocuments?: boolean | Prisma.BookUploadJob$producedFullDocumentsArgs<ExtArgs>
+  producedConceptSnapshots?: boolean | Prisma.BookUploadJob$producedConceptSnapshotsArgs<ExtArgs>
   _count?: boolean | Prisma.BookUploadJobCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bookUploadJob"]>
 
@@ -1512,6 +1673,7 @@ export type BookUploadJobInclude<ExtArgs extends runtime.Types.Extensions.Intern
   events?: boolean | Prisma.BookUploadJob$eventsArgs<ExtArgs>
   producedChapters?: boolean | Prisma.BookUploadJob$producedChaptersArgs<ExtArgs>
   producedFullDocuments?: boolean | Prisma.BookUploadJob$producedFullDocumentsArgs<ExtArgs>
+  producedConceptSnapshots?: boolean | Prisma.BookUploadJob$producedConceptSnapshotsArgs<ExtArgs>
   _count?: boolean | Prisma.BookUploadJobCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BookUploadJobIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1529,6 +1691,7 @@ export type $BookUploadJobPayload<ExtArgs extends runtime.Types.Extensions.Inter
     events: Prisma.$JobEventPayload<ExtArgs>[]
     producedChapters: Prisma.$BookChapterPayload<ExtArgs>[]
     producedFullDocuments: Prisma.$BookFullDocumentPayload<ExtArgs>[]
+    producedConceptSnapshots: Prisma.$BookConceptSnapshotPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1946,6 +2109,7 @@ export interface Prisma__BookUploadJobClient<T, Null = never, ExtArgs extends ru
   events<T extends Prisma.BookUploadJob$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookUploadJob$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JobEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   producedChapters<T extends Prisma.BookUploadJob$producedChaptersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookUploadJob$producedChaptersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookChapterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   producedFullDocuments<T extends Prisma.BookUploadJob$producedFullDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookUploadJob$producedFullDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookFullDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  producedConceptSnapshots<T extends Prisma.BookUploadJob$producedConceptSnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BookUploadJob$producedConceptSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookConceptSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2480,6 +2644,30 @@ export type BookUploadJob$producedFullDocumentsArgs<ExtArgs extends runtime.Type
   take?: number
   skip?: number
   distinct?: Prisma.BookFullDocumentScalarFieldEnum | Prisma.BookFullDocumentScalarFieldEnum[]
+}
+
+/**
+ * BookUploadJob.producedConceptSnapshots
+ */
+export type BookUploadJob$producedConceptSnapshotsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookConceptSnapshot
+   */
+  select?: Prisma.BookConceptSnapshotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookConceptSnapshot
+   */
+  omit?: Prisma.BookConceptSnapshotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookConceptSnapshotInclude<ExtArgs> | null
+  where?: Prisma.BookConceptSnapshotWhereInput
+  orderBy?: Prisma.BookConceptSnapshotOrderByWithRelationInput | Prisma.BookConceptSnapshotOrderByWithRelationInput[]
+  cursor?: Prisma.BookConceptSnapshotWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookConceptSnapshotScalarFieldEnum | Prisma.BookConceptSnapshotScalarFieldEnum[]
 }
 
 /**

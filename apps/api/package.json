@@ -2,7 +2,7 @@
   "name": "@book2md/api",
   "private": true,
   "scripts": {
-    "build:once": "npm run build -w @book2md/database && tsc -p tsconfig.build.json",
+    "build:once": "npm run build -w @book2md/database && npm exec --package typescript tsc -- -p tsconfig.build.json",
     "build": "node ../../scripts/run-with-retry.mjs 5 2000 npm run build:once",
     "start": "node dist/main.js",
     "start:dev": "tsx watch src/main.ts"

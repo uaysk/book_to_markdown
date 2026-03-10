@@ -28,10 +28,12 @@ export type AggregateBookChunk = {
 
 export type BookChunkAvgAggregateOutputType = {
   chunkOrder: number | null
+  pageOrder: number | null
 }
 
 export type BookChunkSumAggregateOutputType = {
   chunkOrder: number | null
+  pageOrder: number | null
 }
 
 export type BookChunkMinAggregateOutputType = {
@@ -39,6 +41,8 @@ export type BookChunkMinAggregateOutputType = {
   bookId: string | null
   chapterId: string | null
   chunkOrder: number | null
+  pageOrder: number | null
+  sourcePath: string | null
   content: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,6 +53,8 @@ export type BookChunkMaxAggregateOutputType = {
   bookId: string | null
   chapterId: string | null
   chunkOrder: number | null
+  pageOrder: number | null
+  sourcePath: string | null
   content: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,6 +65,8 @@ export type BookChunkCountAggregateOutputType = {
   bookId: number
   chapterId: number
   chunkOrder: number
+  pageOrder: number
+  sourcePath: number
   content: number
   embedding: number
   createdAt: number
@@ -69,10 +77,12 @@ export type BookChunkCountAggregateOutputType = {
 
 export type BookChunkAvgAggregateInputType = {
   chunkOrder?: true
+  pageOrder?: true
 }
 
 export type BookChunkSumAggregateInputType = {
   chunkOrder?: true
+  pageOrder?: true
 }
 
 export type BookChunkMinAggregateInputType = {
@@ -80,6 +90,8 @@ export type BookChunkMinAggregateInputType = {
   bookId?: true
   chapterId?: true
   chunkOrder?: true
+  pageOrder?: true
+  sourcePath?: true
   content?: true
   createdAt?: true
   updatedAt?: true
@@ -90,6 +102,8 @@ export type BookChunkMaxAggregateInputType = {
   bookId?: true
   chapterId?: true
   chunkOrder?: true
+  pageOrder?: true
+  sourcePath?: true
   content?: true
   createdAt?: true
   updatedAt?: true
@@ -100,6 +114,8 @@ export type BookChunkCountAggregateInputType = {
   bookId?: true
   chapterId?: true
   chunkOrder?: true
+  pageOrder?: true
+  sourcePath?: true
   content?: true
   embedding?: true
   createdAt?: true
@@ -198,6 +214,8 @@ export type BookChunkGroupByOutputType = {
   bookId: string
   chapterId: string
   chunkOrder: number
+  pageOrder: number | null
+  sourcePath: string | null
   content: string
   embedding: runtime.JsonValue | null
   createdAt: Date
@@ -232,6 +250,8 @@ export type BookChunkWhereInput = {
   bookId?: Prisma.StringFilter<"BookChunk"> | string
   chapterId?: Prisma.StringFilter<"BookChunk"> | string
   chunkOrder?: Prisma.IntFilter<"BookChunk"> | number
+  pageOrder?: Prisma.IntNullableFilter<"BookChunk"> | number | null
+  sourcePath?: Prisma.StringNullableFilter<"BookChunk"> | string | null
   content?: Prisma.StringFilter<"BookChunk"> | string
   embedding?: Prisma.JsonNullableFilter<"BookChunk">
   createdAt?: Prisma.DateTimeFilter<"BookChunk"> | Date | string
@@ -245,6 +265,8 @@ export type BookChunkOrderByWithRelationInput = {
   bookId?: Prisma.SortOrder
   chapterId?: Prisma.SortOrder
   chunkOrder?: Prisma.SortOrder
+  pageOrder?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourcePath?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   embedding?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -261,6 +283,8 @@ export type BookChunkWhereUniqueInput = Prisma.AtLeast<{
   bookId?: Prisma.StringFilter<"BookChunk"> | string
   chapterId?: Prisma.StringFilter<"BookChunk"> | string
   chunkOrder?: Prisma.IntFilter<"BookChunk"> | number
+  pageOrder?: Prisma.IntNullableFilter<"BookChunk"> | number | null
+  sourcePath?: Prisma.StringNullableFilter<"BookChunk"> | string | null
   content?: Prisma.StringFilter<"BookChunk"> | string
   embedding?: Prisma.JsonNullableFilter<"BookChunk">
   createdAt?: Prisma.DateTimeFilter<"BookChunk"> | Date | string
@@ -274,6 +298,8 @@ export type BookChunkOrderByWithAggregationInput = {
   bookId?: Prisma.SortOrder
   chapterId?: Prisma.SortOrder
   chunkOrder?: Prisma.SortOrder
+  pageOrder?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourcePath?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   embedding?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -293,6 +319,8 @@ export type BookChunkScalarWhereWithAggregatesInput = {
   bookId?: Prisma.StringWithAggregatesFilter<"BookChunk"> | string
   chapterId?: Prisma.StringWithAggregatesFilter<"BookChunk"> | string
   chunkOrder?: Prisma.IntWithAggregatesFilter<"BookChunk"> | number
+  pageOrder?: Prisma.IntNullableWithAggregatesFilter<"BookChunk"> | number | null
+  sourcePath?: Prisma.StringNullableWithAggregatesFilter<"BookChunk"> | string | null
   content?: Prisma.StringWithAggregatesFilter<"BookChunk"> | string
   embedding?: Prisma.JsonNullableWithAggregatesFilter<"BookChunk">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BookChunk"> | Date | string
@@ -302,6 +330,8 @@ export type BookChunkScalarWhereWithAggregatesInput = {
 export type BookChunkCreateInput = {
   id?: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -315,6 +345,8 @@ export type BookChunkUncheckedCreateInput = {
   bookId: string
   chapterId: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -324,6 +356,8 @@ export type BookChunkUncheckedCreateInput = {
 export type BookChunkUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -337,6 +371,8 @@ export type BookChunkUncheckedUpdateInput = {
   bookId?: Prisma.StringFieldUpdateOperationsInput | string
   chapterId?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -348,6 +384,8 @@ export type BookChunkCreateManyInput = {
   bookId: string
   chapterId: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -357,6 +395,8 @@ export type BookChunkCreateManyInput = {
 export type BookChunkUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -368,6 +408,8 @@ export type BookChunkUncheckedUpdateManyInput = {
   bookId?: Prisma.StringFieldUpdateOperationsInput | string
   chapterId?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -389,6 +431,8 @@ export type BookChunkCountOrderByAggregateInput = {
   bookId?: Prisma.SortOrder
   chapterId?: Prisma.SortOrder
   chunkOrder?: Prisma.SortOrder
+  pageOrder?: Prisma.SortOrder
+  sourcePath?: Prisma.SortOrder
   content?: Prisma.SortOrder
   embedding?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -397,6 +441,7 @@ export type BookChunkCountOrderByAggregateInput = {
 
 export type BookChunkAvgOrderByAggregateInput = {
   chunkOrder?: Prisma.SortOrder
+  pageOrder?: Prisma.SortOrder
 }
 
 export type BookChunkMaxOrderByAggregateInput = {
@@ -404,6 +449,8 @@ export type BookChunkMaxOrderByAggregateInput = {
   bookId?: Prisma.SortOrder
   chapterId?: Prisma.SortOrder
   chunkOrder?: Prisma.SortOrder
+  pageOrder?: Prisma.SortOrder
+  sourcePath?: Prisma.SortOrder
   content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -414,6 +461,8 @@ export type BookChunkMinOrderByAggregateInput = {
   bookId?: Prisma.SortOrder
   chapterId?: Prisma.SortOrder
   chunkOrder?: Prisma.SortOrder
+  pageOrder?: Prisma.SortOrder
+  sourcePath?: Prisma.SortOrder
   content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -421,6 +470,7 @@ export type BookChunkMinOrderByAggregateInput = {
 
 export type BookChunkSumOrderByAggregateInput = {
   chunkOrder?: Prisma.SortOrder
+  pageOrder?: Prisma.SortOrder
 }
 
 export type BookChunkCreateNestedManyWithoutBookInput = {
@@ -507,9 +557,19 @@ export type BookChunkUncheckedUpdateManyWithoutChapterNestedInput = {
   deleteMany?: Prisma.BookChunkScalarWhereInput | Prisma.BookChunkScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type BookChunkCreateWithoutBookInput = {
   id?: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -521,6 +581,8 @@ export type BookChunkUncheckedCreateWithoutBookInput = {
   id?: string
   chapterId: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -561,6 +623,8 @@ export type BookChunkScalarWhereInput = {
   bookId?: Prisma.StringFilter<"BookChunk"> | string
   chapterId?: Prisma.StringFilter<"BookChunk"> | string
   chunkOrder?: Prisma.IntFilter<"BookChunk"> | number
+  pageOrder?: Prisma.IntNullableFilter<"BookChunk"> | number | null
+  sourcePath?: Prisma.StringNullableFilter<"BookChunk"> | string | null
   content?: Prisma.StringFilter<"BookChunk"> | string
   embedding?: Prisma.JsonNullableFilter<"BookChunk">
   createdAt?: Prisma.DateTimeFilter<"BookChunk"> | Date | string
@@ -570,6 +634,8 @@ export type BookChunkScalarWhereInput = {
 export type BookChunkCreateWithoutChapterInput = {
   id?: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -581,6 +647,8 @@ export type BookChunkUncheckedCreateWithoutChapterInput = {
   id?: string
   bookId: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -617,6 +685,8 @@ export type BookChunkCreateManyBookInput = {
   id?: string
   chapterId: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -626,6 +696,8 @@ export type BookChunkCreateManyBookInput = {
 export type BookChunkUpdateWithoutBookInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -637,6 +709,8 @@ export type BookChunkUncheckedUpdateWithoutBookInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   chapterId?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -647,6 +721,8 @@ export type BookChunkUncheckedUpdateManyWithoutBookInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   chapterId?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -657,6 +733,8 @@ export type BookChunkCreateManyChapterInput = {
   id?: string
   bookId: string
   chunkOrder: number
+  pageOrder?: number | null
+  sourcePath?: string | null
   content: string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
@@ -666,6 +744,8 @@ export type BookChunkCreateManyChapterInput = {
 export type BookChunkUpdateWithoutChapterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -677,6 +757,8 @@ export type BookChunkUncheckedUpdateWithoutChapterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookId?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -687,6 +769,8 @@ export type BookChunkUncheckedUpdateManyWithoutChapterInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bookId?: Prisma.StringFieldUpdateOperationsInput | string
   chunkOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  pageOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourcePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -700,6 +784,8 @@ export type BookChunkSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   bookId?: boolean
   chapterId?: boolean
   chunkOrder?: boolean
+  pageOrder?: boolean
+  sourcePath?: boolean
   content?: boolean
   embedding?: boolean
   createdAt?: boolean
@@ -713,6 +799,8 @@ export type BookChunkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   bookId?: boolean
   chapterId?: boolean
   chunkOrder?: boolean
+  pageOrder?: boolean
+  sourcePath?: boolean
   content?: boolean
   embedding?: boolean
   createdAt?: boolean
@@ -726,6 +814,8 @@ export type BookChunkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   bookId?: boolean
   chapterId?: boolean
   chunkOrder?: boolean
+  pageOrder?: boolean
+  sourcePath?: boolean
   content?: boolean
   embedding?: boolean
   createdAt?: boolean
@@ -739,13 +829,15 @@ export type BookChunkSelectScalar = {
   bookId?: boolean
   chapterId?: boolean
   chunkOrder?: boolean
+  pageOrder?: boolean
+  sourcePath?: boolean
   content?: boolean
   embedding?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BookChunkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookId" | "chapterId" | "chunkOrder" | "content" | "embedding" | "createdAt" | "updatedAt", ExtArgs["result"]["bookChunk"]>
+export type BookChunkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bookId" | "chapterId" | "chunkOrder" | "pageOrder" | "sourcePath" | "content" | "embedding" | "createdAt" | "updatedAt", ExtArgs["result"]["bookChunk"]>
 export type BookChunkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   book?: boolean | Prisma.BookDefaultArgs<ExtArgs>
   chapter?: boolean | Prisma.BookChapterDefaultArgs<ExtArgs>
@@ -770,6 +862,8 @@ export type $BookChunkPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     bookId: string
     chapterId: string
     chunkOrder: number
+    pageOrder: number | null
+    sourcePath: string | null
     content: string
     embedding: runtime.JsonValue | null
     createdAt: Date
@@ -1203,6 +1297,8 @@ export interface BookChunkFieldRefs {
   readonly bookId: Prisma.FieldRef<"BookChunk", 'String'>
   readonly chapterId: Prisma.FieldRef<"BookChunk", 'String'>
   readonly chunkOrder: Prisma.FieldRef<"BookChunk", 'Int'>
+  readonly pageOrder: Prisma.FieldRef<"BookChunk", 'Int'>
+  readonly sourcePath: Prisma.FieldRef<"BookChunk", 'String'>
   readonly content: Prisma.FieldRef<"BookChunk", 'String'>
   readonly embedding: Prisma.FieldRef<"BookChunk", 'Json'>
   readonly createdAt: Prisma.FieldRef<"BookChunk", 'DateTime'>

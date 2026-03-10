@@ -53,6 +53,7 @@ model Book {
   chapters     BookChapter[]
   fullDocument BookFullDocument?
   chunks       BookChunk[]
+  conceptSnapshot BookConceptSnapshot?
 }
 
 model BookUploadJob {
@@ -77,6 +78,7 @@ model BookUploadJob {
   events         JobEvent[]
   producedChapters BookChapter[]      @relation("JobChapters")
   producedFullDocuments BookFullDocument[] @relation("JobFullDocuments")
+  producedConceptSnapshots BookConceptSnapshot[] @relation("JobConceptSnapshots")
 
   @@index([bookId, createdAt])
 }
@@ -140,6 +142,8 @@ model BookChunk {
   bookId         String
   chapterId      String
   chunkOrder     Int
+  pageOrder      Int?
+  sourcePath     String?
   content        String
   embedding      Json?
   tsv            Unsupported("tsvector")?
@@ -149,6 +153,23 @@ model BookChunk {
   chapter        BookChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 
   @@index([bookId, chapterId])
+  @@index([bookId, pageOrder])
+}
+
+model BookConceptSnapshot {
+  id               String   @id @default(uuid())
+  bookId           String   @unique
+  sourceJobId      String?
+  status           String   @default("IDLE")
+  modelId          String?
+  embeddingModelId String?
+  payload          Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  book             Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  sourceJob        BookUploadJob? @relation("JobConceptSnapshots", fields: [sourceJobId], references: [id], onDelete: SetNull)
+
+  @@index([sourceJobId])
 }
 
 model JobEvent {

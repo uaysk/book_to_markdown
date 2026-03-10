@@ -14,6 +14,9 @@ export class QueueService implements OnModuleDestroy {
   private readonly embeddingQueue = new Queue('book-embedding-jobs', {
     connection: { url: env.redisUrl }
   });
+  private readonly conceptCloudQueue = new Queue('book-concept-cloud-jobs', {
+    connection: { url: env.redisUrl }
+  });
   private readonly cleanupQueue = new Queue('s3-cleanup-jobs', {
     connection: { url: env.redisUrl }
   });
@@ -44,29 +47,39 @@ export class QueueService implements OnModuleDestroy {
   }
 
   async getHealthSnapshot() {
-    const [upload, embedding] = await Promise.all([
+    const [upload, embedding, conceptCloud] = await Promise.all([
       this.queue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused'),
-      this.embeddingQueue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused')
+      this.embeddingQueue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused'),
+      this.conceptCloudQueue.getJobCounts('waiting', 'active', 'completed', 'failed', 'delayed', 'paused')
     ]);
 
     const counts = {
-      waiting: upload.waiting + embedding.waiting,
-      active: upload.active + embedding.active,
-      completed: upload.completed + embedding.completed,
-      failed: upload.failed + embedding.failed,
-      delayed: upload.delayed + embedding.delayed,
-      paused: upload.paused + embedding.paused
+      waiting: upload.waiting + embedding.waiting + conceptCloud.waiting,
+      active: upload.active + embedding.active + conceptCloud.active,
+      completed: upload.completed + embedding.completed + conceptCloud.completed,
+      failed: upload.failed + embedding.failed + conceptCloud.failed,
+      delayed: upload.delayed + embedding.delayed + conceptCloud.delayed,
+      paused: upload.paused + embedding.paused + conceptCloud.paused
     };
 
     return {
       ...counts,
       upload,
-      embedding
+      embedding,
+      conceptCloud
     };
   }
 
   async enqueueEmbedding(payload: Record<string, unknown>) {
     const job = await this.embeddingQueue.add('process-book-embedding', payload, {
+      removeOnComplete: 200,
+      removeOnFail: 200
+    });
+    return job.id?.toString() ?? null;
+  }
+
+  async enqueueConceptCloud(payload: Record<string, unknown>) {
+    const job = await this.conceptCloudQueue.add('process-book-concept-cloud', payload, {
       removeOnComplete: 200,
       removeOnFail: 200
     });
@@ -97,6 +110,7 @@ export class QueueService implements OnModuleDestroy {
   async onModuleDestroy() {
     await this.queue.close();
     await this.embeddingQueue.close();
+    await this.conceptCloudQueue.close();
     await this.cleanupQueue.close();
   }
 }

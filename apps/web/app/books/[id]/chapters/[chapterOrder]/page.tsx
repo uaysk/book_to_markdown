@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { getAccessToken } from '@/lib/auth';
@@ -41,6 +41,33 @@ type BodyChapterGroup = {
   majorTitle: string;
   chapters: Array<Chapter & { subTitle: string }>;
 };
+
+function ChapterPageCards({ pages, highlightedPageOrder }: { pages: ChapterPage[]; highlightedPageOrder: number | null }) {
+  return (
+    <>
+      {pages.map((page) => (
+        <Card
+          key={page.id}
+          id={`page-${page.pageOrder}`}
+          className={cn(
+            'scroll-mt-24 border-white/8 bg-white/4 shadow-none transition',
+            highlightedPageOrder === page.pageOrder ? 'ring-2 ring-amber-300/70 bg-amber-300/8' : ''
+          )}
+        >
+          <CardHeader className="space-y-3">
+            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+              <CardTitle className="text-lg tracking-tight">Page {page.pageOrder}</CardTitle>
+              <Badge variant="secondary">{page.sourcePath}</Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <MarkdownRenderer markdown={page.markdown || 'OCR 결과가 비어 있습니다.'} />
+          </CardContent>
+        </Card>
+      ))}
+    </>
+  );
+}
 
 function splitChapterTitle(title: string) {
   const [majorTitle, ...rest] = title.split(' / ');
@@ -219,9 +246,11 @@ function ChapterNav({
 export default function ChapterReaderPage() {
   const { id, chapterOrder } = useParams<{ id: string; chapterOrder: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [detail, setDetail] = useState<ChapterDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [highlightedPageOrder, setHighlightedPageOrder] = useState<number | null>(null);
 
   useEffect(() => {
     const token = getAccessToken();
@@ -244,6 +273,31 @@ export default function ChapterReaderPage() {
       router.prefetch(`/books/${detail.id}/chapters/${chapter.chapterOrder}`);
     }
   }, [detail, router]);
+
+  const targetPageOrder = Number(searchParams.get('page') ?? '');
+
+  useEffect(() => {
+    if (!detail || !Number.isFinite(targetPageOrder) || targetPageOrder <= 0) {
+      setHighlightedPageOrder(null);
+      return;
+    }
+
+    const pageExists = detail.pages.some((page) => page.pageOrder === targetPageOrder);
+    if (!pageExists) {
+      setHighlightedPageOrder(null);
+      return;
+    }
+
+    setHighlightedPageOrder(targetPageOrder);
+    const timer = window.setTimeout(() => {
+      document.getElementById(`page-${targetPageOrder}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [detail, targetPageOrder]);
 
   if (!detail) {
     return (
@@ -327,19 +381,7 @@ export default function ChapterReaderPage() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {detail.pages.length > 0 ? (
-                    detail.pages.map((page) => (
-                      <Card key={page.id} className="border-white/8 bg-white/4 shadow-none">
-                        <CardHeader className="space-y-3">
-                          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                            <CardTitle className="text-lg tracking-tight">Page {page.pageOrder}</CardTitle>
-                            <Badge variant="secondary">{page.sourcePath}</Badge>
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          <MarkdownRenderer markdown={page.markdown || 'OCR 결과가 비어 있습니다.'} />
-                        </CardContent>
-                      </Card>
-                    ))
+                    <ChapterPageCards pages={detail.pages} highlightedPageOrder={highlightedPageOrder} />
                   ) : (
                     <>
                       <Separator className="bg-white/8" />
@@ -405,19 +447,7 @@ export default function ChapterReaderPage() {
             </CardHeader>
             <CardContent className="space-y-6">
               {detail.pages.length > 0 ? (
-                detail.pages.map((page) => (
-                  <Card key={page.id} className="border-white/8 bg-white/4 shadow-none">
-                    <CardHeader className="space-y-3">
-                      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                        <CardTitle className="text-lg tracking-tight">Page {page.pageOrder}</CardTitle>
-                        <Badge variant="secondary">{page.sourcePath}</Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <MarkdownRenderer markdown={page.markdown || 'OCR 결과가 비어 있습니다.'} />
-                    </CardContent>
-                  </Card>
-                ))
+                <ChapterPageCards pages={detail.pages} highlightedPageOrder={highlightedPageOrder} />
               ) : (
                 <>
                   <Separator className="bg-white/8" />

@@ -19,6 +19,7 @@ import {
   type BookChapterDetailView,
   type ChapterPageView,
   type ChapterSummaryView,
+  type ConceptCloudView,
   type JobEventRow,
   type LlmTaskStatusView,
   type MarkdownRepairSnapshot,
@@ -133,6 +134,13 @@ export class BooksService {
 
     const sourceJob = await this.findLatestCompletedSourceJob(id);
     const latestRepairSnapshot = sourceJob ? await this.findLatestRepairSnapshot(sourceJob.id) : null;
+    const conceptSnapshot = await this.prisma.bookConceptSnapshot.findUnique({
+      where: { bookId: id },
+      select: {
+        sourceJobId: true,
+        payload: true
+      }
+    });
     const recoveryEvents = book.uploadJobs.length > 0
       ? await this.prisma.jobEvent.findMany({
           where: {
@@ -168,6 +176,8 @@ export class BooksService {
       })),
       llmTasks: await this.readLlmTaskStatuses(sourceJob?.id ?? null),
       embeddingTask: await this.readEmbeddingTaskStatus(sourceJob?.id ?? null),
+      conceptCloudTask: await this.readConceptCloudTaskStatus(sourceJob?.id ?? null),
+      conceptCloudAvailable: conceptSnapshot?.sourceJobId === (sourceJob?.id ?? null) && !!conceptSnapshot.payload,
       repairRollbackAvailable: !!latestRepairSnapshot
     };
   }
@@ -428,6 +438,152 @@ export class BooksService {
         modelId,
         message: `${pagesCount}개 페이지를 큐에 등록했습니다.`
       }
+    };
+  }
+
+  async buildConceptCloud(user: UserContext, bookId: string) {
+    await this.assertBookWritable(user, bookId);
+
+    const sourceJob = await this.findLatestCompletedSourceJob(bookId);
+    if (!sourceJob) {
+      throw new BadRequestException('개념 워드 클라우드를 생성할 OCR 결과가 없습니다.');
+    }
+
+    const currentTask = await this.readConceptCloudTaskStatus(sourceJob.id);
+    if (currentTask.state === 'RUNNING') {
+      return {
+        accepted: true,
+        bookId,
+        sourceJobId: sourceJob.id,
+        task: currentTask
+      };
+    }
+
+    const chunkCount = await this.prisma.bookChunk.count({
+      where: {
+        bookId,
+        chapter: {
+          sourceJobId: sourceJob.id
+        }
+      }
+    });
+
+    if (chunkCount === 0) {
+      throw new BadRequestException('먼저 페이지 임베딩 생성을 완료해야 개념 워드 클라우드를 만들 수 있습니다.');
+    }
+
+    const modelId = await this.systemService.resolveDefaultLlmModel();
+    if (!modelId) {
+      throw new BadRequestException('LLM 후처리 모델이 설정되지 않았습니다.');
+    }
+    const embeddingModelId = await this.systemService.resolveEmbeddingModel();
+
+    await this.prisma.bookConceptSnapshot.upsert({
+      where: { bookId },
+      create: {
+        bookId,
+        sourceJobId: sourceJob.id,
+        status: 'RUNNING',
+        modelId,
+        embeddingModelId,
+        payload: Prisma.JsonNull
+      },
+      update: {
+        sourceJobId: sourceJob.id,
+        status: 'RUNNING',
+        modelId,
+        embeddingModelId,
+        payload: Prisma.JsonNull
+      }
+    });
+
+    await this.writeConceptCloudTaskStatus(sourceJob.id, {
+      state: 'RUNNING',
+      label: '개념 워드 클라우드 대기 중',
+      processed: 0,
+      total: chunkCount,
+      modelId,
+      message: `${chunkCount}개 청크를 큐에 등록했습니다.`
+    });
+
+    await this.queueService.enqueueConceptCloud({
+      bookId,
+      sourceJobId: sourceJob.id,
+      modelId,
+      embeddingModelId
+    });
+
+    return {
+      accepted: true,
+      bookId,
+      sourceJobId: sourceJob.id,
+      modelId,
+      embeddingModelId,
+      task: {
+        state: 'RUNNING' as const,
+        label: '개념 워드 클라우드 대기 중',
+        processed: 0,
+        total: chunkCount,
+        modelId,
+        message: `${chunkCount}개 청크를 큐에 등록했습니다.`
+      }
+    };
+  }
+
+  async getConceptCloud(user: UserContext, bookId: string): Promise<ConceptCloudView> {
+    await this.assertBookWritable(user, bookId);
+
+    const sourceJob = await this.findLatestCompletedSourceJob(bookId);
+    const snapshot = await this.prisma.bookConceptSnapshot.findUnique({
+      where: { bookId }
+    });
+
+    const payload = (snapshot?.payload ?? null) as
+      | {
+          generatedAt?: string;
+          sourceJobId?: string;
+          modelId?: string;
+          embeddingModelId?: string;
+          graph?: {
+            nodes?: ConceptCloudView['graph']['nodes'];
+            links?: ConceptCloudView['graph']['links'];
+            summary?: ConceptCloudView['graph']['summary'];
+          };
+        }
+      | null;
+
+    const available =
+      !!payload &&
+      snapshot?.sourceJobId === (sourceJob?.id ?? null) &&
+      Array.isArray(payload.graph?.nodes) &&
+      Array.isArray(payload.graph?.links);
+
+    return {
+      available,
+      sourceJobId: snapshot?.sourceJobId ?? null,
+      modelId: payload?.modelId ?? snapshot?.modelId ?? undefined,
+      embeddingModelId: payload?.embeddingModelId ?? snapshot?.embeddingModelId ?? undefined,
+      updatedAt: snapshot?.updatedAt.toISOString(),
+      generatedAt: payload?.generatedAt,
+      graph: available
+        ? {
+            nodes: payload?.graph?.nodes ?? [],
+            links: payload?.graph?.links ?? [],
+            summary: payload?.graph?.summary ?? {
+              totalNodes: 0,
+              totalLinks: 0,
+              totalChunks: 0
+            }
+          }
+        : {
+            nodes: [],
+            links: [],
+            summary: {
+              totalNodes: 0,
+              totalLinks: 0,
+              totalChunks: 0
+            }
+          }
     };
   }
 
@@ -2350,6 +2506,36 @@ export class BooksService {
     };
   }
 
+  private async readConceptCloudTaskStatus(sourceJobId: string | null): Promise<LlmTaskStatusView> {
+    if (!sourceJobId) {
+      return defaultLlmTaskStatus('개념 워드 클라우드 대기');
+    }
+
+    const event = await this.readLatestJobEventSafe(sourceJobId, ['CONCEPT_CLOUD_STATUS']);
+    if (!event) {
+      return defaultLlmTaskStatus('개념 워드 클라우드 대기');
+    }
+
+    const payload = (event.payload ?? {}) as {
+      state?: LlmTaskStatusView['state'];
+      label?: string;
+      processed?: number;
+      total?: number;
+      message?: string;
+      modelId?: string;
+    };
+
+    return {
+      state: payload.state ?? 'IDLE',
+      label: payload.label ?? '개념 워드 클라우드 대기',
+      processed: typeof payload.processed === 'number' ? payload.processed : 0,
+      total: typeof payload.total === 'number' ? payload.total : 0,
+      message: payload.message,
+      modelId: payload.modelId,
+      updatedAt: event.createdAt.toISOString()
+    };
+  }
+
   private async readSingleLlmTaskStatus(
     sourceJobId: string,
     taskType: 'REPAIR' | 'STRUCTURE' | 'RESTORE'
@@ -2460,14 +2646,29 @@ export class BooksService {
     await this.createJobEvent(sourceJobId, 'EMBEDDING_STATUS', payload as Record<string, unknown>);
   }
 
+  private async writeConceptCloudTaskStatus(
+    sourceJobId: string,
+    payload: Omit<LlmTaskStatusView, 'updatedAt'> & Record<string, unknown>
+  ) {
+    await this.createJobEvent(sourceJobId, 'CONCEPT_CLOUD_STATUS', payload as Record<string, unknown>);
+  }
+
   private async invalidateEmbeddingIndex(bookId: string, sourceJobId: string, message: string) {
     await this.prisma.bookChunk.deleteMany({ where: { bookId } });
+    await this.prisma.bookConceptSnapshot.deleteMany({ where: { bookId } });
     await this.writeEmbeddingTaskStatus(sourceJobId, {
       state: 'IDLE',
       label: '페이지 임베딩 대기',
       processed: 0,
       total: 0,
       message
+    });
+    await this.writeConceptCloudTaskStatus(sourceJobId, {
+      state: 'IDLE',
+      label: '개념 워드 클라우드 대기',
+      processed: 0,
+      total: 0,
+      message: '페이지 임베딩이 초기화되어 개념 워드 클라우드도 다시 생성해야 합니다.'
     });
   }
 

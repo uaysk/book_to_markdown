@@ -391,6 +391,7 @@ export const ModelName = {
   BookChapter: 'BookChapter',
   BookFullDocument: 'BookFullDocument',
   BookChunk: 'BookChunk',
+  BookConceptSnapshot: 'BookConceptSnapshot',
   JobEvent: 'JobEvent',
   SystemSetting: 'SystemSetting',
   ModelCapabilitiesCache: 'ModelCapabilitiesCache'
@@ -409,7 +410,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "book" | "bookUploadJob" | "bookPage" | "bookChapter" | "bookFullDocument" | "bookChunk" | "jobEvent" | "systemSetting" | "modelCapabilitiesCache"
+    modelProps: "user" | "book" | "bookUploadJob" | "bookPage" | "bookChapter" | "bookFullDocument" | "bookChunk" | "bookConceptSnapshot" | "jobEvent" | "systemSetting" | "modelCapabilitiesCache"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -931,6 +932,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BookConceptSnapshot: {
+      payload: Prisma.$BookConceptSnapshotPayload<ExtArgs>
+      fields: Prisma.BookConceptSnapshotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BookConceptSnapshotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BookConceptSnapshotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>
+        }
+        findFirst: {
+          args: Prisma.BookConceptSnapshotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BookConceptSnapshotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>
+        }
+        findMany: {
+          args: Prisma.BookConceptSnapshotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>[]
+        }
+        create: {
+          args: Prisma.BookConceptSnapshotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>
+        }
+        createMany: {
+          args: Prisma.BookConceptSnapshotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BookConceptSnapshotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>[]
+        }
+        delete: {
+          args: Prisma.BookConceptSnapshotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>
+        }
+        update: {
+          args: Prisma.BookConceptSnapshotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>
+        }
+        deleteMany: {
+          args: Prisma.BookConceptSnapshotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BookConceptSnapshotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BookConceptSnapshotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>[]
+        }
+        upsert: {
+          args: Prisma.BookConceptSnapshotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookConceptSnapshotPayload>
+        }
+        aggregate: {
+          args: Prisma.BookConceptSnapshotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBookConceptSnapshot>
+        }
+        groupBy: {
+          args: Prisma.BookConceptSnapshotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookConceptSnapshotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BookConceptSnapshotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookConceptSnapshotCountAggregateOutputType> | number
+        }
+      }
+    }
     JobEvent: {
       payload: Prisma.$JobEventPayload<ExtArgs>
       fields: Prisma.JobEventFieldRefs
@@ -1289,6 +1364,8 @@ export const BookChunkScalarFieldEnum = {
   bookId: 'bookId',
   chapterId: 'chapterId',
   chunkOrder: 'chunkOrder',
+  pageOrder: 'pageOrder',
+  sourcePath: 'sourcePath',
   content: 'content',
   embedding: 'embedding',
   createdAt: 'createdAt',
@@ -1296,6 +1373,21 @@ export const BookChunkScalarFieldEnum = {
 } as const
 
 export type BookChunkScalarFieldEnum = (typeof BookChunkScalarFieldEnum)[keyof typeof BookChunkScalarFieldEnum]
+
+
+export const BookConceptSnapshotScalarFieldEnum = {
+  id: 'id',
+  bookId: 'bookId',
+  sourceJobId: 'sourceJobId',
+  status: 'status',
+  modelId: 'modelId',
+  embeddingModelId: 'embeddingModelId',
+  payload: 'payload',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookConceptSnapshotScalarFieldEnum = (typeof BookConceptSnapshotScalarFieldEnum)[keyof typeof BookConceptSnapshotScalarFieldEnum]
 
 
 export const JobEventScalarFieldEnum = {
@@ -1604,6 +1696,7 @@ export type GlobalOmitConfig = {
   bookChapter?: Prisma.BookChapterOmit
   bookFullDocument?: Prisma.BookFullDocumentOmit
   bookChunk?: Prisma.BookChunkOmit
+  bookConceptSnapshot?: Prisma.BookConceptSnapshotOmit
   jobEvent?: Prisma.JobEventOmit
   systemSetting?: Prisma.SystemSettingOmit
   modelCapabilitiesCache?: Prisma.ModelCapabilitiesCacheOmit

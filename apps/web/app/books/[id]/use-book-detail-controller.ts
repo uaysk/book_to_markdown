@@ -8,6 +8,7 @@ import { getAccessToken } from '@/lib/auth';
 import type {
   BodyChapterGroup,
   Book,
+  ConceptCloud,
   ConfirmState,
   JobAction,
   JobPage,
@@ -56,6 +57,9 @@ export function useBookDetailController() {
   const [repairMessage, setRepairMessage] = useState<string | null>(null);
   const [embeddingLoading, setEmbeddingLoading] = useState(false);
   const [embeddingMessage, setEmbeddingMessage] = useState<string | null>(null);
+  const [conceptCloud, setConceptCloud] = useState<ConceptCloud | null>(null);
+  const [conceptCloudLoading, setConceptCloudLoading] = useState(false);
+  const [conceptCloudMessage, setConceptCloudMessage] = useState<string | null>(null);
   const [restoreLoading, setRestoreLoading] = useState(false);
   const [restoreMessage, setRestoreMessage] = useState<string | null>(null);
   const [dismissedTaskProgress, setDismissedTaskProgress] = useState<Record<'repair' | 'restore' | 'restructure', string | null>>({
@@ -105,6 +109,7 @@ export function useBookDetailController() {
   const restructureTask = book?.llmTasks?.restructure ?? null;
   const restoreTask = book?.llmTasks?.restore ?? null;
   const embeddingTask = book?.embeddingTask ?? null;
+  const conceptCloudTask = book?.conceptCloudTask ?? null;
   const anyLlmTaskRunning =
     repairTask?.state === 'RUNNING' ||
     restructureTask?.state === 'RUNNING' ||
@@ -180,6 +185,20 @@ export function useBookDetailController() {
       }
     };
   }, [id, repairSheetOpen, repairTask?.state]);
+
+  useEffect(() => {
+    const token = getAccessToken();
+    if (!token) {
+      return;
+    }
+
+    if (!book?.conceptCloudAvailable) {
+      setConceptCloud(null);
+      return;
+    }
+
+    void loadConceptCloud(token);
+  }, [id, book?.conceptCloudAvailable]);
 
   useEffect(() => {
     setVisibleQueueImages({});
@@ -321,6 +340,15 @@ export function useBookDetailController() {
       setRepairPages(pages);
     } catch (err) {
       setError(err instanceof Error ? err.message : '복구 페이지 조회 실패');
+    }
+  }
+
+  async function loadConceptCloud(token: string) {
+    try {
+      const data = await apiFetch<ConceptCloud>(`/books/${id}/concept-cloud`, token);
+      setConceptCloud(data.available ? data : null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '개념 워드 클라우드 조회 실패');
     }
   }
 
@@ -481,6 +509,34 @@ export function useBookDetailController() {
       toast.error(message);
     } finally {
       setEmbeddingLoading(false);
+    }
+  }
+
+  async function runConceptCloud() {
+    const token = getAccessToken();
+    if (!token) {
+      return;
+    }
+
+    setConceptCloudLoading(true);
+    setConceptCloudMessage(null);
+    setConceptCloud(null);
+    try {
+      const result = await apiFetch<{ accepted: boolean; modelId?: string; task?: LlmTask }>(
+        `/books/${id}/concept-cloud`,
+        token,
+        { method: 'POST' }
+      );
+      await loadBook(token);
+      const message = result.task?.message ?? `개념 워드 클라우드 생성을 시작했습니다.${result.modelId ? ` 모델 ${result.modelId}` : ''}`;
+      setConceptCloudMessage(message);
+      toast.success(message);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '개념 워드 클라우드 생성 실패';
+      setConceptCloudMessage(message);
+      toast.error(message);
+    } finally {
+      setConceptCloudLoading(false);
     }
   }
 
@@ -749,6 +805,10 @@ export function useBookDetailController() {
     closeQueue,
     confirmPending,
     confirmState,
+    conceptCloud,
+    conceptCloudLoading,
+    conceptCloudMessage,
+    conceptCloudTask,
     deleting,
     embeddingLoading,
     embeddingMessage,
@@ -803,6 +863,7 @@ export function useBookDetailController() {
     zipUpload,
     removeBook,
     restoreMarkdownRepair,
+    runConceptCloud,
     runJobAction,
     runMarkdownRepair,
     runPageEmbedding,

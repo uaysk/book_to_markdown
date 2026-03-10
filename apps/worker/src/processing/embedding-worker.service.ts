@@ -23,6 +23,7 @@ type ChapterRow = {
 
 type PageRow = {
   pageOrder: number;
+  sourcePath: string;
   text: string | null;
   markdownKey: string | null;
 };
@@ -100,6 +101,7 @@ export class EmbeddingWorkerService implements OnModuleInit, OnModuleDestroy {
         orderBy: { pageOrder: 'asc' },
         select: {
           pageOrder: true,
+          sourcePath: true,
           text: true,
           markdownKey: true
         }
@@ -158,6 +160,8 @@ export class EmbeddingWorkerService implements OnModuleInit, OnModuleDestroy {
             bookId,
             chapterId: page.chapterId,
             chunkOrder: nextChunkOrder,
+            pageOrder: page.pageOrder,
+            sourcePath: page.sourcePath,
             content: searchableText,
             embedding: embedding ?? undefined
           }
@@ -231,10 +235,11 @@ export class EmbeddingWorkerService implements OnModuleInit, OnModuleDestroy {
           chapterId: chapter.chapterId,
           chapterOrder: chapter.chapterOrder,
           pageOrder: page.pageOrder,
+          sourcePath: page.sourcePath,
           text: page.text
         };
       })
-      .filter((page): page is { chapterId: string; chapterOrder: number; pageOrder: number; text: string } => !!page);
+      .filter((page): page is { chapterId: string; chapterOrder: number; pageOrder: number; sourcePath: string; text: string } => !!page);
   }
 
   private async writeEmbeddingStatus(

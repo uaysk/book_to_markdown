@@ -14,16 +14,14 @@
     "dist"
   ],
   "scripts": {
-    "prisma:generate": "prisma generate --schema ../../prisma/schema.prisma",
-    "prisma:generate:retry": "node ../../scripts/run-with-retry.mjs 5 2000 prisma generate --schema ../../prisma/schema.prisma",
-    "build:once": "npm run prisma:generate:retry && tsc -p tsconfig.json && node ./scripts/copy-prisma-assets.mjs",
+    "prisma:generate": "npm exec prisma -- generate --schema ../../prisma/schema.prisma",
+    "prisma:generate:retry": "node ../../scripts/run-with-retry.mjs 5 2000 npm exec prisma -- generate --schema ../../prisma/schema.prisma",
+    "build:once": "npm run prisma:generate:retry && npm exec --package typescript tsc -- -p tsconfig.json && node ./scripts/copy-prisma-assets.mjs",
     "build": "node ../../scripts/run-with-retry.mjs 5 2000 npm run build:once"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.4.2",
-    "@prisma/client": "^7.4.2"
-  },
-  "devDependencies": {
+    "@prisma/client": "^7.4.2",
     "prisma": "^7.4.2"
   }
 }

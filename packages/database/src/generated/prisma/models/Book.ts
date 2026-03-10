@@ -188,6 +188,7 @@ export type BookWhereInput = {
   chapters?: Prisma.BookChapterListRelationFilter
   fullDocument?: Prisma.XOR<Prisma.BookFullDocumentNullableScalarRelationFilter, Prisma.BookFullDocumentWhereInput> | null
   chunks?: Prisma.BookChunkListRelationFilter
+  conceptSnapshot?: Prisma.XOR<Prisma.BookConceptSnapshotNullableScalarRelationFilter, Prisma.BookConceptSnapshotWhereInput> | null
 }
 
 export type BookOrderByWithRelationInput = {
@@ -202,6 +203,7 @@ export type BookOrderByWithRelationInput = {
   chapters?: Prisma.BookChapterOrderByRelationAggregateInput
   fullDocument?: Prisma.BookFullDocumentOrderByWithRelationInput
   chunks?: Prisma.BookChunkOrderByRelationAggregateInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotOrderByWithRelationInput
 }
 
 export type BookWhereUniqueInput = Prisma.AtLeast<{
@@ -219,6 +221,7 @@ export type BookWhereUniqueInput = Prisma.AtLeast<{
   chapters?: Prisma.BookChapterListRelationFilter
   fullDocument?: Prisma.XOR<Prisma.BookFullDocumentNullableScalarRelationFilter, Prisma.BookFullDocumentWhereInput> | null
   chunks?: Prisma.BookChunkListRelationFilter
+  conceptSnapshot?: Prisma.XOR<Prisma.BookConceptSnapshotNullableScalarRelationFilter, Prisma.BookConceptSnapshotWhereInput> | null
 }, "id">
 
 export type BookOrderByWithAggregationInput = {
@@ -254,6 +257,7 @@ export type BookCreateInput = {
   chapters?: Prisma.BookChapterCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotCreateNestedOneWithoutBookInput
 }
 
 export type BookUncheckedCreateInput = {
@@ -267,6 +271,7 @@ export type BookUncheckedCreateInput = {
   chapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentUncheckedCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkUncheckedCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedCreateNestedOneWithoutBookInput
 }
 
 export type BookUpdateInput = {
@@ -280,6 +285,7 @@ export type BookUpdateInput = {
   chapters?: Prisma.BookChapterUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUpdateOneWithoutBookNestedInput
 }
 
 export type BookUncheckedUpdateInput = {
@@ -293,6 +299,7 @@ export type BookUncheckedUpdateInput = {
   chapters?: Prisma.BookChapterUncheckedUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUncheckedUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUncheckedUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedUpdateOneWithoutBookNestedInput
 }
 
 export type BookCreateManyInput = {
@@ -473,6 +480,20 @@ export type BookUpdateOneRequiredWithoutChunksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BookUpdateToOneWithWhereWithoutChunksInput, Prisma.BookUpdateWithoutChunksInput>, Prisma.BookUncheckedUpdateWithoutChunksInput>
 }
 
+export type BookCreateNestedOneWithoutConceptSnapshotInput = {
+  create?: Prisma.XOR<Prisma.BookCreateWithoutConceptSnapshotInput, Prisma.BookUncheckedCreateWithoutConceptSnapshotInput>
+  connectOrCreate?: Prisma.BookCreateOrConnectWithoutConceptSnapshotInput
+  connect?: Prisma.BookWhereUniqueInput
+}
+
+export type BookUpdateOneRequiredWithoutConceptSnapshotNestedInput = {
+  create?: Prisma.XOR<Prisma.BookCreateWithoutConceptSnapshotInput, Prisma.BookUncheckedCreateWithoutConceptSnapshotInput>
+  connectOrCreate?: Prisma.BookCreateOrConnectWithoutConceptSnapshotInput
+  upsert?: Prisma.BookUpsertWithoutConceptSnapshotInput
+  connect?: Prisma.BookWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookUpdateToOneWithWhereWithoutConceptSnapshotInput, Prisma.BookUpdateWithoutConceptSnapshotInput>, Prisma.BookUncheckedUpdateWithoutConceptSnapshotInput>
+}
+
 export type BookCreateWithoutOwnerInput = {
   id?: string
   title: string
@@ -483,6 +504,7 @@ export type BookCreateWithoutOwnerInput = {
   chapters?: Prisma.BookChapterCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotCreateNestedOneWithoutBookInput
 }
 
 export type BookUncheckedCreateWithoutOwnerInput = {
@@ -495,6 +517,7 @@ export type BookUncheckedCreateWithoutOwnerInput = {
   chapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentUncheckedCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkUncheckedCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedCreateNestedOneWithoutBookInput
 }
 
 export type BookCreateOrConnectWithoutOwnerInput = {
@@ -544,6 +567,7 @@ export type BookCreateWithoutUploadJobsInput = {
   chapters?: Prisma.BookChapterCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotCreateNestedOneWithoutBookInput
 }
 
 export type BookUncheckedCreateWithoutUploadJobsInput = {
@@ -556,6 +580,7 @@ export type BookUncheckedCreateWithoutUploadJobsInput = {
   chapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentUncheckedCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkUncheckedCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedCreateNestedOneWithoutBookInput
 }
 
 export type BookCreateOrConnectWithoutUploadJobsInput = {
@@ -584,6 +609,7 @@ export type BookUpdateWithoutUploadJobsInput = {
   chapters?: Prisma.BookChapterUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUpdateOneWithoutBookNestedInput
 }
 
 export type BookUncheckedUpdateWithoutUploadJobsInput = {
@@ -596,6 +622,7 @@ export type BookUncheckedUpdateWithoutUploadJobsInput = {
   chapters?: Prisma.BookChapterUncheckedUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUncheckedUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUncheckedUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedUpdateOneWithoutBookNestedInput
 }
 
 export type BookCreateWithoutPagesInput = {
@@ -608,6 +635,7 @@ export type BookCreateWithoutPagesInput = {
   chapters?: Prisma.BookChapterCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotCreateNestedOneWithoutBookInput
 }
 
 export type BookUncheckedCreateWithoutPagesInput = {
@@ -620,6 +648,7 @@ export type BookUncheckedCreateWithoutPagesInput = {
   chapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentUncheckedCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkUncheckedCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedCreateNestedOneWithoutBookInput
 }
 
 export type BookCreateOrConnectWithoutPagesInput = {
@@ -648,6 +677,7 @@ export type BookUpdateWithoutPagesInput = {
   chapters?: Prisma.BookChapterUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUpdateOneWithoutBookNestedInput
 }
 
 export type BookUncheckedUpdateWithoutPagesInput = {
@@ -660,6 +690,7 @@ export type BookUncheckedUpdateWithoutPagesInput = {
   chapters?: Prisma.BookChapterUncheckedUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUncheckedUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUncheckedUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedUpdateOneWithoutBookNestedInput
 }
 
 export type BookCreateWithoutChaptersInput = {
@@ -672,6 +703,7 @@ export type BookCreateWithoutChaptersInput = {
   pages?: Prisma.BookPageCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotCreateNestedOneWithoutBookInput
 }
 
 export type BookUncheckedCreateWithoutChaptersInput = {
@@ -684,6 +716,7 @@ export type BookUncheckedCreateWithoutChaptersInput = {
   pages?: Prisma.BookPageUncheckedCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentUncheckedCreateNestedOneWithoutBookInput
   chunks?: Prisma.BookChunkUncheckedCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedCreateNestedOneWithoutBookInput
 }
 
 export type BookCreateOrConnectWithoutChaptersInput = {
@@ -712,6 +745,7 @@ export type BookUpdateWithoutChaptersInput = {
   pages?: Prisma.BookPageUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUpdateOneWithoutBookNestedInput
 }
 
 export type BookUncheckedUpdateWithoutChaptersInput = {
@@ -724,6 +758,7 @@ export type BookUncheckedUpdateWithoutChaptersInput = {
   pages?: Prisma.BookPageUncheckedUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUncheckedUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUncheckedUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedUpdateOneWithoutBookNestedInput
 }
 
 export type BookCreateWithoutFullDocumentInput = {
@@ -736,6 +771,7 @@ export type BookCreateWithoutFullDocumentInput = {
   pages?: Prisma.BookPageCreateNestedManyWithoutBookInput
   chapters?: Prisma.BookChapterCreateNestedManyWithoutBookInput
   chunks?: Prisma.BookChunkCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotCreateNestedOneWithoutBookInput
 }
 
 export type BookUncheckedCreateWithoutFullDocumentInput = {
@@ -748,6 +784,7 @@ export type BookUncheckedCreateWithoutFullDocumentInput = {
   pages?: Prisma.BookPageUncheckedCreateNestedManyWithoutBookInput
   chapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutBookInput
   chunks?: Prisma.BookChunkUncheckedCreateNestedManyWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedCreateNestedOneWithoutBookInput
 }
 
 export type BookCreateOrConnectWithoutFullDocumentInput = {
@@ -776,6 +813,7 @@ export type BookUpdateWithoutFullDocumentInput = {
   pages?: Prisma.BookPageUpdateManyWithoutBookNestedInput
   chapters?: Prisma.BookChapterUpdateManyWithoutBookNestedInput
   chunks?: Prisma.BookChunkUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUpdateOneWithoutBookNestedInput
 }
 
 export type BookUncheckedUpdateWithoutFullDocumentInput = {
@@ -788,6 +826,7 @@ export type BookUncheckedUpdateWithoutFullDocumentInput = {
   pages?: Prisma.BookPageUncheckedUpdateManyWithoutBookNestedInput
   chapters?: Prisma.BookChapterUncheckedUpdateManyWithoutBookNestedInput
   chunks?: Prisma.BookChunkUncheckedUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedUpdateOneWithoutBookNestedInput
 }
 
 export type BookCreateWithoutChunksInput = {
@@ -800,6 +839,7 @@ export type BookCreateWithoutChunksInput = {
   pages?: Prisma.BookPageCreateNestedManyWithoutBookInput
   chapters?: Prisma.BookChapterCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentCreateNestedOneWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotCreateNestedOneWithoutBookInput
 }
 
 export type BookUncheckedCreateWithoutChunksInput = {
@@ -812,6 +852,7 @@ export type BookUncheckedCreateWithoutChunksInput = {
   pages?: Prisma.BookPageUncheckedCreateNestedManyWithoutBookInput
   chapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutBookInput
   fullDocument?: Prisma.BookFullDocumentUncheckedCreateNestedOneWithoutBookInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedCreateNestedOneWithoutBookInput
 }
 
 export type BookCreateOrConnectWithoutChunksInput = {
@@ -840,6 +881,7 @@ export type BookUpdateWithoutChunksInput = {
   pages?: Prisma.BookPageUpdateManyWithoutBookNestedInput
   chapters?: Prisma.BookChapterUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUpdateOneWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUpdateOneWithoutBookNestedInput
 }
 
 export type BookUncheckedUpdateWithoutChunksInput = {
@@ -852,6 +894,75 @@ export type BookUncheckedUpdateWithoutChunksInput = {
   pages?: Prisma.BookPageUncheckedUpdateManyWithoutBookNestedInput
   chapters?: Prisma.BookChapterUncheckedUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUncheckedUpdateOneWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedUpdateOneWithoutBookNestedInput
+}
+
+export type BookCreateWithoutConceptSnapshotInput = {
+  id?: string
+  title: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner?: Prisma.UserCreateNestedOneWithoutBooksInput
+  uploadJobs?: Prisma.BookUploadJobCreateNestedManyWithoutBookInput
+  pages?: Prisma.BookPageCreateNestedManyWithoutBookInput
+  chapters?: Prisma.BookChapterCreateNestedManyWithoutBookInput
+  fullDocument?: Prisma.BookFullDocumentCreateNestedOneWithoutBookInput
+  chunks?: Prisma.BookChunkCreateNestedManyWithoutBookInput
+}
+
+export type BookUncheckedCreateWithoutConceptSnapshotInput = {
+  id?: string
+  title: string
+  ownerId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  uploadJobs?: Prisma.BookUploadJobUncheckedCreateNestedManyWithoutBookInput
+  pages?: Prisma.BookPageUncheckedCreateNestedManyWithoutBookInput
+  chapters?: Prisma.BookChapterUncheckedCreateNestedManyWithoutBookInput
+  fullDocument?: Prisma.BookFullDocumentUncheckedCreateNestedOneWithoutBookInput
+  chunks?: Prisma.BookChunkUncheckedCreateNestedManyWithoutBookInput
+}
+
+export type BookCreateOrConnectWithoutConceptSnapshotInput = {
+  where: Prisma.BookWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookCreateWithoutConceptSnapshotInput, Prisma.BookUncheckedCreateWithoutConceptSnapshotInput>
+}
+
+export type BookUpsertWithoutConceptSnapshotInput = {
+  update: Prisma.XOR<Prisma.BookUpdateWithoutConceptSnapshotInput, Prisma.BookUncheckedUpdateWithoutConceptSnapshotInput>
+  create: Prisma.XOR<Prisma.BookCreateWithoutConceptSnapshotInput, Prisma.BookUncheckedCreateWithoutConceptSnapshotInput>
+  where?: Prisma.BookWhereInput
+}
+
+export type BookUpdateToOneWithWhereWithoutConceptSnapshotInput = {
+  where?: Prisma.BookWhereInput
+  data: Prisma.XOR<Prisma.BookUpdateWithoutConceptSnapshotInput, Prisma.BookUncheckedUpdateWithoutConceptSnapshotInput>
+}
+
+export type BookUpdateWithoutConceptSnapshotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneWithoutBooksNestedInput
+  uploadJobs?: Prisma.BookUploadJobUpdateManyWithoutBookNestedInput
+  pages?: Prisma.BookPageUpdateManyWithoutBookNestedInput
+  chapters?: Prisma.BookChapterUpdateManyWithoutBookNestedInput
+  fullDocument?: Prisma.BookFullDocumentUpdateOneWithoutBookNestedInput
+  chunks?: Prisma.BookChunkUpdateManyWithoutBookNestedInput
+}
+
+export type BookUncheckedUpdateWithoutConceptSnapshotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  uploadJobs?: Prisma.BookUploadJobUncheckedUpdateManyWithoutBookNestedInput
+  pages?: Prisma.BookPageUncheckedUpdateManyWithoutBookNestedInput
+  chapters?: Prisma.BookChapterUncheckedUpdateManyWithoutBookNestedInput
+  fullDocument?: Prisma.BookFullDocumentUncheckedUpdateOneWithoutBookNestedInput
+  chunks?: Prisma.BookChunkUncheckedUpdateManyWithoutBookNestedInput
 }
 
 export type BookCreateManyOwnerInput = {
@@ -871,6 +982,7 @@ export type BookUpdateWithoutOwnerInput = {
   chapters?: Prisma.BookChapterUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUpdateOneWithoutBookNestedInput
 }
 
 export type BookUncheckedUpdateWithoutOwnerInput = {
@@ -883,6 +995,7 @@ export type BookUncheckedUpdateWithoutOwnerInput = {
   chapters?: Prisma.BookChapterUncheckedUpdateManyWithoutBookNestedInput
   fullDocument?: Prisma.BookFullDocumentUncheckedUpdateOneWithoutBookNestedInput
   chunks?: Prisma.BookChunkUncheckedUpdateManyWithoutBookNestedInput
+  conceptSnapshot?: Prisma.BookConceptSnapshotUncheckedUpdateOneWithoutBookNestedInput
 }
 
 export type BookUncheckedUpdateManyWithoutOwnerInput = {
@@ -962,6 +1075,7 @@ export type BookSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   chapters?: boolean | Prisma.Book$chaptersArgs<ExtArgs>
   fullDocument?: boolean | Prisma.Book$fullDocumentArgs<ExtArgs>
   chunks?: boolean | Prisma.Book$chunksArgs<ExtArgs>
+  conceptSnapshot?: boolean | Prisma.Book$conceptSnapshotArgs<ExtArgs>
   _count?: boolean | Prisma.BookCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["book"]>
 
@@ -999,6 +1113,7 @@ export type BookInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   chapters?: boolean | Prisma.Book$chaptersArgs<ExtArgs>
   fullDocument?: boolean | Prisma.Book$fullDocumentArgs<ExtArgs>
   chunks?: boolean | Prisma.Book$chunksArgs<ExtArgs>
+  conceptSnapshot?: boolean | Prisma.Book$conceptSnapshotArgs<ExtArgs>
   _count?: boolean | Prisma.BookCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BookIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1017,6 +1132,7 @@ export type $BookPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     chapters: Prisma.$BookChapterPayload<ExtArgs>[]
     fullDocument: Prisma.$BookFullDocumentPayload<ExtArgs> | null
     chunks: Prisma.$BookChunkPayload<ExtArgs>[]
+    conceptSnapshot: Prisma.$BookConceptSnapshotPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1424,6 +1540,7 @@ export interface Prisma__BookClient<T, Null = never, ExtArgs extends runtime.Typ
   chapters<T extends Prisma.Book$chaptersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$chaptersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookChapterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   fullDocument<T extends Prisma.Book$fullDocumentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$fullDocumentArgs<ExtArgs>>): Prisma.Prisma__BookFullDocumentClient<runtime.Types.Result.GetResult<Prisma.$BookFullDocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   chunks<T extends Prisma.Book$chunksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$chunksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookChunkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conceptSnapshot<T extends Prisma.Book$conceptSnapshotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Book$conceptSnapshotArgs<ExtArgs>>): Prisma.Prisma__BookConceptSnapshotClient<runtime.Types.Result.GetResult<Prisma.$BookConceptSnapshotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1985,6 +2102,25 @@ export type Book$chunksArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.BookChunkScalarFieldEnum | Prisma.BookChunkScalarFieldEnum[]
+}
+
+/**
+ * Book.conceptSnapshot
+ */
+export type Book$conceptSnapshotArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookConceptSnapshot
+   */
+  select?: Prisma.BookConceptSnapshotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookConceptSnapshot
+   */
+  omit?: Prisma.BookConceptSnapshotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookConceptSnapshotInclude<ExtArgs> | null
+  where?: Prisma.BookConceptSnapshotWhereInput
 }
 
 /**
